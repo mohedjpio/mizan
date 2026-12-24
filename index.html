@@ -581,6 +581,12 @@ textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line-2); b
 .auth-hint .auth-link:hover { text-decoration: underline; }
 .flash-inline { margin-bottom: 14px; }
 
+/* super admin */
+.eng-card.is-static { cursor: default; }
+.eng-card.is-static:hover { transform: none; box-shadow: var(--shadow-1); border-color: var(--line); }
+.admin-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+.eng-stats.is-two { grid-template-columns: repeat(2, 1fr); }
+
 </style>
 <script src="./supabase.js"></script>
 </head>
@@ -593,7 +599,7 @@ window.MIZAN = {
   SUPABASE_KEY: 'sb_publishable_sPtvpwx-PceowqGlKw5OCg_KS3FGxyv',
   EMAIL_DOMAIN: 'mizan.app',
   // flip to true to show the manager sign-up page again
-  SIGNUP_ENABLED: false,
+  SIGNUP_ENABLED: true,
   FUNCTIONS_URL: 'https://qnisitvzwaebmcqjjqfc.supabase.co/functions/v1',
 };
 
@@ -666,6 +672,9 @@ window.MIZAN = {
     { href: '#/analytics', label: 'التحليلات', icon: 'chart', key: 'analytics' },
     { href: '#/expenses', label: 'المصروفات', icon: 'bag', key: 'expenses' },
   ];
+  const ADMIN_NAV = [
+    { href: '#/admin', label: 'المدراء', icon: 'key', key: 'admin' },
+  ];
   const ENGINEER_NAV = [
     { href: '#/me', label: 'الرئيسية', icon: 'home', key: 'home' },
     { href: '#/me/payments', label: 'الدفعات', icon: 'receipt', key: 'payments' },
@@ -673,10 +682,12 @@ window.MIZAN = {
   ];
 
   function shell(user, active, content, flashMsg) {
-    const nav = user.role === 'manager' ? MANAGER_NAV : ENGINEER_NAV;
-    const role = user.role === 'manager' ? 'مدير المشروعات' : 'مهندس';
-    const home = user.role === 'manager' ? '#/dashboard' : '#/me';
-    const quick = user.role === 'manager' ? '#/payments/new' : '#/me/expenses/new';
+    const isAdmin = user.role === 'super_admin';
+    const isManager = user.role === 'manager' || isAdmin;
+    const nav = isAdmin ? ADMIN_NAV.concat(MANAGER_NAV) : (isManager ? MANAGER_NAV : ENGINEER_NAV);
+    const role = isAdmin ? 'مسؤول التطبيق' : (isManager ? 'مدير المشروعات' : 'مهندس');
+    const home = isManager ? '#/dashboard' : '#/me';
+    const quick = isManager ? '#/payments/new' : '#/me/expenses/new';
     return `
     <div class="shell has-shell">
       <aside class="sidebar">
@@ -727,7 +738,7 @@ window.MIZAN = {
     return `<div class="donut-wrap"><svg class="donut" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#eef2f6" stroke-width="${stroke}"/>${rings}</svg><div class="donut-center"><span class="donut-total">${money(centerValue)}</span><span class="donut-sub">${h(centerLabel)}</span></div></div>`;
   }
 
-  window.UI = { METHODS, icon, h, money, moneyHtml, countOf, dateShort, dateLong, dateTime, avatar, statusPill, shell, pageHead, kpi, empty, bars, donut, MANAGER_NAV, ENGINEER_NAV };
+  window.UI = { METHODS, icon, h, money, moneyHtml, countOf, dateShort, dateLong, dateTime, avatar, statusPill, shell, pageHead, kpi, empty, bars, donut, MANAGER_NAV, ENGINEER_NAV, ADMIN_NAV };
 })();
 
 ;
@@ -868,7 +879,11 @@ window.MIZAN = {
 
   function engineers(state) {
     const engs = perEngineer(state);
+    const ws = state.workspace;
+    const wsLink = ws && ws.code ? `${location.origin}${location.pathname}#/w/${ws.code}` : '';
     return `${pageHead({ title: 'المهندسين', subtitle: `${countOf(engs.length, ['مهندس', 'مهندسين', 'مهندسين', 'مهندس'])} في الفريق`, actions: `<a class="btn btn-primary" href="#/engineers/new">${icon('plus', 'ico-xs')} إضافة مهندس</a>` })}
+      ${wsLink ? `<section class="card"><div class="card-head"><div><h2 class="card-title">رابط دخول المهندسين</h2><p class="card-sub">ابعت الرابط ده لمهندسينك، يدخلوا منه باسم المستخدم وكلمة المرور اللي انت حددتهم.</p></div><span class="chip-soft">${icon('key', 'ico-xs')} مساحة ${h(ws.code)}</span></div>
+        <div class="field"><span class="input-wrap">${icon('users', 'ico input-ico')}<input value="${h(wsLink)}" readonly onclick="this.select()"></span></div></section>` : ''}
       ${engs.length ? `<div class="eng-grid">${engs.map((e) => `<a class="eng-card" href="#/engineers/${e.id}">
         <div class="eng-top">${avatar(e.name, 'lg')}<div class="eng-id"><strong>${h(e.name)}</strong><small>${e.reg_no ? `رقم السجل ${h(e.reg_no)}` : 'من غير رقم سجل'}</small></div><span class="eng-arrow">${icon('chevron', 'ico')}</span></div>
         <div class="eng-stats"><div><span>المستلم</span><b>${money(e.total)}</b></div><div><span>معلّق</span><b class="warn">${money(e.pending)}</b></div><div><span>مصروفات</span><b>${money(e.expenses)}</b></div></div>
@@ -970,6 +985,75 @@ window.MIZAN = {
   }
 
   window.Manager = { dashboard, engineers, engineerForm, engineerDetail, paymentForm, payments, analytics, expenses, paymentRow, expenseRow, perEngineer, stats };
+})();
+
+;
+/* ميزان — super admin screens: managers, their totals, access codes, suspend/activate */
+(function () {
+  const U = window.UI;
+  const { h, icon, money, moneyHtml, pageHead, kpi, empty, avatar, countOf, dateShort } = U;
+
+  const nf = (v) => new Intl.NumberFormat('en-US').format(Number(v) || 0);
+
+  function statusPill(acc) {
+    return acc.suspended
+      ? '<span class="pill pill-warn">موقوف</span>'
+      : '<span class="pill pill-ok">شغال</span>';
+  }
+
+  function managerCard(m) {
+    return `<div class="eng-card is-static">
+      <div class="eng-top">${avatar(m.name, 'lg')}<div class="eng-id"><strong>${h(m.name)}</strong><small dir="ltr">${h(m.username)} · ${h(m.code)}</small></div>${statusPill(m)}</div>
+      <div class="eng-stats">
+        <div><span>مهندسين</span><b>${nf(m.engineers)}</b></div>
+        <div><span>مدفوع</span><b>${money(m.paid)}</b></div>
+        <div><span>معلّق</span><b class="warn">${money(m.pending)}</b></div>
+      </div>
+      <div class="eng-stats is-two">
+        <div><span>مصروفات</span><b>${money(m.expenses)}</b></div>
+        <div><span>كود المساحة</span><b dir="ltr">${h(m.code)}</b></div>
+      </div>
+      <div class="admin-actions">
+        <button class="btn btn-quiet btn-sm" type="button" data-account="${h(m.id)}" data-action="${m.suspended ? 'activate' : 'suspend'}">${m.suspended ? 'تفعيل الحساب' : 'تعليق الحساب'}</button>
+      </div>
+    </div>`;
+  }
+
+  function codesCard(state) {
+    const codes = state.adminCodes || [];
+    const open = codes.filter((c) => !c.used_at).length;
+    return `<section class="card">
+      <div class="card-head">
+        <div><h2 class="card-title">أكواد دخول المدراء</h2><p class="card-sub">كود واحد لكل مدير، بيتستخدم مرة واحدة وبس.</p></div>
+        <button class="btn btn-primary" type="button" data-issue-code>${icon('plus', 'ico-xs')} إصدار كود</button>
+      </div>
+      ${state.adminCodeJustIssued ? `<div class="flash flash-inline">${icon('check', 'ico')}<span>كود جديد: <b dir="ltr">${h(state.adminCodeJustIssued)}</b> — ابعته للمدير، وهو بيدخل بيه مرة واحدة.</span></div>` : ''}
+      ${codes.length ? `<div class="rows">${codes.slice(0, 20).map((c) => `<div class="row">
+        <span class="row-ico">${icon('key', 'ico')}</span>
+        <div class="row-body"><div class="row-title" dir="ltr">${h(c.code)}</div><div class="row-meta"><span>${dateShort(c.created_at)}</span><span class="dot"></span><span>${c.used_at ? `اتستخدم${c.used_by_name ? ' — ' + h(c.used_by_name) : ''}` : 'لسه متستخدمش'}</span></div></div>
+        <div class="row-end">${c.used_at ? '<span class="pill pill-ok">مستخدم</span>' : '<span class="pill pill-warn">جاهز</span>'}</div>
+      </div>`).join('')}</div>` : empty({ iconName: 'key', title: 'مفيش أكواد لسه', text: 'اصدر أول كود وابعته للمدير اللي اشترك.' })}
+      <p class="card-sub">${open ? `${open} كود جاهز للاستخدام` : 'كل الأكواد اتستخدمت'}</p>
+    </section>`;
+  }
+
+  function dashboard(state) {
+    const t = state.adminTotals || {};
+    const managers = state.adminManagers || [];
+    return `${pageHead({ title: 'المدراء', subtitle: 'كل مساحة لوحدها، وانت اللي بتفتح الباب.' })}
+      <div class="kpi-grid">
+        ${kpi({ label: 'مدراء', value: nf(t.managers), sub: `${countOf(t.engineers || 0, ['مهندس', 'مهندسين', 'مهندسين', 'مهندس'])} إجمالي`, iconName: 'users', tone: 'k1' })}
+        ${kpi({ label: 'إجمالي المدفوع', value: moneyHtml(t.paid), sub: 'عند كل المدراء', iconName: 'cash', tone: 'k2' })}
+        ${kpi({ label: 'مستني تأكيد', value: moneyHtml(t.pending), sub: 'في كل المساحات', iconName: 'clock', tone: 'k3' })}
+      </div>
+      ${codesCard(state)}
+      <section class="card">
+        <div class="card-head"><div><h2 class="card-title">حسابات المدراء</h2><p class="card-sub">اضغط تعليق عشان توقف حساب، وتفعيل عشان ترجّعه.</p></div></div>
+        ${managers.length ? `<div class="eng-grid">${managers.map(managerCard).join('')}</div>` : empty({ iconName: 'users', title: 'مفيش مدراء لسه', text: 'اصدر كود وابعته لأول مدير.' })}
+      </section>`;
+  }
+
+  window.Admin = { dashboard };
 })();
 
 ;
@@ -1081,7 +1165,8 @@ window.MIZAN = {
   const state = {
     user: null, engineers: [], payments: [], expenses: [],
     filters: { status: 'all', method: 'all' }, preselect: '', flash: '', route: '/login',
-    dataLoaded: false, loginNotice: '',
+    dataLoaded: false, loginNotice: '', workspaceCode: '', workspace: null,
+    adminManagers: [], adminCodes: [], adminTotals: null, adminCodeJustIssued: '',
   };
 
   const FLASH = {
@@ -1112,7 +1197,8 @@ window.MIZAN = {
     if (!state.user) return;
     try {
       sessionStorage.setItem(DATA_KEY + state.user.id, JSON.stringify({
-        engineers: state.engineers, payments: state.payments, expenses: state.expenses,
+        workspace: state.workspace, engineers: state.engineers, payments: state.payments, expenses: state.expenses,
+        adminManagers: state.adminManagers, adminCodes: state.adminCodes, adminTotals: state.adminTotals,
       }));
     } catch (e) {}
   }
@@ -1140,7 +1226,7 @@ window.MIZAN = {
       </div></section>
       <section class="auth-form-wrap"><div class="auth-card">
         <div class="auth-card-head"><div class="auth-mini-brand"><span class="brand-mark sm">${icon('scale', 'ico-xs')}</span><span class="auth-mini-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
-          <h1>تسجيل الدخول</h1><p>ادخل باسم المستخدم وكلمة المرور اللي جالك من مدير المشروع.</p></div>
+          <h1>تسجيل الدخول</h1><p>ادخل باسم المستخدم وكلمة المرور اللي جالك من مدير المشروع.</p>${state.workspaceCode ? `<p class="auth-hint">مساحة العمل: <b dir="ltr">${h(state.workspaceCode)}</b></p>` : ''}</div>
         ${notice ? `<div class="flash flash-inline">${icon('check', 'ico')}<span>${h(notice)}</span></div>` : ''}
         ${error ? `<div class="alert">${icon('alert', 'ico')}<span>${h(error)}</span></div>` : ''}
         <form class="form" data-form="login">
@@ -1167,16 +1253,17 @@ window.MIZAN = {
       </div></section>
       <section class="auth-form-wrap"><div class="auth-card">
         <div class="auth-card-head"><div class="auth-mini-brand"><span class="brand-mark sm">${icon('scale', 'ico-xs')}</span><span class="auth-mini-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
-          <h1>إنشاء حساب مدير</h1><p>اكتب كود الدخول وبياناتك، وهنبعتلك تسجيل الدخول على طول.</p></div>
+          <h1>إنشاء حساب مدير</h1><p>اعمل حسابك وابدأ تضيف مهندسينك ومدفوعاتك في مساحة خاصة بيك.</p></div>
         ${error ? `<div class="alert">${icon('alert', 'ico')}<span>${h(error)}</span></div>` : ''}
         <form class="form" data-form="signup">
-          <label class="field"><span class="field-label">كود الدخول</span><span class="input-wrap">${icon('key', 'ico input-ico')}<input name="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="••••••" required></span></label>
+          <label class="field"><span class="field-label">كود الدخول</span><span class="input-wrap">${icon('key', 'ico input-ico')}<input name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="MZ-XXXX-XXXX" required></span><small class="field-hint">الكود اللي وصلك من مسؤول التطبيق، بيتستخدم مرة واحدة.</small></label>
           <label class="field"><span class="field-label">الاسم</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="name" autocomplete="name" placeholder="مثال: محمد حسن" required></span></label>
           <label class="field"><span class="field-label">اسم المستخدم</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="مثال: mohamed.hassan" required></span></label>
           <label class="field"><span class="field-label">كلمة المرور</span><span class="input-wrap">${icon('lock', 'ico input-ico')}<input name="password" type="password" autocomplete="new-password" placeholder="8 حروف على الأقل" minlength="8" required><button class="eye" type="button" data-toggle-password aria-label="إظهار">${icon('eye', 'ico')}</button></span></label>
           <button class="btn btn-primary btn-block" type="submit">إنشاء الحساب</button>
         </form>
         <p class="auth-hint">عندك حساب؟ <a class="auth-link" href="#/login">تسجيل الدخول</a></p>
+        <p class="auth-hint">كل مدير ليه مساحة لوحده، ومحدش بيشوف بيانات حد تاني.</p>
       </div></section>
     </div>`;
 
@@ -1187,11 +1274,14 @@ window.MIZAN = {
       bind();
       return;
     }
-    const mgr = state.user.role === 'manager';
+    const mgr = state.user.role === 'manager' || state.user.role === 'super_admin';
     let active = 'dashboard';
     let content = '';
 
-    if (mgr) {
+    if (state.user.role === 'super_admin' && r === '/admin') {
+      active = 'admin';
+      content = Admin.dashboard(state);
+    } else if (mgr) {
       if (r === '/engineers') { active = 'engineers'; content = Manager.engineers(state); }
       else if (r === '/engineers/new') { active = 'engineers'; content = Manager.engineerForm(state, state.formError); }
       else if (r.startsWith('/engineers/')) { active = 'engineers'; content = Manager.engineerDetail(state, r.split('/')[2]); }
@@ -1214,7 +1304,11 @@ window.MIZAN = {
 
   function applyData(d) {
     if (!d) return;
-    if (state.user && state.user.role === 'manager') {
+    if (d.workspace) state.workspace = d.workspace;
+    if (d.adminManagers) state.adminManagers = d.adminManagers;
+    if (d.adminCodes) state.adminCodes = d.adminCodes;
+    if (d.adminTotals) state.adminTotals = d.adminTotals;
+    if (state.user && (state.user.role === 'manager' || state.user.role === 'super_admin')) {
       state.engineers = d.engineers || [];
       const names = {};
       state.engineers.forEach((e) => { names[e.id] = e.name; });
@@ -1251,8 +1345,12 @@ window.MIZAN = {
   async function loadData(force) {
     if (!state.user) return;
     if (state.dataLoaded && !force) return;
-    const fn = state.user.role === 'manager' ? 'manager_data' : 'engineer_data';
-    const { data, error } = await sb.rpc(fn);
+    const isAdmin = state.user.role === 'super_admin';
+    const fn = (state.user.role === 'manager' || isAdmin) ? 'manager_data' : 'engineer_data';
+    const [{ data, error }] = await Promise.all([
+      sb.rpc(fn),
+      isAdmin ? loadAdmin() : Promise.resolve(null),
+    ]);
     if (error) {
       const msg = String(error.message || '') + ' ' + String(error.code || '');
       if (/JWT|401|invalid|expired/i.test(msg)) {
@@ -1267,6 +1365,14 @@ window.MIZAN = {
     applyData(data || {});
   }
 
+  async function loadAdmin() {
+    const { data, error } = await sb.rpc('admin_data');
+    if (error || !data) return;
+    state.adminManagers = data.managers || [];
+    state.adminCodes = data.codes || [];
+    state.adminTotals = data.totals || null;
+  }
+
   function invalidate() { state.dataLoaded = false; clearData(); }
 
   function go(route, flashKey) {
@@ -1278,7 +1384,14 @@ window.MIZAN = {
   function parseRoute() {
     const raw = location.hash.replace(/^#/, '') || '';
     const [path, qs] = raw.split('?');
-    state.route = path || (state.user ? (state.user.role === 'manager' ? '/dashboard' : '/me') : '/login');
+    const wsMatch = path.match(/^\/w\/([a-z0-9]{3,24})$/i);
+    if (wsMatch) {
+      state.workspaceCode = wsMatch[1].toLowerCase();
+      state.route = '/login';
+      state.preselect = '';
+      return;
+    }
+    state.route = path || (state.user ? (state.user.role === 'super_admin' ? '/admin' : (state.user.role === 'manager' ? '/dashboard' : '/me')) : '/login');
     state.preselect = qs && qs.includes('engineer=') ? qs.split('engineer=')[1].split('&')[0] : '';
   }
 
@@ -1287,7 +1400,9 @@ window.MIZAN = {
     const publicRoute = !state.user;
     const signupOpen = !!M.SIGNUP_ENABLED;
     if (publicRoute && state.route !== '/login' && !(state.route === '/signup' && signupOpen)) { state.route = '/login'; }
-    if (!publicRoute && (state.route === '/login' || state.route === '/signup')) { state.route = state.user.role === 'manager' ? '/dashboard' : '/me'; }
+    if (!publicRoute && (state.route === '/login' || state.route === '/signup')) {
+      state.route = state.user.role === 'super_admin' ? '/admin' : (state.user.role === 'manager' ? '/dashboard' : '/me');
+    }
     if (state.user) await loadData();
     render();
   }
@@ -1343,6 +1458,46 @@ window.MIZAN = {
       render();
     }));
 
+    const issue = document.querySelector('[data-issue-code]');
+    if (issue) issue.addEventListener('click', async () => {
+      issue.disabled = true;
+      const { data, error } = await sb.rpc('issue_manager_code');
+      issue.disabled = false;
+      if (error || !data) { state.formError = 'مش عارف يصدر كود: ' + (error ? error.message : ''); render(); return; }
+      state.adminCodeJustIssued = data;
+      await loadAdmin();
+      render();
+    });
+
+    document.querySelectorAll('[data-account]').forEach((b) => b.addEventListener('click', async () => {
+      const id = b.getAttribute('data-account');
+      const action = b.getAttribute('data-action');
+      b.disabled = true;
+      const { data: { session } } = await sb.auth.getSession();
+      let res;
+      try {
+        res = await fetch(`${M.FUNCTIONS_URL}/admin-account`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify({ action, profile_id: id }),
+        });
+      } catch (err) {
+        b.disabled = false;
+        state.formError = 'السيرفر مش متاح دلوقتي.';
+        render();
+        return;
+      }
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        b.disabled = false;
+        state.formError = body.error || 'مش عارف ينفّذ الطلب.';
+        render();
+        return;
+      }
+      await loadAdmin();
+      render();
+    }));
+
     const login = document.querySelector('[data-form="login"]');
     if (login) login.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1353,7 +1508,8 @@ window.MIZAN = {
       btn.disabled = true;
       state.loginError = '';
       state.loginNotice = '';
-      const { error } = await sb.auth.signInWithPassword({ email: `${username}@${M.EMAIL_DOMAIN}`, password });
+      const email = state.workspaceCode ? `${username}@${state.workspaceCode}.${M.EMAIL_DOMAIN}` : `${username}@${M.EMAIL_DOMAIN}`;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
       btn.disabled = false;
       if (error) {
         state.loginError = error.message.includes('Invalid login') ? 'اسم المستخدم أو كلمة المرور غلط.' : 'مش عارف يدخل: ' + error.message;
@@ -1364,7 +1520,7 @@ window.MIZAN = {
       await loadProfile(session);
       if (!state.user) { render(); return; }
       state.dataLoaded = false;
-      go(state.user.role === 'manager' ? '/dashboard' : '/me');
+      go(state.user.role === 'super_admin' ? '/admin' : (state.user.role === 'manager' ? '/dashboard' : '/me'));
     });
 
     const signup = document.querySelector('[data-form="signup"]');
@@ -1447,6 +1603,7 @@ window.MIZAN = {
       e.preventDefault();
       const fd = new FormData(engForm);
       const payload = {
+        code: String(fd.get('code') || '').trim(),
         name: String(fd.get('name') || '').trim(),
         reg_no: String(fd.get('reg_no') || '').trim(),
         phone: String(fd.get('phone') || '').trim(),
@@ -1496,7 +1653,7 @@ window.MIZAN = {
     }
     if (state.user) {
       const wanted = location.hash.replace(/^#/, '');
-      state.route = wanted || (state.user.role === 'manager' ? '/dashboard' : '/me');
+      state.route = wanted || (state.user.role === 'super_admin' ? '/admin' : (state.user.role === 'manager' ? '/dashboard' : '/me'));
     }
     window.addEventListener('hashchange', route);
     await route();
