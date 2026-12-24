@@ -14,6 +14,10 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="preconnect" href="https://qnisitvzwaebmcqjjqfc.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://qnisitvzwaebmcqjjqfc.supabase.co">
+<link rel="preload" href="./cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./supabase.js" as="script">
 <style>
 /* ===== ميزان — design system ===== */
 @font-face { font-family: 'Cairo'; font-weight: 200 1000; font-style: normal; font-display: swap;
@@ -572,8 +576,13 @@ textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line-2); b
 .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (max-width: 940px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } }
 
+/* auth: signup link + inline success note (same tokens as .flash) */
+.auth-hint .auth-link { color: var(--brand); font-weight: 600; text-decoration: none; display: inline-block; margin-top: 6px; }
+.auth-hint .auth-link:hover { text-decoration: underline; }
+.flash-inline { margin-bottom: 14px; }
+
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="./supabase.js"></script>
 </head>
 <body>
 <div id="app" class="app-root"></div>
@@ -586,6 +595,7 @@ window.MIZAN = {
   FUNCTIONS_URL: 'https://qnisitvzwaebmcqjjqfc.supabase.co/functions/v1',
 };
 
+;
 /* ميزان — shared helpers, icons, shell and small components */
 (function () {
   const M = window.MIZAN;
@@ -718,6 +728,7 @@ window.MIZAN = {
   window.UI = { METHODS, icon, h, money, moneyHtml, countOf, dateShort, dateLong, dateTime, avatar, statusPill, shell, pageHead, kpi, empty, bars, donut, MANAGER_NAV, ENGINEER_NAV };
 })();
 
+;
 /* ميزان — manager screens (client-rendered, same markup as the server version) */
 (function () {
   const U = window.UI;
@@ -959,6 +970,7 @@ window.MIZAN = {
   window.Manager = { dashboard, engineers, engineerForm, engineerDetail, paymentForm, payments, analytics, expenses, paymentRow, expenseRow, perEngineer, stats };
 })();
 
+;
 /* ميزان — engineer screens */
 (function () {
   const U = window.UI;
@@ -1055,6 +1067,7 @@ window.MIZAN = {
   window.Engineer = { home, payments, expenses, expenseForm, totals };
 })();
 
+;
 /* ميزان — boot, auth, router, data and actions */
 (function () {
   const M = window.MIZAN;
@@ -1066,6 +1079,7 @@ window.MIZAN = {
   const state = {
     user: null, engineers: [], payments: [], expenses: [],
     filters: { status: 'all', method: 'all' }, preselect: '', flash: '', route: '/login',
+    dataLoaded: false, loginNotice: '',
   };
 
   const FLASH = {
@@ -1075,7 +1089,41 @@ window.MIZAN = {
     expense: 'اتسجل المصروف.',
   };
 
-  const loginView = (error) => `
+  /* ---------- small caches: profile (localStorage) + data snapshot (sessionStorage) ---------- */
+  const PROFILE_KEY = 'mizan.profile';
+  const DATA_KEY = 'mizan.data.';
+  const PROFILE_TTL = 15 * 60 * 1000;
+
+  function readProfileCache(uid) {
+    try {
+      const c = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+      return c && c.id === uid ? c : null;
+    } catch (e) { return null; }
+  }
+  function writeProfileCache(u) {
+    try { localStorage.setItem(PROFILE_KEY, JSON.stringify(Object.assign({}, u, { _ts: Date.now() }))); } catch (e) {}
+  }
+  function clearProfileCache() {
+    try { localStorage.removeItem(PROFILE_KEY); } catch (e) {}
+  }
+  function saveData() {
+    if (!state.user) return;
+    try {
+      sessionStorage.setItem(DATA_KEY + state.user.id, JSON.stringify({
+        engineers: state.engineers, payments: state.payments, expenses: state.expenses,
+      }));
+    } catch (e) {}
+  }
+  function readData() {
+    if (!state.user) return null;
+    try { return JSON.parse(sessionStorage.getItem(DATA_KEY + state.user.id) || 'null'); } catch (e) { return null; }
+  }
+  function clearData() {
+    if (!state.user) return;
+    try { sessionStorage.removeItem(DATA_KEY + state.user.id); } catch (e) {}
+  }
+
+  const loginView = (error, notice) => `
     <div class="auth-shell">
       <section class="auth-brand"><div class="auth-brand-inner">
         <div class="auth-logo"><span class="brand-mark lg">${icon('scale', 'ico')}</span><span class="auth-logo-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
@@ -1091,19 +1139,52 @@ window.MIZAN = {
       <section class="auth-form-wrap"><div class="auth-card">
         <div class="auth-card-head"><div class="auth-mini-brand"><span class="brand-mark sm">${icon('scale', 'ico-xs')}</span><span class="auth-mini-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
           <h1>تسجيل الدخول</h1><p>ادخل باسم المستخدم وكلمة المرور اللي جالك من مدير المشروع.</p></div>
+        ${notice ? `<div class="flash flash-inline">${icon('check', 'ico')}<span>${h(notice)}</span></div>` : ''}
         ${error ? `<div class="alert">${icon('alert', 'ico')}<span>${h(error)}</span></div>` : ''}
         <form class="form" data-form="login">
           <label class="field"><span class="field-label">اسم المستخدم</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="مثال: ahmed.hassan" required></span></label>
           <label class="field"><span class="field-label">كلمة المرور</span><span class="input-wrap">${icon('lock', 'ico input-ico')}<input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required><button class="eye" type="button" data-toggle-password aria-label="إظهار">${icon('eye', 'ico')}</button></span></label>
           <button class="btn btn-primary btn-block" type="submit">دخول</button>
         </form>
-        <p class="auth-hint">مش عندك حساب؟ اطلب من مدير المشروع يضيفك.</p>
+        <p class="auth-hint">مش عندك حساب؟ اطلب من مدير المشروع يضيفك.<br><a class="auth-link" href="#/signup">إنشاء حساب مدير</a></p>
+      </div></section>
+    </div>`;
+
+  const signupView = (error) => `
+    <div class="auth-shell">
+      <section class="auth-brand"><div class="auth-brand-inner">
+        <div class="auth-logo"><span class="brand-mark lg">${icon('scale', 'ico')}</span><span class="auth-logo-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
+        <h2>حساب مدير جديد،<br>بكود الدخول بس.</h2>
+        <p class="auth-lead">التسجيل هنا للمدرين فقط. من غير كود الدخول الصحيح الحساب مش بيتعمل.</p>
+        <ul class="auth-list">
+          <li>${icon('check', 'ico')} كل مدير بيدخل بكوده الخاص</li>
+          <li>${icon('check', 'ico')} بيانات المهندسين بتتضاف من عند المدير</li>
+          <li>${icon('check', 'ico')} نفس الصلاحيات: كل الدفعات والتقارير</li>
+        </ul>
+        <div class="auth-foot">ميزان · بيانات محفوظة على Supabase</div>
+      </div></section>
+      <section class="auth-form-wrap"><div class="auth-card">
+        <div class="auth-card-head"><div class="auth-mini-brand"><span class="brand-mark sm">${icon('scale', 'ico-xs')}</span><span class="auth-mini-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
+          <h1>إنشاء حساب مدير</h1><p>اكتب كود الدخول وبياناتك، وهنبعتلك تسجيل الدخول على طول.</p></div>
+        ${error ? `<div class="alert">${icon('alert', 'ico')}<span>${h(error)}</span></div>` : ''}
+        <form class="form" data-form="signup">
+          <label class="field"><span class="field-label">كود الدخول</span><span class="input-wrap">${icon('key', 'ico input-ico')}<input name="code" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="••••••" required></span></label>
+          <label class="field"><span class="field-label">الاسم</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="name" autocomplete="name" placeholder="مثال: محمد حسن" required></span></label>
+          <label class="field"><span class="field-label">اسم المستخدم</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="مثال: mohamed.hassan" required></span></label>
+          <label class="field"><span class="field-label">كلمة المرور</span><span class="input-wrap">${icon('lock', 'ico input-ico')}<input name="password" type="password" autocomplete="new-password" placeholder="8 حروف على الأقل" minlength="8" required><button class="eye" type="button" data-toggle-password aria-label="إظهار">${icon('eye', 'ico')}</button></span></label>
+          <button class="btn btn-primary btn-block" type="submit">إنشاء الحساب</button>
+        </form>
+        <p class="auth-hint">عندك حساب؟ <a class="auth-link" href="#/login">تسجيل الدخول</a></p>
       </div></section>
     </div>`;
 
   function render() {
     const r = state.route;
-    if (!state.user) { app.innerHTML = loginView(state.loginError); bind(); return; }
+    if (!state.user) {
+      app.innerHTML = r === '/signup' ? signupView(state.formError) : loginView(state.loginError, state.loginNotice);
+      bind();
+      return;
+    }
     const mgr = state.user.role === 'manager';
     let active = 'dashboard';
     let content = '';
@@ -1129,39 +1210,62 @@ window.MIZAN = {
     window.scrollTo({ top: 0 });
   }
 
-  async function loadProfile() {
-    const { data: { session } } = await sb.auth.getSession();
+  function applyData(d) {
+    if (!d) return;
+    if (state.user && state.user.role === 'manager') {
+      state.engineers = d.engineers || [];
+      const names = {};
+      state.engineers.forEach((e) => { names[e.id] = e.name; });
+      state.payments = (d.payments || []).map((p) => Object.assign({}, p, { engineer_name: names[p.engineer_id] || '' }));
+      state.expenses = (d.expenses || []).map((e) => Object.assign({}, e, { engineer_name: names[e.engineer_id] || '' }));
+    } else {
+      state.engineers = [];
+      state.payments = d.payments || [];
+      state.expenses = d.expenses || [];
+    }
+    state.dataLoaded = true;
+    saveData();
+  }
+
+  async function loadProfile(session) {
     if (!session) { state.user = null; return; }
-    const { data, error } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+    const cached = readProfileCache(session.user.id);
+    if (cached && Date.now() - (cached._ts || 0) < PROFILE_TTL) { state.user = cached; return; }
+    const { data, error } = await sb.from('profiles')
+      .select('id,role,name,reg_no,phone,username')
+      .eq('id', session.user.id)
+      .maybeSingle();
     if (error || !data) {
       await sb.auth.signOut();
+      clearProfileCache();
       state.user = null;
       state.loginError = 'الحساب ده مش مربوط بتطبيق ميزان. كلّم مدير المشروع.';
       return;
     }
     state.user = data;
+    writeProfileCache(data);
   }
 
-  async function loadData() {
+  async function loadData(force) {
     if (!state.user) return;
-    if (state.user.role === 'manager') {
-      const [profiles, payments, expenses] = await Promise.all([
-        sb.from('profiles').select('*').eq('role', 'engineer').order('name'),
-        sb.from('payments').select('*,profiles(name)').order('created_at', { ascending: false }),
-        sb.from('expenses').select('*,profiles(name)').order('spent_at', { ascending: false }),
-      ]);
-      state.engineers = profiles.data || [];
-      state.payments = (payments.data || []).map((p) => ({ ...p, engineer_name: p.profiles ? p.profiles.name : '' }));
-      state.expenses = (expenses.data || []).map((e) => ({ ...e, engineer_name: e.profiles ? e.profiles.name : '' }));
-    } else {
-      const [payments, expenses] = await Promise.all([
-        sb.from('payments').select('*').eq('engineer_id', state.user.id).order('created_at', { ascending: false }),
-        sb.from('expenses').select('*').eq('engineer_id', state.user.id).order('spent_at', { ascending: false }),
-      ]);
-      state.payments = payments.data || [];
-      state.expenses = expenses.data || [];
+    if (state.dataLoaded && !force) return;
+    const fn = state.user.role === 'manager' ? 'manager_data' : 'engineer_data';
+    const { data, error } = await sb.rpc(fn);
+    if (error) {
+      const msg = String(error.message || '') + ' ' + String(error.code || '');
+      if (/JWT|401|invalid|expired/i.test(msg)) {
+        await sb.auth.signOut();
+        clearProfileCache();
+        state.user = null;
+        state.loginError = 'الجلسة انتهت. ادخل تاني.';
+        return;
+      }
+      return;
     }
+    applyData(data || {});
   }
+
+  function invalidate() { state.dataLoaded = false; clearData(); }
 
   function go(route, flashKey) {
     state.formError = '';
@@ -1179,15 +1283,10 @@ window.MIZAN = {
   async function route() {
     parseRoute();
     const publicRoute = !state.user;
-    if (publicRoute && state.route !== '/login') { state.route = '/login'; }
-    if (!publicRoute && state.route === '/login') { state.route = state.user.role === 'manager' ? '/dashboard' : '/me'; }
+    if (publicRoute && state.route !== '/login' && state.route !== '/signup') { state.route = '/login'; }
+    if (!publicRoute && (state.route === '/login' || state.route === '/signup')) { state.route = state.user.role === 'manager' ? '/dashboard' : '/me'; }
     if (state.user) await loadData();
     render();
-  }
-
-  function flashFor(msg) {
-    if (!msg) return '';
-    state.flash = FLASH[msg] || msg;
   }
 
   function bind() {
@@ -1213,17 +1312,22 @@ window.MIZAN = {
     }));
     document.querySelectorAll('[data-logout]').forEach((b) => b.addEventListener('click', async () => {
       await sb.auth.signOut();
+      clearProfileCache();
       state.user = null;
+      state.dataLoaded = false;
       state.loginError = '';
+      state.loginNotice = '';
       location.hash = '#/login';
       render();
     }));
     document.querySelectorAll('[data-confirm]').forEach((b) => b.addEventListener('click', async () => {
       const id = b.getAttribute('data-confirm');
       b.disabled = true;
-      const { error } = await sb.from('payments').update({ status: 'confirmed', confirmed_at: new Date().toISOString() }).eq('id', id);
+      const now = new Date().toISOString();
+      const { error } = await sb.from('payments').update({ status: 'confirmed', confirmed_at: now }).eq('id', id);
       if (error) { b.disabled = false; state.formError = 'مش عارف يأكد الدفعة: ' + error.message; render(); return; }
-      await route();
+      state.payments = state.payments.map((p) => (String(p.id) === String(id) ? Object.assign({}, p, { status: 'confirmed', confirmed_at: now }) : p));
+      saveData();
       state.flash = FLASH.confirm;
       render();
     }));
@@ -1245,6 +1349,7 @@ window.MIZAN = {
       const btn = login.querySelector('button[type="submit"]');
       btn.disabled = true;
       state.loginError = '';
+      state.loginNotice = '';
       const { error } = await sb.auth.signInWithPassword({ email: `${username}@${M.EMAIL_DOMAIN}`, password });
       btn.disabled = false;
       if (error) {
@@ -1252,9 +1357,50 @@ window.MIZAN = {
         render();
         return;
       }
-      await loadProfile();
+      const { data: { session } } = await sb.auth.getSession();
+      await loadProfile(session);
       if (!state.user) { render(); return; }
+      state.dataLoaded = false;
       go(state.user.role === 'manager' ? '/dashboard' : '/me');
+    });
+
+    const signup = document.querySelector('[data-form="signup"]');
+    if (signup) signup.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(signup);
+      const payload = {
+        code: String(fd.get('code') || '').trim(),
+        name: String(fd.get('name') || '').trim(),
+        username: String(fd.get('username') || '').trim().toLowerCase(),
+        password: String(fd.get('password') || ''),
+      };
+      const btn = signup.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      state.formError = '';
+      let res;
+      try {
+        res = await fetch(`${M.FUNCTIONS_URL}/create-manager`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+      } catch (err) {
+        btn.disabled = false;
+        state.formError = 'السيرفر مش متاح دلوقتي. جرّب تاني.';
+        render();
+        return;
+      }
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        btn.disabled = false;
+        state.formError = body.error || 'مش عارف يعمل الحساب.';
+        render();
+        return;
+      }
+      state.formError = '';
+      state.loginNotice = 'اتعمل الحساب. ادخل باسم المستخدم وكلمة المرور.';
+      location.hash = '#/login';
+      render();
     });
 
     const payForm = document.querySelector('[data-form="payment"]');
@@ -1273,6 +1419,7 @@ window.MIZAN = {
         note: String(fd.get('note') || '').trim() || null,
       });
       if (error) { btn.disabled = false; state.formError = 'مش عارف يسجل الدفعة: ' + error.message; render(); return; }
+      invalidate();
       go('/payments', 'payment');
     });
 
@@ -1288,6 +1435,7 @@ window.MIZAN = {
       btn.disabled = true;
       const { error } = await sb.from('expenses').insert({ engineer_id: state.user.id, amount_cents: cents, description, spent_at: fd.get('spent_at') });
       if (error) { btn.disabled = false; state.formError = 'مش عارف يسجل المصروف: ' + error.message; render(); return; }
+      invalidate();
       go('/me/expenses', 'expense');
     });
 
@@ -1325,12 +1473,24 @@ window.MIZAN = {
         render();
         return;
       }
+      invalidate();
       go('/engineers', 'engineer');
     });
   }
 
   (async function boot() {
-    await loadProfile();
+    const { data: { session } } = await sb.auth.getSession();
+    if (session) {
+      const cached = readProfileCache(session.user.id);
+      if (cached && Date.now() - (cached._ts || 0) < PROFILE_TTL) {
+        state.user = cached;
+        const snap = readData();
+        if (snap) applyData(snap);
+        parseRoute();
+        render();
+      }
+      await loadProfile(session);
+    }
     if (state.user) {
       const wanted = location.hash.replace(/^#/, '');
       state.route = wanted || (state.user.role === 'manager' ? '/dashboard' : '/me');
