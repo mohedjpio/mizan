@@ -1,0 +1,1351 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7f9">
+<title>ميزان · حسابات الفريق</title>
+<meta name="theme-color" content="#0b2027">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ميزان">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+/* ===== ميزان — design system ===== */
+@font-face { font-family: 'Cairo'; font-weight: 200 1000; font-style: normal; font-display: swap;
+  src: url('./cairo-arabic.woff2') format('woff2');
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC, U+102E0-102FB, U+10E60-10E7E, U+10EC2-10EC4, U+10EFC-10EFF;
+}
+@font-face { font-family: 'Cairo'; font-weight: 200 1000; font-style: normal; font-display: swap;
+  src: url('./cairo-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face { font-family: 'Cairo'; font-weight: 200 1000; font-style: normal; font-display: swap;
+  src: url('./cairo-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --ink: #0f172a;
+  --ink-2: #334155;
+  --muted: #6b7a90;
+  --muted-2: #94a3b8;
+  --line: #e8edf2;
+  --line-2: #dde5ec;
+  --bg: #f4f7f9;
+  --card: #ffffff;
+  --brand: #0f766e;
+  --brand-2: #0d9488;
+  --brand-deep: #0b3b3a;
+  --brand-tint: #e8f6f3;
+  --amber: #b45309;
+  --amber-tint: #fff6e6;
+  --green: #047857;
+  --green-tint: #e7f8f1;
+  --rose: #be123c;
+  --rose-tint: #fff1f3;
+  --violet: #6d28d9;
+  --violet-tint: #f3edff;
+  --radius: 20px;
+  --radius-sm: 13px;
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, .04), 0 10px 30px -22px rgba(15, 23, 42, .35);
+  --shadow-2: 0 18px 44px -28px rgba(15, 23, 42, .45);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: 'Cairo', 'Noto Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; }
+button { font-family: inherit; }
+input, select, textarea { font-family: inherit; font-size: inherit; }
+:focus-visible { outline: 2.5px solid rgba(15, 118, 110, .45); outline-offset: 2px; }
+
+.ico { width: 20px; height: 20px; flex: none; }
+.ico-xs { width: 15px; height: 15px; flex: none; }
+.money { font-variant-numeric: tabular-nums; font-weight: 700; letter-spacing: -.2px; }
+.cur { font-size: .62em; font-weight: 600; color: var(--muted-2); margin-inline-start: 4px; letter-spacing: 0; }
+.warn { color: var(--amber); }
+.ok { color: var(--green); }
+.rose { color: var(--rose); }
+
+/* ---------- shell ---------- */
+.shell.has-shell { display: grid; grid-template-columns: 268px minmax(0, 1fr); min-height: 100dvh; }
+.main { min-width: 0; display: flex; flex-direction: column; }
+
+.sidebar {
+  position: sticky; top: 0; height: 100dvh;
+  background: radial-gradient(120% 80% at 100% 0%, #114a48 0%, transparent 55%), linear-gradient(180deg, #0b2027 0%, #0a2b2c 100%);
+  color: #cfe3e0; padding: 22px 16px 18px;
+  display: flex; flex-direction: column; gap: 26px;
+}
+.brand { display: flex; align-items: center; gap: 11px; text-decoration: none; color: #fff; padding: 4px 8px; }
+.brand-mark {
+  width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; color: #052e2b;
+  background: linear-gradient(145deg, #5eead4, #2dd4bf 55%, #14b8a6);
+  box-shadow: 0 8px 18px -10px rgba(45, 212, 191, .9);
+}
+.brand-mark.sm { width: 32px; height: 32px; border-radius: 10px; }
+.brand-mark.lg { width: 52px; height: 52px; border-radius: 16px; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+.brand-text strong { font-size: 18px; font-weight: 800; letter-spacing: .2px; }
+.brand-text small { font-size: 11.5px; color: #7fa8a4; }
+
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav-link {
+  position: relative; display: flex; align-items: center; gap: 11px;
+  padding: 11px 13px; border-radius: 12px; text-decoration: none;
+  color: #a9c4c1; font-size: 14.5px; font-weight: 600; transition: background .18s, color .18s;
+}
+.nav-link:hover { background: rgba(255, 255, 255, .06); color: #eaf6f4; }
+.nav-link.is-active { background: rgba(45, 212, 191, .14); color: #fff; }
+.nav-link.is-active::before {
+  content: ''; position: absolute; inset-inline-start: 0; top: 50%; transform: translateY(-50%);
+  width: 3px; height: 20px; border-radius: 3px; background: #2dd4bf;
+}
+.nav-link.is-active .ico { color: #5eead4; }
+
+.sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.user-chip { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; background: rgba(255, 255, 255, .06); }
+.user-chip-text { display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.user-chip-text strong { font-size: 13.5px; color: #fff; font-weight: 700; }
+.user-chip-text small { font-size: 11.5px; color: #86aca8; }
+.sidebar-foot .btn-quiet { color: #b9d4d1; border-color: rgba(255, 255, 255, .14); width: 100%; justify-content: center; }
+.sidebar-foot .btn-quiet:hover { background: rgba(255, 255, 255, .08); color: #fff; }
+
+.topbar { display: none; }
+.bottomnav { display: none; }
+
+.page { width: 100%; max-width: 1180px; margin: 0 auto; padding: 34px 32px 72px; }
+.page > * + * { margin-top: 18px; }
+
+/* ---------- header ---------- */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+.eyebrow { font-size: 12px; font-weight: 700; color: var(--brand); letter-spacing: .2px; }
+.page-head h1 { font-size: clamp(24px, 2.4vw, 31px); font-weight: 800; letter-spacing: -.4px; margin-top: 2px; }
+.page-head .sub { color: var(--muted); font-size: 14px; margin-top: 5px; max-width: 62ch; }
+.page-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 44px; padding: 0 18px; border-radius: 12px; border: 1px solid transparent;
+  font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
+  transition: transform .12s, box-shadow .18s, background .18s, border-color .18s;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: linear-gradient(160deg, #12968c, #0f766e 70%); color: #fff;
+  box-shadow: 0 10px 22px -14px rgba(15, 118, 110, .95);
+}
+.btn-primary:hover { box-shadow: 0 14px 26px -12px rgba(15, 118, 110, .8); }
+.btn-quiet { background: #fff; border-color: var(--line-2); color: var(--ink-2); }
+.btn-quiet:hover { background: #f8fafc; border-color: #cfdae3; }
+.btn-sm { height: 36px; padding: 0 13px; font-size: 13px; border-radius: 10px; }
+.btn-block { width: 100%; }
+.icon-btn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; border: 1px solid var(--line-2); background: #fff; color: var(--ink-2); cursor: pointer; }
+
+/* ---------- avatar ---------- */
+.avatar {
+  display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 13px;
+  font-weight: 700; font-size: 14px; flex: none; letter-spacing: .3px;
+}
+.avatar.sm { width: 34px; height: 34px; border-radius: 11px; font-size: 12.5px; }
+.avatar.xs { width: 28px; height: 28px; border-radius: 9px; font-size: 11px; }
+.avatar.lg { width: 48px; height: 48px; border-radius: 15px; font-size: 16px; }
+.avatar.xl { width: 62px; height: 62px; border-radius: 19px; font-size: 21px; }
+.t1 { background: #e6f6f2; color: #0f766e; }
+.t2 { background: #e8effd; color: #1d4ed8; }
+.t3 { background: #f3edff; color: #6d28d9; }
+.t4 { background: #fff2e8; color: #c2410c; }
+.t5 { background: #fff1f3; color: #be123c; }
+.t6 { background: #eef4ff; color: #0369a1; }
+
+/* ---------- cards ---------- */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px; box-shadow: var(--shadow-1);
+}
+.card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.card-title { font-size: 15.5px; font-weight: 700; }
+.card-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.chip-soft {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+  background: var(--brand-tint); color: #0b6b63; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+}
+.link-more { display: inline-flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 700; color: var(--brand); text-decoration: none; }
+.link-more:hover { text-decoration: underline; }
+.stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* ---------- kpis ---------- */
+.kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.kpi {
+  background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 16px 15px;
+  box-shadow: var(--shadow-1); position: relative; overflow: hidden;
+}
+.kpi::after { content: ''; position: absolute; inset-inline-start: 0; top: 0; width: 100%; height: 3px; opacity: .9; }
+.kpi.k1::after { background: linear-gradient(90deg, #2dd4bf, #0f766e); }
+.kpi.k2::after { background: linear-gradient(90deg, #fbbf24, #d97706); }
+.kpi.k3::after { background: linear-gradient(90deg, #34d399, #047857); }
+.kpi.k4::after { background: linear-gradient(90deg, #fb7185, #be123c); }
+.kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.kpi-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.kpi-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 10px; background: var(--brand-tint); color: var(--brand); }
+.kpi.k2 .kpi-ico { background: var(--amber-tint); color: var(--amber); }
+.kpi.k3 .kpi-ico { background: var(--green-tint); color: var(--green); }
+.kpi.k4 .kpi-ico { background: var(--rose-tint); color: var(--rose); }
+.kpi-ico .ico { width: 16px; height: 16px; }
+.kpi-value { font-size: clamp(20px, 2vw, 26px); font-weight: 800; letter-spacing: -.6px; margin-top: 6px; line-height: 1.25; }
+.kpi-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ---------- grids ---------- */
+.grid { display: grid; gap: 16px; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-2-1 { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+
+/* ---------- charts ---------- */
+.barchart { display: flex; align-items: flex-end; gap: 10px; height: 232px; padding-top: 26px; }
+.bc-col { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; gap: 8px; }
+.bc-track { position: relative; flex: 1; display: flex; align-items: flex-end; background: #f1f5f9; border-radius: 9px; }
+.bc-bar { position: relative; display: block; width: 100%; border-radius: 9px; min-height: 4px;
+  background: linear-gradient(180deg, #2dd4bf 0%, #0f766e 100%); }
+.bc-val { position: absolute; bottom: calc(100% + 6px); inset-inline: -6px; text-align: center; font-size: 11.5px;
+  font-weight: 700; color: #4b5b6f; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bc-lbl { text-align: center; font-size: 11px; color: #93a3b5; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.barchart.is-dense { gap: 6px; }
+.barchart.is-dense .bc-lbl { font-size: 10px; }
+.barchart.is-dense .bc-val { font-size: 10px; }
+.donut-wrap { position: relative; width: 168px; margin: 4px auto 14px; }
+.donut { width: 168px; height: 168px; display: block; }
+.donut-center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 1px; }
+.donut-total { font-size: 19px; font-weight: 800; letter-spacing: -.4px; }
+.donut-sub { font-size: 11.5px; color: var(--muted); }
+.legend { display: flex; flex-direction: column; gap: 9px; }
+.legend li { display: grid; grid-template-columns: 10px 1fr auto auto; align-items: center; gap: 9px; font-size: 13px; }
+.legend-dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+.legend-name { color: var(--ink-2); font-weight: 600; }
+.legend-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+.legend-pct { color: var(--muted); font-size: 12px; min-width: 34px; text-align: left; }
+
+.bar-list { display: flex; flex-direction: column; gap: 14px; }
+.bar-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 6px; }
+.bar-name { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+.bar-val { font-weight: 700; font-variant-numeric: tabular-nums; }
+.bar-val small { color: var(--muted-2); font-weight: 600; }
+.bar-track { height: 8px; border-radius: 999px; background: #eef2f6; overflow: hidden; }
+.bar-fill { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5eead4, #0f766e); }
+
+.split-block { margin-top: 4px; }
+.split-nums { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 9px; flex-wrap: wrap; }
+.split-nums > div { display: inline-flex; align-items: center; gap: 7px; }
+.split-nums b { font-variant-numeric: tabular-nums; }
+.split { height: 12px; border-radius: 999px; background: #fde9c0; overflow: hidden; }
+.split-a { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #34d399, #0f766e); }
+.split-caption { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+.mini-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line-2); }
+.mini-stats div { display: flex; flex-direction: column; gap: 2px; }
+.mini-stats span { font-size: 11.5px; color: var(--muted); }
+.mini-stats b { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+/* ---------- rows ---------- */
+.rows { display: flex; flex-direction: column; }
+.row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 13px 2px; border-bottom: 1px dashed var(--line); }
+.row:last-child { border-bottom: 0; }
+.row-ico { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: var(--mt, #eef2f6); color: var(--m, #475569); }
+.row-ico.rose { background: var(--rose-tint); color: var(--rose); }
+.row-body { min-width: 0; }
+.row-title { font-size: 14.5px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-link { color: var(--ink); text-decoration: none; }
+.row-link:hover { color: var(--brand); text-decoration: underline; }
+.row-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 3px; }
+.row-meta .dot { width: 3px; height: 3px; border-radius: 50%; background: #cbd5e1; }
+.row-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 38ch; }
+.row-end { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+.row-amount { font-size: 15.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.pill { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.pill-warn { background: var(--amber-tint); color: var(--amber); box-shadow: inset 0 0 0 1px #fbe3b8; }
+.pill-ok { background: var(--green-tint); color: var(--green); box-shadow: inset 0 0 0 1px #c6efe0; }
+
+.badge-method { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 8px; background: var(--mt); color: var(--m); font-size: 11.5px; font-weight: 700; }
+
+/* ---------- engineer cards ---------- */
+.eng-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.eng-card {
+  display: block; text-decoration: none; color: inherit; background: #fff; border: 1px solid var(--line);
+  border-radius: 18px; padding: 16px; box-shadow: var(--shadow-1); transition: transform .16s, box-shadow .18s, border-color .18s;
+}
+.eng-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-2); border-color: #d3e2e0; }
+.eng-top { display: flex; align-items: center; gap: 12px; }
+.eng-id { min-width: 0; flex: 1; }
+.eng-id strong { display: block; font-size: 15.5px; font-weight: 700; }
+.eng-id small { font-size: 12px; color: var(--muted); }
+.eng-arrow { color: var(--muted-2); }
+.eng-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; padding-top: 13px; border-top: 1px dashed var(--line-2); }
+.eng-stats div { display: flex; flex-direction: column; gap: 1px; }
+.eng-stats span { font-size: 11px; color: var(--muted); }
+.eng-stats b { font-size: 14px; font-variant-numeric: tabular-nums; }
+.eng-foot { display: flex; align-items: center; gap: 6px; margin-top: 12px; font-size: 11.5px; font-weight: 600; color: var(--amber); background: var(--amber-tint); border-radius: 9px; padding: 6px 9px; }
+
+/* ---------- profile ---------- */
+.profile-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.profile-main { display: flex; align-items: center; gap: 14px; }
+.profile-main h2 { font-size: 19px; font-weight: 800; }
+.profile-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.profile-meta span { display: inline-flex; align-items: center; gap: 5px; }
+.profile-kpis { display: flex; gap: 26px; flex-wrap: wrap; }
+.profile-kpis div { display: flex; flex-direction: column; gap: 1px; }
+.profile-kpis span { font-size: 11.5px; color: var(--muted); }
+.profile-kpis b { font-size: 18px; }
+
+/* ---------- forms ---------- */
+.form-card { display: flex; flex-direction: column; gap: 18px; max-width: 820px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.form-sep { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+.form-sep::after { content: ''; flex: 1; height: 1px; background: var(--line-2); }
+.field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.field-label { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.field-label small { color: var(--muted); font-weight: 500; }
+.field-hint { font-size: 11.5px; color: var(--muted); }
+.input-wrap { position: relative; display: block; }
+.input-ico { position: absolute; inset-inline-start: 13px; top: 50%; transform: translateY(-50%); color: #9aa9b8; pointer-events: none; width: 18px; height: 18px; }
+.input-wrap input, .input-wrap select { width: 100%; height: 46px; padding: 0 42px; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); background: #fbfcfd; color: var(--ink); transition: border-color .16s, background .16s, box-shadow .16s; }
+.input-wrap select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7a90' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 13px center; background-size: 17px; }
+.input-wrap input::placeholder, textarea::placeholder { color: #a9b6c4; }
+.input-wrap input:focus, .input-wrap select:focus, textarea:focus { border-color: var(--brand-2); background: #fff; box-shadow: 0 0 0 4px rgba(13, 148, 136, .12); outline: none; }
+input[type="date"] { direction: ltr; text-align: right; padding-left: 14px !important; padding-right: 46px !important; }
+input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .55; }
+.eye { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted-2); cursor: pointer; border-radius: 8px; }
+.eye:hover { background: #f1f5f9; color: var(--ink-2); }
+textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); background: #fbfcfd; resize: vertical; min-height: 92px; line-height: 1.6; }
+.amount-wrap { position: relative; display: block; }
+.amount-wrap input {
+  width: 100%; height: 62px; padding: 0 18px 0 62px; border: 1.5px solid var(--line-2); border-radius: 15px;
+  background: #fbfcfd; font-size: 27px; font-weight: 800; letter-spacing: -.6px; font-variant-numeric: tabular-nums;
+}
+.amount-wrap input:focus { border-color: var(--brand-2); background: #fff; box-shadow: 0 0 0 4px rgba(13, 148, 136, .12); outline: none; }
+.amount-cur { position: absolute; inset-inline-end: auto; left: 18px; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: 700; color: var(--muted); }
+.quick-amounts { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 2px; }
+.quick { border: 1px solid var(--line-2); background: #fff; color: var(--ink-2); border-radius: 999px; padding: 5px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
+.quick:hover { border-color: var(--brand-2); color: var(--brand); background: var(--brand-tint); }
+
+.method-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.method-opt { cursor: pointer; }
+.method-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.method-inner {
+  display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px;
+  border: 1.5px solid var(--line-2); background: #fbfcfd; transition: all .16s;
+}
+.method-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #fff; color: var(--m); border: 1px solid var(--line); flex: none; }
+.method-text { display: flex; flex-direction: column; line-height: 1.35; min-width: 0; }
+.method-text b { font-size: 13.5px; font-weight: 700; }
+.method-text small { font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.method-opt input:checked + .method-inner { border-color: var(--m); background: var(--mt); box-shadow: 0 0 0 3px color-mix(in srgb, var(--m) 14%, transparent); }
+.method-opt input:checked + .method-inner .method-ico { background: var(--m); color: #fff; border-color: var(--m); }
+.method-opt input:focus-visible + .method-inner { outline: 2px solid var(--brand-2); outline-offset: 2px; }
+
+.meta-line { display: flex; align-items: flex-start; gap: 7px; font-size: 12.5px; color: var(--muted); background: #f7fafb; border: 1px dashed var(--line-2); border-radius: 12px; padding: 10px 13px; }
+.meta-line b { color: var(--ink-2); white-space: nowrap; }
+.meta-line .ico-xs { margin-top: 3px; }
+.form-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+.form.inline-form { flex-direction: row; align-items: flex-end; gap: 10px; }
+.form.inline-form .field { flex: 1; min-width: 0; }
+
+.alert { display: flex; align-items: flex-start; gap: 10px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; border-radius: 13px; padding: 12px 14px; font-size: 13px; font-weight: 600; }
+.flash {
+  display: flex; align-items: center; gap: 10px; background: #ecfdf5; border: 1px solid #bbf0dc; color: #065f46;
+  border-radius: 13px; padding: 12px 14px; font-size: 13.5px; font-weight: 600; animation: fade .35s ease both;
+}
+.flash-x { margin-inline-start: auto; border: 0; background: transparent; color: #059669; font-size: 18px; cursor: pointer; line-height: 1; }
+@keyframes fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* ---------- filters ---------- */
+.filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.chips { display: flex; gap: 7px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line-2); background: #fff; color: var(--ink-2); font-size: 12.5px; font-weight: 700; text-decoration: none; }
+.chip:hover { border-color: #cfdae3; }
+.chip.is-on { background: var(--brand); border-color: var(--brand); color: #fff; box-shadow: 0 8px 18px -14px rgba(15, 118, 110, .9); }
+
+/* ---------- table ---------- */
+.table { display: flex; flex-direction: column; }
+.thead { display: grid; grid-template-columns: 1.7fr repeat(4, minmax(0, .8fr)); gap: 10px; padding: 0 12px 9px; font-size: 11.5px; font-weight: 700; color: var(--muted); border-bottom: 1px solid var(--line); }
+.trow { display: grid; grid-template-columns: 1.7fr repeat(4, minmax(0, .8fr)); gap: 10px; align-items: center; padding: 11px 12px; border-radius: 12px; text-decoration: none; color: var(--ink); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.trow:hover { background: #f7fafb; }
+.cell-name { display: inline-flex; align-items: center; gap: 9px; min-width: 0; }
+.cell-name > span { display: flex; flex-direction: column; line-height: 1.35; }
+.cell-name small { font-size: 11px; color: var(--muted); }
+
+/* ---------- engineer side ---------- */
+.hero-card {
+  position: relative; overflow: hidden; border-radius: 24px; padding: 24px; color: #fff;
+  background: radial-gradient(110% 130% at 100% 0%, #12968c 0%, #0d4d4a 45%, #0b2b2c 100%);
+  box-shadow: 0 22px 44px -30px rgba(6, 50, 48, .9);
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+}
+.hero-card::after { content: ''; position: absolute; inset-inline-start: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(45, 212, 191, .16); filter: blur(6px); }
+.hero-main { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 2px; }
+.hero-label { font-size: 12.5px; color: #9fd4ce; font-weight: 600; }
+.hero-value { font-size: clamp(30px, 4vw, 40px); font-weight: 800; letter-spacing: -1px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.hero-value .cur { color: #9fd4ce; }
+.hero-sub { font-size: 12.5px; color: #9fd4ce; }
+.hero-stats { position: relative; z-index: 1; display: flex; gap: 26px; flex-wrap: wrap; }
+.hero-stats div { display: flex; flex-direction: column; gap: 1px; }
+.hero-stats span { font-size: 11.5px; color: #9fd4ce; }
+.hero-stats b { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hero-stats b.warn { color: #fcd34d; }
+.hero-stats b small { font-size: 10.5px; font-weight: 600; color: #9fd4ce; }
+
+.section-block { display: flex; flex-direction: column; gap: 12px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.section-head h2 { font-size: 17px; font-weight: 800; display: inline-flex; align-items: center; gap: 8px; }
+.section-head p { font-size: 12.5px; color: var(--muted); }
+.count-pill { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--amber-tint); color: var(--amber); font-size: 12px; font-weight: 800; }
+
+.pay-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.pay-card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow-1); display: flex; flex-direction: column; gap: 12px; }
+.pay-card-top { display: flex; align-items: center; gap: 12px; }
+.pay-card-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pay-card-main strong { font-size: 19px; font-weight: 800; letter-spacing: -.4px; font-variant-numeric: tabular-nums; }
+.pay-card-main strong .cur { font-size: 12px; }
+.pay-card-meta { font-size: 12px; color: var(--muted); }
+.pay-card-note { font-size: 13px; color: var(--ink-2); background: #f7fafb; border-radius: 11px; padding: 9px 12px; border: 1px dashed var(--line-2); }
+
+.mini-empty { display: flex; flex-direction: column; align-items: center; gap: 9px; text-align: center; padding: 20px 12px; color: var(--muted); font-size: 13px; }
+.mini-empty .ico { color: #b6c5d2; }
+
+/* ---------- empty / 404 ---------- */
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 34px 16px; }
+.empty-ico { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--brand-tint); color: var(--brand); }
+.empty strong { font-size: 15px; }
+.empty p { font-size: 13px; color: var(--muted); max-width: 40ch; }
+.empty .btn { margin-top: 6px; }
+.notfound { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 80px 20px; }
+.notfound h1 { font-size: 24px; font-weight: 800; }
+.notfound p { color: var(--muted); }
+
+/* ---------- auth ---------- */
+.auth-body { background: #eef3f4; }
+.auth-shell { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); }
+.auth-brand {
+  position: relative; overflow: hidden; padding: 56px 52px; color: #e9f7f4; display: flex; align-items: center;
+  background: radial-gradient(120% 90% at 100% 0%, #14706b 0%, #0b3234 48%, #071f22 100%);
+}
+.auth-brand-inner { position: relative; z-index: 2; max-width: 460px; }
+.auth-logo { display: flex; align-items: center; gap: 13px; margin-bottom: 34px; }
+.auth-logo-text { display: flex; flex-direction: column; line-height: 1.2; }
+.auth-logo-text strong { font-size: 22px; font-weight: 800; color: #fff; }
+.auth-logo-text small { font-size: 12px; color: #86bdb7; }
+.auth-brand h2 { font-size: clamp(28px, 3vw, 38px); font-weight: 800; line-height: 1.35; letter-spacing: -.6px; color: #fff; }
+.auth-lead { margin-top: 14px; font-size: 14.5px; color: #a8cfca; line-height: 1.85; max-width: 42ch; }
+.auth-list { margin-top: 28px; display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; color: #d3ece8; }
+.auth-list li { display: flex; align-items: center; gap: 10px; }
+.auth-list .ico { color: #5eead4; background: rgba(94, 234, 212, .14); border-radius: 8px; padding: 3px; width: 24px; height: 24px; }
+.auth-foot { margin-top: 40px; font-size: 11.5px; color: #6f9a96; letter-spacing: .3px; }
+.auth-orbs span { position: absolute; border-radius: 50%; }
+.auth-orbs span:nth-child(1) { width: 320px; height: 320px; background: rgba(45, 212, 191, .14); inset-inline-start: -80px; bottom: -110px; }
+.auth-orbs span:nth-child(2) { width: 180px; height: 180px; background: rgba(94, 234, 212, .1); top: 12%; inset-inline-end: -60px; }
+.auth-orbs span:nth-child(3) { width: 90px; height: 90px; border: 1px solid rgba(94, 234, 212, .25); top: 22%; inset-inline-start: 42%; }
+
+.auth-form-wrap { display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+.auth-card { width: 100%; max-width: 428px; background: #fff; border: 1px solid var(--line); border-radius: 24px;
+  padding: 32px 30px; box-shadow: 0 24px 60px -40px rgba(9, 45, 44, .55); }
+.auth-mini-brand { display: none; align-items: center; gap: 10px; margin-bottom: 12px; }
+.auth-mini-text { display: flex; flex-direction: column; line-height: 1.2; }
+.auth-mini-text strong { font-size: 16px; font-weight: 800; }
+.auth-mini-text small { font-size: 11px; color: var(--muted); }
+.auth-card-head { margin-bottom: 20px; }
+.auth-card-head h1 { font-size: 26px; font-weight: 800; letter-spacing: -.4px; margin-top: 12px; }
+.auth-card-head p { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+.form { display: flex; flex-direction: column; gap: 15px; }
+.auth-card .btn-block { height: 48px; margin-top: 4px; font-size: 15px; }
+.auth-hint { font-size: 12px; color: var(--muted-2); text-align: center; margin-top: 18px; }
+.mobile-only { display: none; }
+.demo-box { margin-top: 20px; border: 1px dashed #c9d7de; background: #fff; border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.demo-title { display: flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.demo-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--ink-2); }
+.demo-row code { font-family: 'Cairo', monospace; background: #f1f5f8; border-radius: 7px; padding: 2px 8px; font-size: 12px; direction: ltr; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1180px) {
+  .page { padding: 28px 22px 64px; }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 940px) {
+  .shell.has-shell { display: block; }
+  .sidebar { display: none; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: sticky; top: 0; z-index: 20; padding: 10px 16px;
+    background: rgba(244, 247, 249, .88); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+  }
+  .topbar-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: var(--ink); }
+  .topbar-brand strong { font-size: 16px; font-weight: 800; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .page { padding: 16px 15px 108px; }
+  .page > * + * { margin-top: 14px; }
+  .page-head { align-items: flex-start; }
+  .page-head h1 { font-size: 23px; }
+  .page-actions { width: 100%; }
+  .page-actions .btn-primary { flex: 1; }
+  .kpi-grid { gap: 10px; }
+  .kpi { padding: 13px 13px 12px; border-radius: 16px; }
+  .kpi-value { font-size: 20px; }
+  .kpi-label { font-size: 11.5px; }
+  .grid-2, .grid-2-1 { grid-template-columns: minmax(0, 1fr); }
+  .card { padding: 16px; border-radius: 18px; }
+  .eng-grid { grid-template-columns: minmax(0, 1fr); }
+  .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .pay-cards { grid-template-columns: minmax(0, 1fr); }
+  .hero-card { padding: 20px; border-radius: 20px; gap: 18px; }
+  .hero-stats { gap: 18px; }
+  .profile-card { align-items: flex-start; }
+  .profile-kpis { gap: 18px; }
+  .thead { display: none; }
+  .trow { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; padding: 12px; border: 1px solid var(--line); margin-bottom: 8px; border-radius: 14px; }
+  .trow .cell-name { grid-column: 1 / -1; margin-bottom: 4px; }
+  .trow span[data-label] { display: flex; flex-direction: column; font-weight: 700; }
+  .trow span[data-label]::before { content: attr(data-label); font-size: 10.5px; font-weight: 600; color: var(--muted); }
+  .form.inline-form { flex-direction: column; align-items: stretch; }
+  .form.inline-form .btn { width: 100%; }
+  .barchart { height: 190px; gap: 7px; padding-top: 24px; }
+  .bc-val { font-size: 10px; inset-inline: -8px; }
+  .bc-lbl { font-size: 9.5px; }
+  .barchart.is-dense .bc-val { display: none; }
+  .barchart.is-dense { gap: 4px; }
+  .bottomnav {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    position: fixed; inset-inline: 0; bottom: 0; z-index: 30;
+    background: rgba(255, 255, 255, .94); backdrop-filter: blur(16px);
+    border-top: 1px solid var(--line); padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+  }
+  .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; border-radius: 12px; text-decoration: none; color: var(--muted); font-size: 10.5px; font-weight: 700; }
+  .tab .ico { width: 21px; height: 21px; }
+  .tab.is-active { color: var(--brand); background: var(--brand-tint); }
+  .mobile-only { display: inline-grid; }
+  .auth-mini-brand { display: flex; }
+  .auth-shell { grid-template-columns: minmax(0, 1fr); }
+  .auth-brand { display: none; }
+  .auth-form-wrap { padding: 26px 16px 40px; align-items: center; min-height: calc(100dvh - 0px); }
+  .auth-card { max-width: 430px; margin: 0 auto; padding: 22px 20px; border-radius: 20px; }
+  .auth-card-head h1 { font-size: 23px; margin-top: 10px; }
+  .notfound { padding: 50px 16px; }
+}
+
+@media (max-width: 400px) {
+  .method-inner { flex-direction: column; text-align: center; gap: 6px; padding: 10px 6px; }
+  .method-text small { display: none; }
+  .kpi-value { font-size: 18px; }
+  .quick-amounts { gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* client-only: floating add button + app root */
+.app-root { min-height: 100dvh; }
+.fab { display: none; }
+@media (max-width: 940px) {
+  .fab {
+    display: grid; place-items: center; position: fixed; inset-inline-start: 16px; bottom: 84px; z-index: 35;
+    width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(160deg, #12968c, #0f766e); color: #fff;
+    box-shadow: 0 16px 30px -14px rgba(15, 118, 110, .9); text-decoration: none;
+  }
+  .fab .ico { width: 22px; height: 22px; }
+}
+
+.kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 940px) { .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } }
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div id="app" class="app-root"></div>
+<script>
+// Supabase project — the publishable (anon) key is public by design; RLS protects the data.
+window.MIZAN = {
+  SUPABASE_URL: 'https://qnisitvzwaebmcqjjqfc.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_sPtvpwx-PceowqGlKw5OCg_KS3FGxyv',
+  EMAIL_DOMAIN: 'mizan.app',
+  FUNCTIONS_URL: 'https://qnisitvzwaebmcqjjqfc.supabase.co/functions/v1',
+};
+
+/* ميزان — shared helpers, icons, shell and small components */
+(function () {
+  const M = window.MIZAN;
+  const METHODS = {
+    cash: { label: 'كاش', icon: 'cash', color: '#0f766e', tint: '#e6f6f2' },
+    wallet: { label: 'محفظة', icon: 'wallet', color: '#1d4ed8', tint: '#e8effd' },
+    instapay: { label: 'إنستاباي', icon: 'bolt', color: '#7c3aed', tint: '#f1eafe' },
+  };
+  const ICONS = {
+    grid: '<rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    receipt: '<path d="M4 2.5h16v19l-3-2-2 2-3-2-3 2-2-2-3 2z"/><path d="M8 7h8M8 11h8M8 15h5"/>',
+    chart: '<path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12.5" y="8" width="3" height="10" rx="1"/><rect x="18" y="5" width="3" height="13" rx="1"/>',
+    bag: '<path d="M6 8h12l1 12H5z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>',
+    cash: '<rect x="2.5" y="6" width="19" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v.01M18 14.5v.01"/>',
+    wallet: '<path d="M20 8V6.5A2.5 2.5 0 0 0 17.5 4H5.5A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20h12a2.5 2.5 0 0 0 2.5-2.5V16"/><path d="M21 8h-5a2.5 2.5 0 0 0 0 5h5z"/>',
+    bolt: '<path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13z"/>',
+    check: '<path d="m4 12.5 5 5L20 6.5"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    logout: '<path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5S20 17 20 21"/>',
+    lock: '<rect x="4.5" y="10" width="15" height="10.5" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    chevron: '<path d="m9 6 6 6-6 6"/>',
+    arrow: '<path d="M14 6l-6 6 6 6"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/>',
+    scale: '<path d="M12 4.5v15.5M8 20h8"/><path d="M4.5 8h15"/><path d="M4.5 8 1.8 14a3.4 3.4 0 0 0 5.4 0Z"/><path d="M19.5 8l2.7 6a3.4 3.4 0 0 1-5.4 0Z"/>',
+    alert: '<path d="M12 4 3 20h18z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 1.5 1.5L18 12l-1.5-1.5L15 12"/>',
+    phone: '<path d="M6.5 3h3l1.5 4-2 1.5a11 11 0 0 0 5 5L15.5 11l4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z"/>',
+  };
+  function icon(name, cls) {
+    return `<svg class="${cls || 'ico'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.grid}</svg>`;
+  }
+  const h = (v) => String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+  const money = (cents) => nf.format(Math.round(Number(cents) || 0) / 100);
+  const moneyHtml = (cents, cls) => `<span class="money ${cls || ''}">${money(cents)}<span class="cur">ج.م</span></span>`;
+  function countOf(n, forms) {
+    const v = Number(n) || 0;
+    if (v === 1) return `1 ${forms[0]}`;
+    if (v === 2) return forms[1];
+    if (v >= 3 && v <= 10) return `${v} ${forms[2]}`;
+    return `${v} ${forms[3]}`;
+  }
+  const TZ = 'Africa/Cairo';
+  const fDate = new Intl.DateTimeFormat('ar-EG-u-nu-latn-ca-gregory', { timeZone: TZ, day: 'numeric', month: 'short' });
+  const fDateLong = new Intl.DateTimeFormat('ar-EG-u-nu-latn-ca-gregory', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
+  const fTime = new Intl.DateTimeFormat('ar-EG-u-nu-latn-ca-gregory', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true });
+  const dateShort = (v) => (v ? fDate.format(new Date(v)) : '—');
+  const dateLong = (v) => (v ? fDateLong.format(new Date(v)) : '—');
+  const dateTime = (v) => (v ? `${fDate.format(new Date(v))} — ${fTime.format(new Date(v))}` : '—');
+  const initials = (n) => String(n || '').trim().split(/\s+/).slice(0, 2).map((p) => p.charAt(0)).join('') || '؟';
+  const TONES = ['t1', 't2', 't3', 't4', 't5', 't6'];
+  const tone = (n) => { let s = 0; for (const c of String(n || '')) s += c.codePointAt(0); return TONES[s % TONES.length]; };
+  const avatar = (n, extra) => `<span class="avatar ${tone(n)} ${extra || ''}">${h(initials(n))}</span>`;
+  const statusPill = (s) => `<span class="pill ${s === 'confirmed' ? 'pill-ok' : 'pill-warn'}">${s === 'confirmed' ? 'مؤكد' : 'مستني تأكيد'}</span>`;
+
+  const MANAGER_NAV = [
+    { href: '#/dashboard', label: 'لوحة التحكم', icon: 'grid', key: 'dashboard' },
+    { href: '#/engineers', label: 'المهندسين', icon: 'users', key: 'engineers' },
+    { href: '#/payments', label: 'الدفعات', icon: 'receipt', key: 'payments' },
+    { href: '#/analytics', label: 'التحليلات', icon: 'chart', key: 'analytics' },
+    { href: '#/expenses', label: 'المصروفات', icon: 'bag', key: 'expenses' },
+  ];
+  const ENGINEER_NAV = [
+    { href: '#/me', label: 'الرئيسية', icon: 'home', key: 'home' },
+    { href: '#/me/payments', label: 'الدفعات', icon: 'receipt', key: 'payments' },
+    { href: '#/me/expenses', label: 'المصروفات', icon: 'bag', key: 'expenses' },
+  ];
+
+  function shell(user, active, content, flashMsg) {
+    const nav = user.role === 'manager' ? MANAGER_NAV : ENGINEER_NAV;
+    const role = user.role === 'manager' ? 'مدير المشروعات' : 'مهندس';
+    const home = user.role === 'manager' ? '#/dashboard' : '#/me';
+    const quick = user.role === 'manager' ? '#/payments/new' : '#/me/expenses/new';
+    return `
+    <div class="shell has-shell">
+      <aside class="sidebar">
+        <a class="brand" href="${home}"><span class="brand-mark">${icon('scale', 'ico')}</span>
+          <span class="brand-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></a>
+        <nav class="nav">${nav.map((i) => `<a class="nav-link ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
+        <div class="sidebar-foot">
+          <div class="user-chip">${avatar(user.name, 'sm')}<div class="user-chip-text"><strong>${h(user.name)}</strong><small>${role}</small></div></div>
+          <button class="btn btn-quiet btn-sm" type="button" data-logout>${icon('logout', 'ico-xs')} خروج</button>
+        </div>
+      </aside>
+      <div class="main">
+        <header class="topbar">
+          <a class="topbar-brand" href="${home}"><span class="brand-mark sm">${icon('scale', 'ico-xs')}</span><strong>ميزان</strong></a>
+          <div class="topbar-right">${avatar(user.name, 'sm')}<button class="icon-btn" type="button" data-logout aria-label="خروج">${icon('logout', 'ico')}</button></div>
+        </header>
+        <main class="page">
+          ${flashMsg ? `<div class="flash">${icon('check', 'ico')}<span>${h(flashMsg)}</span></div>` : ''}
+          ${content}
+        </main>
+      </div>
+    </div>
+    <nav class="bottomnav">${nav.map((i) => `<a class="tab ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
+    <a class="fab" href="${quick}" aria-label="إضافة">${icon('plus', 'ico')}</a>`;
+  }
+
+  const pageHead = (o) => `<div class="page-head"><div>${o.eyebrow ? `<span class="eyebrow">${h(o.eyebrow)}</span>` : ''}<h1>${h(o.title)}</h1>${o.subtitle ? `<p class="sub">${h(o.subtitle)}</p>` : ''}</div>${o.actions ? `<div class="page-actions">${o.actions}</div>` : ''}</div>`;
+  const kpi = (o) => `<div class="kpi ${o.tone || 'k1'}"><div class="kpi-top"><span class="kpi-label">${h(o.label)}</span><span class="kpi-ico">${icon(o.iconName || 'receipt', 'ico')}</span></div><div class="kpi-value">${o.value}</div>${o.sub ? `<div class="kpi-sub">${o.sub}</div>` : ''}</div>`;
+  const empty = (o) => `<div class="empty"><span class="empty-ico">${icon(o.iconName || 'receipt', 'ico')}</span><strong>${h(o.title)}</strong>${o.text ? `<p>${h(o.text)}</p>` : ''}${o.action || ''}</div>`;
+
+  function bars(points, uid) {
+    const max = Math.max(1, ...points.map((p) => p.value));
+    return `<div class="barchart" role="img">${points.map((p) => {
+      const pct = p.value > 0 ? Math.max((p.value / max) * 100, 3) : 0;
+      return `<div class="bc-col"><div class="bc-track">${p.value > 0 ? `<span class="bc-bar" style="height:${pct.toFixed(1)}%"><span class="bc-val">${money(p.value)}</span></span>` : ''}</div><span class="bc-lbl">${h(p.label)}</span></div>`;
+    }).join('')}</div>`;
+  }
+  function donut(segments, centerValue, centerLabel) {
+    const size = 168, stroke = 22, r = (size - stroke) / 2, c = 2 * Math.PI * r;
+    const total = segments.reduce((s, x) => s + x.value, 0) || 1;
+    let off = 0;
+    const rings = segments.filter((s) => s.value > 0).map((s) => {
+      const len = (s.value / total) * c;
+      const seg = `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="${s.color}" stroke-width="${stroke}" stroke-dasharray="${Math.max(len - 2, 0.5).toFixed(2)} ${(c - len + 2).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>`;
+      off += len;
+      return seg;
+    }).join('');
+    return `<div class="donut-wrap"><svg class="donut" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#eef2f6" stroke-width="${stroke}"/>${rings}</svg><div class="donut-center"><span class="donut-total">${money(centerValue)}</span><span class="donut-sub">${h(centerLabel)}</span></div></div>`;
+  }
+
+  window.UI = { METHODS, icon, h, money, moneyHtml, countOf, dateShort, dateLong, dateTime, avatar, statusPill, shell, pageHead, kpi, empty, bars, donut, MANAGER_NAV, ENGINEER_NAV };
+})();
+
+/* ميزان — manager screens (client-rendered, same markup as the server version) */
+(function () {
+  const U = window.UI;
+  const { h, icon, money, moneyHtml, countOf, dateTime, dateShort, dateLong, avatar, statusPill, pageHead, kpi, empty, bars, donut, METHODS } = U;
+
+  function paymentRow(p, opts) {
+    opts = opts || {};
+    const m = METHODS[p.method] || METHODS.cash;
+    const title = opts.showEngineer ? h(p.engineer_name || p.profiles?.name || '') : h(p.note || 'دفعة');
+    return `<div class="row pay-row">
+      <span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
+      <div class="row-body">
+        <div class="row-title">${title}</div>
+        <div class="row-meta"><span>${dateTime(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.note && opts.showEngineer ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}</div>
+      </div>
+      <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}</div>
+    </div>`;
+  }
+
+  function expenseRow(e, opts) {
+    opts = opts || {};
+    return `<div class="row exp-row">
+      <span class="row-ico rose">${icon('bag', 'ico')}</span>
+      <div class="row-body">
+        <div class="row-title">${h(e.description)}</div>
+        <div class="row-meta">${opts.showEngineer ? `<span>${h(e.engineer_name || '')}</span><span class="dot"></span>` : ''}<span>${dateShort(e.spent_at)}</span></div>
+      </div>
+      <div class="row-end"><span class="row-amount rose">${moneyHtml(e.amount_cents)}</span></div>
+    </div>`;
+  }
+
+  function stats(state) {
+    const p = state.payments, e = state.expenses;
+    const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
+    const confirmed = sum(p.filter((x) => x.status === 'confirmed'), (x) => x.amount_cents);
+    const pending = sum(p.filter((x) => x.status === 'pending'), (x) => x.amount_cents);
+    const total = confirmed + pending;
+    return {
+      total, confirmed, pending, expenses: sum(e, (x) => x.amount_cents),
+      paymentsCount: p.length,
+      pendingCount: p.filter((x) => x.status === 'pending').length,
+      confirmedCount: p.filter((x) => x.status === 'confirmed').length,
+      expensesCount: e.length,
+      max: p.length ? Math.max(...p.map((x) => x.amount_cents)) : 0,
+      avg: p.length ? Math.round(total / p.length) : 0,
+    };
+  }
+
+  function hero(s) {
+    const t = s.total || 1;
+    const cp = (s.confirmed / t) * 100, pp = (s.pending / t) * 100;
+    return `<section class="hero">
+      <div class="hero-row"><span class="hero-label">إجمالي المدفوع للفريق</span><a class="chip-btn" href="#/payments">كل الدفعات</a></div>
+      <div class="amount"><b>${money(s.total)}</b><span>ج.م</span></div>
+      <div class="hero-split">
+        <span><i class="k teal"></i> مؤكد <b>${money(s.confirmed)}</b></span><span class="sep"></span>
+        <span><i class="k orange"></i> مستني <b>${money(s.pending)}</b></span>
+      </div>
+      <div class="bar"><i class="base" style="width:${cp.toFixed(1)}%"></i><i class="ot" style="width:${pp.toFixed(1)}%"></i></div>
+      <div class="bar-cap"><span>مؤكد ${Math.round(cp)}%</span><span>معلّق ${Math.round(pp)}%</span></div>
+    </section>`;
+  }
+
+  function kpis(s) {
+    return `<div class="kpi-grid">
+      ${kpi({ label: 'مؤكد من المهندسين', value: moneyHtml(s.confirmed), sub: countOf(s.confirmedCount, ['دفعة', 'دفعتين', 'دفعات', 'دفعة']), iconName: 'check', tone: 'k1' })}
+      ${kpi({ label: 'مستني تأكيد', value: moneyHtml(s.pending), sub: `${countOf(s.pendingCount, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} لسه`, iconName: 'clock', tone: 'k2' })}
+      ${kpi({ label: 'مصروفات الفريق', value: moneyHtml(s.expenses), sub: countOf(s.expensesCount, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف']), iconName: 'bag', tone: 'k4' })}
+    </div>`;
+  }
+
+  function perEngineer(state) {
+    return state.engineers.map((eng) => {
+      const own = state.payments.filter((p) => p.engineer_id === eng.id);
+      const exp = state.expenses.filter((e) => e.engineer_id === eng.id);
+      return {
+        ...eng,
+        total: own.reduce((s, p) => s + p.amount_cents, 0),
+        confirmed: own.filter((p) => p.status === 'confirmed').reduce((s, p) => s + p.amount_cents, 0),
+        pending: own.filter((p) => p.status === 'pending').reduce((s, p) => s + p.amount_cents, 0),
+        pending_count: own.filter((p) => p.status === 'pending').length,
+        expenses: exp.reduce((s, e) => s + e.amount_cents, 0),
+      };
+    });
+  }
+
+  function weekly(state, weeks) {
+    const now = new Date();
+    const startOfWeek = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 1) % 7)); return x; };
+    const cur = startOfWeek(now);
+    const out = [];
+    for (let i = weeks - 1; i >= 0; i--) {
+      const s = new Date(cur.getTime() - i * 7 * 864e5);
+      const e = new Date(s.getTime() + 7 * 864e5);
+      out.push({ label: `${s.getDate()}/${s.getMonth() + 1}`, value: 0, s, e });
+    }
+    state.payments.forEach((p) => {
+      const t = new Date(p.created_at).getTime();
+      for (const b of out) if (t >= b.s.getTime() && t < b.e.getTime()) { b.value += p.amount_cents; break; }
+    });
+    return out;
+  }
+
+  function methodTotals(state) {
+    return Object.entries(METHODS).map(([k, m]) => ({
+      key: k, label: m.label, color: m.color,
+      value: state.payments.filter((p) => p.method === k).reduce((s, p) => s + p.amount_cents, 0),
+    }));
+  }
+
+  function legend(ms, total) {
+    return `<ul class="legend">${ms.map((m) => `<li><span class="legend-dot" style="background:${m.color}"></span><span class="legend-name">${h(m.label)}</span><span class="legend-val">${money(m.value)}</span><span class="legend-pct">${total ? Math.round((m.value / total) * 100) : 0}%</span></li>`).join('')}</ul>`;
+  }
+
+  function dashboard(state) {
+    const s = stats(state);
+    const engs = perEngineer(state);
+    const max = Math.max(...engs.map((e) => e.total), 1);
+    const recent = [...state.payments].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
+    return `${pageHead({ eyebrow: dateLong(new Date()), title: `أهلاً، ${state.user.name.split(' ')[0]}`, subtitle: 'دي حسابات الفريق لحد دلوقتي — المدفوع، اللي مستني تأكيد، ومصروفات المهندسين.', actions: `<a class="btn btn-primary" href="#/payments/new">${icon('plus', 'ico-xs')} تسجيل دفعة</a>` })}
+      ${kpis(s)}
+      <div class="grid grid-2-1">
+        <section class="card"><div class="card-head"><div><h2 class="card-title">الدفعات آخر ٨ أسابيع</h2><p class="card-sub">إجمالي كل أسبوع</p></div><span class="chip-soft">${icon('chart', 'ico-xs')} ${money(s.total)} ج.م</span></div>${bars(weekly(state, 8))}</section>
+        <section class="card"><div class="card-head"><div><h2 class="card-title">طرق الدفع</h2><p class="card-sub">توزيع الإجمالي</p></div></div>${donut(methodTotals(state), s.total, 'إجمالي المدفوع')}${legend(methodTotals(state), s.total)}</section>
+      </div>
+      <div class="grid grid-2">
+        <section class="card"><div class="card-head"><div><h2 class="card-title">المهندسين</h2><p class="card-sub">${countOf(engs.length, ['مهندس', 'مهندسين', 'مهندسين', 'مهندس'])}</p></div><a class="link-more" href="#/engineers">الكل ${icon('chevron', 'ico-xs')}</a></div>
+          <div class="bar-list">${engs.length ? engs.map((e) => `<div class="bar-row"><div class="bar-head"><span class="bar-name">${avatar(e.name, 'xs')}<span>${h(e.name)}</span></span><span class="bar-val">${money(e.total)} <small>ج.م</small></span></div><div class="bar-track"><span class="bar-fill" style="width:${Math.max(Math.round((e.total / max) * 100), e.total > 0 ? 4 : 0)}%"></span></div></div>`).join('') : empty({ iconName: 'users', title: 'مفيش مهندسين لسه', action: '<a class="btn btn-primary btn-sm" href="#/engineers/new">إضافة مهندس</a>' })}</div>
+        </section>
+        <section class="card"><div class="card-head"><div><h2 class="card-title">آخر الدفعات</h2><p class="card-sub">أحدث ${countOf(recent.length, ['حركة', 'حركتين', 'حركات', 'حركة'])}</p></div><a class="link-more" href="#/payments">الكل ${icon('chevron', 'ico-xs')}</a></div>
+          <div class="rows">${recent.length ? recent.map((p) => paymentRow(p, { showEngineer: true })).join('') : empty({ title: 'مفيش دفعات لسه' })}</div>
+        </section>
+      </div>`;
+  }
+
+  function engineers(state) {
+    const engs = perEngineer(state);
+    return `${pageHead({ title: 'المهندسين', subtitle: `${countOf(engs.length, ['مهندس', 'مهندسين', 'مهندسين', 'مهندس'])} في الفريق`, actions: `<a class="btn btn-primary" href="#/engineers/new">${icon('plus', 'ico-xs')} إضافة مهندس</a>` })}
+      ${engs.length ? `<div class="eng-grid">${engs.map((e) => `<a class="eng-card" href="#/engineers/${e.id}">
+        <div class="eng-top">${avatar(e.name, 'lg')}<div class="eng-id"><strong>${h(e.name)}</strong><small>${e.reg_no ? `رقم السجل ${h(e.reg_no)}` : 'من غير رقم سجل'}</small></div><span class="eng-arrow">${icon('chevron', 'ico')}</span></div>
+        <div class="eng-stats"><div><span>المستلم</span><b>${money(e.total)}</b></div><div><span>معلّق</span><b class="warn">${money(e.pending)}</b></div><div><span>مصروفات</span><b>${money(e.expenses)}</b></div></div>
+        ${e.pending_count ? `<div class="eng-foot">${icon('clock', 'ico-xs')} ${countOf(e.pending_count, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} مستنية تأكيد</div>` : ''}
+      </a>`).join('')}</div>` : `<div class="card">${empty({ iconName: 'users', title: 'مفيش مهندسين لسه', text: 'ضيف أول مهندس واديه اسم المستخدم وكلمة المرور.', action: '<a class="btn btn-primary" href="#/engineers/new">إضافة مهندس</a>' })}</div>`}`;
+  }
+
+  function engineerForm(state, error) {
+    return `${pageHead({ title: 'إضافة مهندس', subtitle: 'انت اللي بتحدد له اسم المستخدم وكلمة المرور، وهو بيدخل بيهم.', actions: `<a class="btn btn-quiet" href="#/engineers">${icon('arrow', 'ico-xs')} رجوع</a>` })}
+      <form class="card form-card" data-form="engineer">
+        ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
+        <div class="form-grid">
+          <label class="field"><span class="field-label">الاسم بالكامل</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="name" placeholder="مثال: أحمد حسن" required></span></label>
+          <label class="field"><span class="field-label">رقم السجل</span><span class="input-wrap">${icon('receipt', 'ico input-ico')}<input name="reg_no" placeholder="مثال: 1042" required></span></label>
+          <label class="field"><span class="field-label">رقم الموبايل <small>(اختياري)</small></span><span class="input-wrap">${icon('phone', 'ico input-ico')}<input name="phone" placeholder="01xxxxxxxxx"></span></label>
+          <div class="form-sep"><span>بيانات الدخول</span></div>
+          <label class="field"><span class="field-label">اسم المستخدم</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="username" placeholder="ahmed.hassan" autocapitalize="none" required></span><small class="field-hint">حروف إنجليزي وأرقام ونقطة، من غير مسافات.</small></label>
+          <label class="field"><span class="field-label">كلمة المرور</span><span class="input-wrap">${icon('lock', 'ico input-ico')}<input name="password" type="text" placeholder="8 حروف على الأقل" required minlength="8"><button class="eye" type="button" data-gen-pass title="توليد">${icon('key', 'ico')}</button></span><small class="field-hint">ادّيها للمهندس، ويقدر يغيّرها من صفحته.</small></label>
+        </div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} إضافة المهندس</button><a class="btn btn-quiet" href="#/engineers">إلغاء</a></div>
+      </form>`;
+  }
+
+  function engineerDetail(state, id) {
+    const eng = perEngineer(state).find((e) => String(e.id) === String(id));
+    if (!eng) return empty({ title: 'المهندس مش موجود' });
+    const pays = state.payments.filter((p) => p.engineer_id === eng.id).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const exps = state.expenses.filter((e) => e.engineer_id === eng.id);
+    return `${pageHead({ title: eng.name, subtitle: eng.reg_no ? `رقم السجل ${eng.reg_no}` : '', actions: `<a class="btn btn-primary" href="#/payments/new?engineer=${eng.id}">${icon('plus', 'ico-xs')} تسجيل دفعة</a>` })}
+      <section class="card profile-card">
+        <div class="profile-main">${avatar(eng.name, 'xl')}<div><h2>${h(eng.name)}</h2><div class="profile-meta"><span>${icon('user', 'ico-xs')} ${h(eng.username)}</span>${eng.phone ? `<span>${icon('phone', 'ico-xs')} ${h(eng.phone)}</span>` : ''}${eng.reg_no ? `<span>${icon('receipt', 'ico-xs')} سجل ${h(eng.reg_no)}</span>` : ''}</div></div></div>
+        <div class="profile-kpis"><div><span>المستلم</span><b>${moneyHtml(eng.total)}</b></div><div><span>معلّق</span><b class="warn">${moneyHtml(eng.pending)}</b></div><div><span>مصروفات</span><b>${moneyHtml(eng.expenses)}</b></div></div>
+      </section>
+      <div class="grid grid-2">
+        <section class="card"><div class="card-head"><div><h2 class="card-title">الدفعات</h2><p class="card-sub">${countOf(pays.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])}</p></div></div><div class="rows">${pays.length ? pays.map((p) => paymentRow(p)).join('') : empty({ title: 'مفيش دفعات لسه' })}</div></section>
+        <section class="card"><div class="card-head"><div><h2 class="card-title">مصروفاته</h2><p class="card-sub">${countOf(exps.length, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])}</p></div></div><div class="rows">${exps.length ? exps.map((e) => expenseRow(e)).join('') : empty({ iconName: 'bag', title: 'مفيش مصروفات' })}</div></section>
+      </div>`;
+  }
+
+  function paymentForm(state, error) {
+    const sel = state.preselect || '';
+    return `${pageHead({ title: 'تسجيل دفعة', subtitle: 'المبلغ هيفضل «مستني تأكيد» لحد ما المهندس يأكد الاستلام من صفحته.', actions: `<a class="btn btn-quiet" href="#/payments">${icon('arrow', 'ico-xs')} الدفعات</a>` })}
+      <form class="card form-card" data-form="payment">
+        ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
+        <label class="field"><span class="field-label">المهندس</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="engineer_id" required><option value="" disabled ${sel ? '' : 'selected'}>اختار المهندس</option>${state.engineers.map((e) => `<option value="${e.id}" ${String(e.id) === String(sel) ? 'selected' : ''}>${h(e.name)}${e.reg_no ? ` — سجل ${h(e.reg_no)}` : ''}</option>`).join('')}</select></span></label>
+        <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
+          <span class="quick-amounts">${[500, 1000, 2000, 5000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span></label>
+        <div class="field"><span class="field-label">طريقة الدفع</span><div class="method-grid">
+          ${Object.entries(METHODS).map(([k, m], i) => `<label class="method-opt"><input type="radio" name="method" value="${k}" ${i === 0 ? 'checked' : ''}><span class="method-inner" style="--m:${m.color};--mt:${m.tint}"><span class="method-ico">${icon(m.icon, 'ico')}</span><span class="method-text"><b>${h(m.label)}</b><small>${k === 'cash' ? 'استلم كاش' : k === 'wallet' ? 'محفظة موبايل' : 'تحويل إنستاباي'}</small></span></span></label>`).join('')}
+        </div></div>
+        <label class="field"><span class="field-label">سبب المبلغ <small>(بيظهر للمهندس)</small></span><textarea name="note" rows="3" placeholder="مثال: دفعة أولى عن أعمال التصميم — فيلا سموحة"></textarea></label>
+        <div class="meta-line">${icon('calendar', 'ico-xs')}<span>التاريخ والوقت بيتسجلوا تلقائي: <b>${dateTime(new Date())}</b></span></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} تسجيل الدفعة</button><a class="btn btn-quiet" href="#/dashboard">إلغاء</a></div>
+      </form>`;
+  }
+
+  function payments(state) {
+    const f = state.filters || { status: 'all', method: 'all' };
+    let list = [...state.payments].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    if (f.status !== 'all') list = list.filter((p) => p.status === f.status);
+    if (f.method !== 'all') list = list.filter((p) => p.method === f.method);
+    const total = list.reduce((s, p) => s + p.amount_cents, 0);
+    const chip = (label, on, attrs) => `<button class="chip ${on ? 'is-on' : ''}" type="button" ${attrs}>${h(label)}</button>`;
+    return `${pageHead({ title: 'الدفعات', subtitle: `${countOf(list.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} معروضة — إجمالي ${money(total)} ج.م`, actions: `<a class="btn btn-primary" href="#/payments/new">${icon('plus', 'ico-xs')} تسجيل دفعة</a>` })}
+      <div class="filter-bar">
+        <div class="chips">${chip('الكل', f.status === 'all', 'data-filter-status="all"')}${chip('مستني تأكيد', f.status === 'pending', 'data-filter-status="pending"')}${chip('مؤكد', f.status === 'confirmed', 'data-filter-status="confirmed"')}</div>
+        <div class="chips">${chip('كل الطرق', f.method === 'all', 'data-filter-method="all"')}${Object.entries(METHODS).map(([k, m]) => chip(m.label, f.method === k, `data-filter-method="${k}"`)).join('')}</div>
+      </div>
+      <section class="card"><div class="rows">${list.length ? list.map((p) => paymentRow(p, { showEngineer: true })).join('') : empty({ title: 'مفيش دفعات في الفلتر ده', text: 'جرّب تغيّر الفلتر أو سجّل دفعة جديدة.' })}</div></section>`;
+  }
+
+  function analytics(state) {
+    const s = stats(state);
+    const engs = perEngineer(state);
+    const cp = s.total ? (s.confirmed / s.total) * 100 : 0;
+    return `${pageHead({ title: 'التحليلات', subtitle: 'الصورة الكاملة: فين بتروح الفلوس، مين استلم إيه، وإيه اللي لسه معلّق.' })}
+      ${kpis(s)}
+      <section class="card"><div class="card-head"><div><h2 class="card-title">حركة الدفعات آخر ١٢ أسبوع</h2><p class="card-sub">إجمالي كل أسبوع</p></div><span class="chip-soft">${icon('chart', 'ico-xs')} ${money(s.total)} ج.م إجمالي</span></div>${bars(weekly(state, 12))}</section>
+      <div class="grid grid-2">
+        <section class="card"><div class="card-head"><div><h2 class="card-title">طرق الدفع</h2><p class="card-sub">إجمالي وتوزيع</p></div></div>${donut(methodTotals(state), s.total, 'إجمالي المدفوع')}${legend(methodTotals(state), s.total)}</section>
+        <section class="card"><div class="card-head"><div><h2 class="card-title">معلّق مقابل مؤكد</h2><p class="card-sub">حالة تأكيد المهندسين</p></div></div>
+          <div class="split-block"><div class="split-nums"><div><span class="legend-dot" style="background:#0f766e"></span><span>مؤكد</span><b>${money(s.confirmed)} ج.م</b></div><div><span class="legend-dot" style="background:#f59e0b"></span><span>معلّق</span><b>${money(s.pending)} ج.م</b></div></div>
+          <div class="split"><span class="split-a" style="width:${cp.toFixed(1)}%"></span></div><div class="split-caption">${cp.toFixed(0)}% من إجمالي المدفوع اتأكد، والباقي ${(100 - cp).toFixed(0)}% لسه مستني.</div></div>
+          <div class="mini-stats"><div><span>متوسط الدفعة</span><b>${money(s.avg)} ج.م</b></div><div><span>أكبر دفعة</span><b>${money(s.max)} ج.م</b></div><div><span>عدد الدفعات</span><b>${s.paymentsCount}</b></div></div>
+        </section>
+      </div>
+      <section class="card"><div class="card-head"><div><h2 class="card-title">تفصيل المهندسين</h2><p class="card-sub">المستلم، المعلّق، والمصروفات</p></div></div>
+        <div class="table"><div class="thead"><span>المهندس</span><span>المستلم</span><span>مؤكد</span><span>معلّق</span><span>مصروفات</span></div>
+        ${engs.map((e) => `<a class="trow" href="#/engineers/${e.id}"><span class="cell-name">${avatar(e.name, 'xs')}<span>${h(e.name)}<small>${e.reg_no ? 'سجل ' + h(e.reg_no) : ''}</small></span></span><span data-label="المستلم">${money(e.total)}</span><span data-label="مؤكد" class="ok">${money(e.confirmed)}</span><span data-label="معلّق" class="warn">${money(e.pending)}</span><span data-label="مصروفات">${money(e.expenses)}</span></a>`).join('')}
+        </div>
+      </section>`;
+  }
+
+  function expenses(state) {
+    const rows = [...state.expenses].sort((a, b) => new Date(b.spent_at) - new Date(a.spent_at));
+    const total = rows.reduce((s, e) => s + e.amount_cents, 0);
+    return `${pageHead({ title: 'مصروفات الفريق', subtitle: `${countOf(rows.length, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])} بإجمالي ${money(total)} ج.م — سجلها المهندسين بأنفسهم.` })}
+      <section class="card"><div class="rows">${rows.length ? rows.map((e) => expenseRow(e, { showEngineer: true })).join('') : empty({ iconName: 'bag', title: 'مفيش مصروفات لسه', text: 'لما أي مهندس يسجل مصروف هيظهر هنا.' })}</div></section>`;
+  }
+
+  window.Manager = { dashboard, engineers, engineerForm, engineerDetail, paymentForm, payments, analytics, expenses, paymentRow, expenseRow, perEngineer, stats };
+})();
+
+/* ميزان — engineer screens */
+(function () {
+  const U = window.UI;
+  const { h, icon, money, moneyHtml, countOf, dateTime, dateShort, statusPill, pageHead, empty, METHODS } = U;
+
+  function totals(state) {
+    const p = state.payments, e = state.expenses;
+    const sum = (arr) => arr.reduce((s, x) => s + x.amount_cents, 0);
+    return {
+      total: sum(p),
+      confirmed: sum(p.filter((x) => x.status === 'confirmed')),
+      pending: sum(p.filter((x) => x.status === 'pending')),
+      count: p.length,
+      pendingCount: p.filter((x) => x.status === 'pending').length,
+      expenses: sum(e),
+      expensesCount: e.length,
+    };
+  }
+
+  function payRow(p) {
+    const m = METHODS[p.method] || METHODS.cash;
+    return `<div class="row pay-row">
+      <span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
+      <div class="row-body"><div class="row-title">${h(p.note || 'دفعة')}</div>
+        <div class="row-meta"><span>${dateTime(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span></div></div>
+      <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}
+        ${p.status === 'pending' ? `<button class="btn btn-primary btn-sm" type="button" data-confirm="${p.id}">تم التأكيد</button>` : ''}</div>
+    </div>`;
+  }
+
+  function pendingCard(p) {
+    const m = METHODS[p.method] || METHODS.cash;
+    return `<article class="pay-card">
+      <div class="pay-card-top"><span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
+        <div class="pay-card-main"><strong>${moneyHtml(p.amount_cents)}</strong><span class="pay-card-meta">${h(m.label)} · ${dateTime(p.created_at)}</span></div>${statusPill('pending')}</div>
+      ${p.note ? `<p class="pay-card-note">${h(p.note)}</p>` : ''}
+      <button class="btn btn-primary btn-block" type="button" data-confirm="${p.id}">${icon('check', 'ico-xs')} تم التأكيد</button>
+    </article>`;
+  }
+
+  function expenseRow(e) {
+    return `<div class="row exp-row"><span class="row-ico rose">${icon('bag', 'ico')}</span>
+      <div class="row-body"><div class="row-title">${h(e.description)}</div><div class="row-meta"><span>${dateShort(e.spent_at)}</span></div></div>
+      <div class="row-end"><span class="row-amount rose">${moneyHtml(e.amount_cents)}</span></div></div>`;
+  }
+
+  function home(state) {
+    const t = totals(state);
+    const pending = state.payments.filter((p) => p.status === 'pending').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const recent = state.payments.filter((p) => p.status === 'confirmed').sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 4);
+    const exps = [...state.expenses].sort((a, b) => new Date(b.spent_at) - new Date(a.spent_at)).slice(0, 3);
+    return `${pageHead({ eyebrow: 'صفحتك', title: `أهلاً، ${state.user.name.split(' ')[0]}`, subtitle: 'كل دفعة مستلمة وكل مصروف بتسجله، في مكان واحد.', actions: `<a class="btn btn-primary" href="#/me/expenses/new">${icon('plus', 'ico-xs')} سجل مصروف</a>` })}
+      <section class="hero-card">
+        <div class="hero-main"><span class="hero-label">إجمالي اللي استلمته</span><div class="hero-value">${moneyHtml(t.total)}</div><span class="hero-sub">${countOf(t.count, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} من مدير المشروع</span></div>
+        <div class="hero-stats"><div><span>مؤكد</span><b>${money(t.confirmed)} <small>ج.م</small></b></div><div><span>مستني تأكيدك</span><b class="warn">${money(t.pending)} <small>ج.م</small></b></div><div><span>مصروفاتك</span><b>${money(t.expenses)} <small>ج.م</small></b></div></div>
+      </section>
+      <section class="section-block">
+        <div class="section-head"><h2>مستني تأكيدك ${pending.length ? `<span class="count-pill">${pending.length}</span>` : ''}</h2><p>راجع المبلغ وأكد إنك استلمته.</p></div>
+        ${pending.length ? `<div class="pay-cards">${pending.map(pendingCard).join('')}</div>` : `<div class="card">${empty({ iconName: 'check', title: 'كله متأكد', text: 'مفيش دفعات مستنية تأكيد منك دلوقتي.' })}</div>`}
+      </section>
+      <div class="grid grid-2">
+        <section class="card"><div class="card-head"><div><h2 class="card-title">آخر الدفعات المؤكدة</h2><p class="card-sub">آخر ${countOf(recent.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])}</p></div><a class="link-more" href="#/me/payments">الكل ${icon('chevron', 'ico-xs')}</a></div><div class="rows">${recent.length ? recent.map(payRow).join('') : empty({ title: 'مفيش دفعات مؤكدة لسه' })}</div></section>
+        <section class="card"><div class="card-head"><div><h2 class="card-title">مصروفاتك</h2><p class="card-sub">${countOf(t.expensesCount, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])} بإجمالي ${money(t.expenses)} ج.م</p></div><a class="link-more" href="#/me/expenses/new">${icon('plus', 'ico-xs')} جديد</a></div><div class="rows">${exps.length ? exps.map(expenseRow).join('') : `<div class="mini-empty">${icon('bag', 'ico')}<span>سجّل مصروفك وهيتحفظ بالتاريخ، ومدير المشروع هيشوفه.</span><a class="btn btn-quiet btn-sm" href="#/me/expenses/new">سجل مصروف</a></div>`}</div></section>
+      </div>`;
+  }
+
+  function payments(state) {
+    const t = totals(state);
+    const list = [...state.payments].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    return `${pageHead({ title: 'دفعاتي', subtitle: `إجمالي ${money(t.total)} ج.م — ${countOf(t.pendingCount, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} مستنية تأكيدك.` })}
+      <section class="card"><div class="rows">${list.length ? list.map(payRow).join('') : empty({ title: 'مفيش دفعات لسه', text: 'لما مدير المشروع يسجل لك دفعة هتظهر هنا.' })}</div></section>`;
+  }
+
+  function expenses(state) {
+    const list = [...state.expenses].sort((a, b) => new Date(b.spent_at) - new Date(a.spent_at));
+    const total = list.reduce((s, e) => s + e.amount_cents, 0);
+    return `${pageHead({ title: 'مصروفاتي', subtitle: `${countOf(list.length, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])} بإجمالي ${money(total)} ج.م`, actions: `<a class="btn btn-primary" href="#/me/expenses/new">${icon('plus', 'ico-xs')} سجل مصروف</a>` })}
+      <section class="card"><div class="rows">${list.length ? list.map(expenseRow).join('') : empty({ iconName: 'bag', title: 'مفيش مصروفات', text: 'سجّل أول مصروف صرفته على الشغل.' })}</div></section>`;
+  }
+
+  function expenseForm(state, error) {
+    const today = new Date().toISOString().slice(0, 10);
+    return `${pageHead({ title: 'تسجيل مصروف', subtitle: 'اكتب المبلغ وصرفته على إيه — مدير المشروع هيشوفه.', actions: `<a class="btn btn-quiet" href="#/me/expenses">${icon('arrow', 'ico-xs')} رجوع</a>` })}
+      <form class="card form-card" data-form="expense">
+        ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
+        <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
+          <span class="quick-amounts">${[100, 250, 500, 1000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span></label>
+        <label class="field"><span class="field-label">صرفتها على إيه</span><textarea name="description" rows="3" placeholder="مثال: مواصلات زيارة الموقع — ٣ أيام" required></textarea></label>
+        <label class="field"><span class="field-label">التاريخ</span><span class="input-wrap"><input type="date" name="spent_at" value="${today}" max="${today}" required></span></label>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} تسجيل المصروف</button><a class="btn btn-quiet" href="#/me/expenses">إلغاء</a></div>
+      </form>`;
+  }
+
+  window.Engineer = { home, payments, expenses, expenseForm, totals };
+})();
+
+/* ميزان — boot, auth, router, data and actions */
+(function () {
+  const M = window.MIZAN;
+  const U = window.UI;
+  const { h, icon, money } = U;
+  const sb = window.supabase.createClient(M.SUPABASE_URL, M.SUPABASE_KEY);
+  const app = document.getElementById('app');
+
+  const state = {
+    user: null, engineers: [], payments: [], expenses: [],
+    filters: { status: 'all', method: 'all' }, preselect: '', flash: '', route: '/login',
+  };
+
+  const FLASH = {
+    payment: 'اتسجلت الدفعة وبقت مستنية تأكيد المهندس.',
+    engineer: 'اتضاف المهندس، وبيانات الدخول جاهزة تسلمها له.',
+    confirm: 'تم تأكيد استلام الدفعة.',
+    expense: 'اتسجل المصروف.',
+  };
+
+  const loginView = (error) => `
+    <div class="auth-shell">
+      <section class="auth-brand"><div class="auth-brand-inner">
+        <div class="auth-logo"><span class="brand-mark lg">${icon('scale', 'ico')}</span><span class="auth-logo-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
+        <h2>كل جنيه مسجّل،<br>وكل دفعة متأكدة.</h2>
+        <p class="auth-lead">سجّل مدفوعات المهندسين بطريقتها، والمهندس نفسه يأكد الاستلام من صفحته. الحساب واضح للطرفين.</p>
+        <ul class="auth-list">
+          <li>${icon('check', 'ico')} دفعات كاش ومحفظة وإنستاباي في مكان واحد</li>
+          <li>${icon('check', 'ico')} تأكيد الاستلام من صفحة المهندس</li>
+          <li>${icon('check', 'ico')} تقارير وإجماليات لكل مهندس وكل طريقة دفع</li>
+        </ul>
+        <div class="auth-foot">ميزان · بيانات محفوظة على Supabase</div>
+      </div></section>
+      <section class="auth-form-wrap"><div class="auth-card">
+        <div class="auth-card-head"><div class="auth-mini-brand"><span class="brand-mark sm">${icon('scale', 'ico-xs')}</span><span class="auth-mini-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
+          <h1>تسجيل الدخول</h1><p>ادخل باسم المستخدم وكلمة المرور اللي جالك من مدير المشروع.</p></div>
+        ${error ? `<div class="alert">${icon('alert', 'ico')}<span>${h(error)}</span></div>` : ''}
+        <form class="form" data-form="login">
+          <label class="field"><span class="field-label">اسم المستخدم</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="مثال: ahmed.hassan" required></span></label>
+          <label class="field"><span class="field-label">كلمة المرور</span><span class="input-wrap">${icon('lock', 'ico input-ico')}<input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required><button class="eye" type="button" data-toggle-password aria-label="إظهار">${icon('eye', 'ico')}</button></span></label>
+          <button class="btn btn-primary btn-block" type="submit">دخول</button>
+        </form>
+        <p class="auth-hint">مش عندك حساب؟ اطلب من مدير المشروع يضيفك.</p>
+      </div></section>
+    </div>`;
+
+  function render() {
+    const r = state.route;
+    if (!state.user) { app.innerHTML = loginView(state.loginError); bind(); return; }
+    const mgr = state.user.role === 'manager';
+    let active = 'dashboard';
+    let content = '';
+
+    if (mgr) {
+      if (r === '/engineers') { active = 'engineers'; content = Manager.engineers(state); }
+      else if (r === '/engineers/new') { active = 'engineers'; content = Manager.engineerForm(state, state.formError); }
+      else if (r.startsWith('/engineers/')) { active = 'engineers'; content = Manager.engineerDetail(state, r.split('/')[2]); }
+      else if (r === '/payments/new') { active = 'payments'; content = Manager.paymentForm(state, state.formError); }
+      else if (r === '/payments') { active = 'payments'; content = Manager.payments(state); }
+      else if (r === '/analytics') { active = 'analytics'; content = Manager.analytics(state); }
+      else if (r === '/expenses') { active = 'expenses'; content = Manager.expenses(state); }
+      else { content = Manager.dashboard(state); }
+    } else {
+      active = 'home';
+      if (r === '/me/payments') { active = 'payments'; content = Engineer.payments(state); }
+      else if (r === '/me/expenses') { active = 'expenses'; content = Engineer.expenses(state); }
+      else if (r === '/me/expenses/new') { active = 'expenses'; content = Engineer.expenseForm(state, state.formError); }
+      else { content = Engineer.home(state); }
+    }
+    app.innerHTML = U.shell(state.user, active, content, state.flash);
+    bind();
+    window.scrollTo({ top: 0 });
+  }
+
+  async function loadProfile() {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) { state.user = null; return; }
+    const { data, error } = await sb.from('profiles').select('*').eq('id', session.user.id).maybeSingle();
+    if (error || !data) {
+      await sb.auth.signOut();
+      state.user = null;
+      state.loginError = 'الحساب ده مش مربوط بتطبيق ميزان. كلّم مدير المشروع.';
+      return;
+    }
+    state.user = data;
+  }
+
+  async function loadData() {
+    if (!state.user) return;
+    if (state.user.role === 'manager') {
+      const [profiles, payments, expenses] = await Promise.all([
+        sb.from('profiles').select('*').eq('role', 'engineer').order('name'),
+        sb.from('payments').select('*,profiles(name)').order('created_at', { ascending: false }),
+        sb.from('expenses').select('*,profiles(name)').order('spent_at', { ascending: false }),
+      ]);
+      state.engineers = profiles.data || [];
+      state.payments = (payments.data || []).map((p) => ({ ...p, engineer_name: p.profiles ? p.profiles.name : '' }));
+      state.expenses = (expenses.data || []).map((e) => ({ ...e, engineer_name: e.profiles ? e.profiles.name : '' }));
+    } else {
+      const [payments, expenses] = await Promise.all([
+        sb.from('payments').select('*').eq('engineer_id', state.user.id).order('created_at', { ascending: false }),
+        sb.from('expenses').select('*').eq('engineer_id', state.user.id).order('spent_at', { ascending: false }),
+      ]);
+      state.payments = payments.data || [];
+      state.expenses = expenses.data || [];
+    }
+  }
+
+  function go(route) {
+    state.formError = '';
+    state.flash = '';
+    location.hash = '#' + route;
+  }
+
+  function parseRoute() {
+    const raw = location.hash.replace(/^#/, '') || '';
+    const [path, qs] = raw.split('?');
+    state.route = path || (state.user ? (state.user.role === 'manager' ? '/dashboard' : '/me') : '/login');
+    state.preselect = qs && qs.includes('engineer=') ? qs.split('engineer=')[1].split('&')[0] : '';
+  }
+
+  async function route() {
+    parseRoute();
+    const publicRoute = !state.user;
+    if (publicRoute && state.route !== '/login') { state.route = '/login'; }
+    if (!publicRoute && state.route === '/login') { state.route = state.user.role === 'manager' ? '/dashboard' : '/me'; }
+    if (state.user) await loadData();
+    render();
+  }
+
+  function flashFor(msg) {
+    if (!msg) return '';
+    state.flash = FLASH[msg] || msg;
+  }
+
+  function bind() {
+    document.querySelectorAll('[data-toggle-password]').forEach((b) => b.addEventListener('click', () => {
+      const i = b.parentElement.querySelector('input');
+      i.type = i.type === 'password' ? 'text' : 'password';
+    }));
+    document.querySelectorAll('[data-gen-pass]').forEach((b) => b.addEventListener('click', () => {
+      const i = b.parentElement.querySelector('input');
+      const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+      let out = '';
+      const bytes = new Uint32Array(10);
+      crypto.getRandomValues(bytes);
+      for (let k = 0; k < 10; k++) out += abc[bytes[k] % abc.length];
+      i.value = out.slice(0, 4) + '-' + out.slice(4, 7) + '-' + out.slice(7);
+      i.type = 'text';
+      i.focus();
+    }));
+    document.querySelectorAll('[data-amount]').forEach((c) => c.addEventListener('click', () => {
+      const form = c.closest('form');
+      const i = form && form.querySelector('input[name="amount"]');
+      if (i) { i.value = c.getAttribute('data-amount'); i.focus(); }
+    }));
+    document.querySelectorAll('[data-logout]').forEach((b) => b.addEventListener('click', async () => {
+      await sb.auth.signOut();
+      state.user = null;
+      state.loginError = '';
+      location.hash = '#/login';
+      render();
+    }));
+    document.querySelectorAll('[data-confirm]').forEach((b) => b.addEventListener('click', async () => {
+      const id = b.getAttribute('data-confirm');
+      b.disabled = true;
+      const { error } = await sb.from('payments').update({ status: 'confirmed', confirmed_at: new Date().toISOString() }).eq('id', id);
+      if (error) { b.disabled = false; state.formError = 'مش عارف يأكد الدفعة: ' + error.message; render(); return; }
+      await route();
+      state.flash = FLASH.confirm;
+      render();
+    }));
+    document.querySelectorAll('[data-filter-status]').forEach((c) => c.addEventListener('click', () => {
+      state.filters.status = c.getAttribute('data-filter-status');
+      render();
+    }));
+    document.querySelectorAll('[data-filter-method]').forEach((c) => c.addEventListener('click', () => {
+      state.filters.method = c.getAttribute('data-filter-method');
+      render();
+    }));
+
+    const login = document.querySelector('[data-form="login"]');
+    if (login) login.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(login);
+      const username = String(fd.get('username') || '').trim().toLowerCase();
+      const password = String(fd.get('password') || '');
+      const btn = login.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      state.loginError = '';
+      const { error } = await sb.auth.signInWithPassword({ email: `${username}@${M.EMAIL_DOMAIN}`, password });
+      btn.disabled = false;
+      if (error) {
+        state.loginError = error.message.includes('Invalid login') ? 'اسم المستخدم أو كلمة المرور غلط.' : 'مش عارف يدخل: ' + error.message;
+        render();
+        return;
+      }
+      await loadProfile();
+      if (!state.user) { render(); return; }
+      go(state.user.role === 'manager' ? '/dashboard' : '/me');
+    });
+
+    const payForm = document.querySelector('[data-form="payment"]');
+    if (payForm) payForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(payForm);
+      const amount = Number(String(fd.get('amount') || '').replace(/,/g, ''));
+      const cents = Math.round(amount * 100);
+      if (!cents || cents <= 0) { state.formError = 'اكتب مبلغ صحيح أكبر من صفر.'; render(); return; }
+      const btn = payForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      const { error } = await sb.from('payments').insert({
+        engineer_id: fd.get('engineer_id'),
+        amount_cents: cents,
+        method: fd.get('method'),
+        note: String(fd.get('note') || '').trim() || null,
+      });
+      if (error) { btn.disabled = false; state.formError = 'مش عارف يسجل الدفعة: ' + error.message; render(); return; }
+      await route();
+      state.flash = FLASH.payment;
+      go('/payments');
+    });
+
+    const expForm = document.querySelector('[data-form="expense"]');
+    if (expForm) expForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(expForm);
+      const cents = Math.round(Number(String(fd.get('amount') || '').replace(/,/g, '')) * 100);
+      const description = String(fd.get('description') || '').trim();
+      if (!cents || cents <= 0) { state.formError = 'اكتب مبلغ صحيح أكبر من صفر.'; render(); return; }
+      if (description.length < 3) { state.formError = 'اكتب صرفتها على إيه.'; render(); return; }
+      const btn = expForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      const { error } = await sb.from('expenses').insert({ engineer_id: state.user.id, amount_cents: cents, description, spent_at: fd.get('spent_at') });
+      if (error) { btn.disabled = false; state.formError = 'مش عارف يسجل المصروف: ' + error.message; render(); return; }
+      await route();
+      state.flash = FLASH.expense;
+      go('/me/expenses');
+    });
+
+    const engForm = document.querySelector('[data-form="engineer"]');
+    if (engForm) engForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(engForm);
+      const payload = {
+        name: String(fd.get('name') || '').trim(),
+        reg_no: String(fd.get('reg_no') || '').trim(),
+        phone: String(fd.get('phone') || '').trim(),
+        username: String(fd.get('username') || '').trim().toLowerCase(),
+        password: String(fd.get('password') || ''),
+      };
+      const btn = engForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      const { data: { session } } = await sb.auth.getSession();
+      let res;
+      try {
+        res = await fetch(`${M.FUNCTIONS_URL}/create-engineer`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
+          body: JSON.stringify(payload),
+        });
+      } catch (err) {
+        btn.disabled = false;
+        state.formError = 'سيرفر إضافة المهندسين مش متاح دلوقتي.';
+        render();
+        return;
+      }
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        btn.disabled = false;
+        state.formError = body.error || 'مش عارف يضيف المهندس.';
+        render();
+        return;
+      }
+      await route();
+      state.flash = FLASH.engineer;
+      go('/engineers');
+    });
+  }
+
+  (async function boot() {
+    await loadProfile();
+    if (state.user) {
+      const wanted = location.hash.replace(/^#/, '');
+      state.route = wanted || (state.user.role === 'manager' ? '/dashboard' : '/me');
+    }
+    window.addEventListener('hashchange', route);
+    await route();
+  })();
+})();
+
+</script>
+</body>
+</html>
