@@ -592,6 +592,8 @@ window.MIZAN = {
   SUPABASE_URL: 'https://qnisitvzwaebmcqjjqfc.supabase.co',
   SUPABASE_KEY: 'sb_publishable_sPtvpwx-PceowqGlKw5OCg_KS3FGxyv',
   EMAIL_DOMAIN: 'mizan.app',
+  // flip to true to show the manager sign-up page again
+  SIGNUP_ENABLED: false,
   FUNCTIONS_URL: 'https://qnisitvzwaebmcqjjqfc.supabase.co/functions/v1',
 };
 
@@ -1146,7 +1148,7 @@ window.MIZAN = {
           <label class="field"><span class="field-label">كلمة المرور</span><span class="input-wrap">${icon('lock', 'ico input-ico')}<input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required><button class="eye" type="button" data-toggle-password aria-label="إظهار">${icon('eye', 'ico')}</button></span></label>
           <button class="btn btn-primary btn-block" type="submit">دخول</button>
         </form>
-        <p class="auth-hint">مش عندك حساب؟ اطلب من مدير المشروع يضيفك.<br><a class="auth-link" href="#/signup">إنشاء حساب مدير</a></p>
+        <p class="auth-hint">مش عندك حساب؟ اطلب من مدير المشروع يضيفك.${M.SIGNUP_ENABLED ? '<br><a class="auth-link" href="#/signup">إنشاء حساب مدير</a>' : ''}</p>
       </div></section>
     </div>`;
 
@@ -1181,7 +1183,7 @@ window.MIZAN = {
   function render() {
     const r = state.route;
     if (!state.user) {
-      app.innerHTML = r === '/signup' ? signupView(state.formError) : loginView(state.loginError, state.loginNotice);
+      app.innerHTML = (r === '/signup' && M.SIGNUP_ENABLED) ? signupView(state.formError) : loginView(state.loginError, state.loginNotice);
       bind();
       return;
     }
@@ -1283,7 +1285,8 @@ window.MIZAN = {
   async function route() {
     parseRoute();
     const publicRoute = !state.user;
-    if (publicRoute && state.route !== '/login' && state.route !== '/signup') { state.route = '/login'; }
+    const signupOpen = !!M.SIGNUP_ENABLED;
+    if (publicRoute && state.route !== '/login' && !(state.route === '/signup' && signupOpen)) { state.route = '/login'; }
     if (!publicRoute && (state.route === '/login' || state.route === '/signup')) { state.route = state.user.role === 'manager' ? '/dashboard' : '/me'; }
     if (state.user) await loadData();
     render();
