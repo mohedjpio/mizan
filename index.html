@@ -1163,9 +1163,9 @@ window.MIZAN = {
     }
   }
 
-  function go(route) {
+  function go(route, flashKey) {
     state.formError = '';
-    state.flash = '';
+    state.flash = flashKey ? (FLASH[flashKey] || '') : '';
     location.hash = '#' + route;
   }
 
@@ -1273,9 +1273,7 @@ window.MIZAN = {
         note: String(fd.get('note') || '').trim() || null,
       });
       if (error) { btn.disabled = false; state.formError = 'مش عارف يسجل الدفعة: ' + error.message; render(); return; }
-      await route();
-      state.flash = FLASH.payment;
-      go('/payments');
+      go('/payments', 'payment');
     });
 
     const expForm = document.querySelector('[data-form="expense"]');
@@ -1290,9 +1288,7 @@ window.MIZAN = {
       btn.disabled = true;
       const { error } = await sb.from('expenses').insert({ engineer_id: state.user.id, amount_cents: cents, description, spent_at: fd.get('spent_at') });
       if (error) { btn.disabled = false; state.formError = 'مش عارف يسجل المصروف: ' + error.message; render(); return; }
-      await route();
-      state.flash = FLASH.expense;
-      go('/me/expenses');
+      go('/me/expenses', 'expense');
     });
 
     const engForm = document.querySelector('[data-form="engineer"]');
@@ -1329,9 +1325,7 @@ window.MIZAN = {
         render();
         return;
       }
-      await route();
-      state.flash = FLASH.engineer;
-      go('/engineers');
+      go('/engineers', 'engineer');
     });
   }
 
