@@ -2106,8 +2106,15 @@ window.MIZAN = {
     const engs = perEngineer(state);
     const max = Math.max(...engs.map((e) => e.total), 1);
     const recent = [...state.payments].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5);
+    const floats = state.engineers.map((e) => ({ eng: e, f: U.floatOf(state, e.id) })).filter((x) => x.f.kids > 0);
+    const floatTotal = floats.reduce((sum, x) => sum + x.f.inHand, 0);
+    const floatRows = floats.slice(0, 4).map((x) => `<a class="row" href="#/engineers/${x.eng.id}"><span class="row-ico">${icon('wallet', 'ico')}</span><div class="row-body"><div class="row-title">${h(x.eng.name)}</div><div class="row-meta"><span>استلم ${money(x.f.received)}</span><span class="dot"></span><span>صرف ${money(x.f.spent)}</span></div></div><div class="row-end"><span class="row-amount ${x.f.inHand < 0 ? 'warn' : ''}">${moneyHtml(x.f.inHand)}</span></div></a>`).join('');
     return `${pageHead({ eyebrow: dateLong(new Date()), title: `أهلاً، ${state.user.name.split(' ')[0]}`, subtitle: 'دي حسابات الفريق لحد دلوقتي — المدفوع، اللي مستني تأكيد، ومصروفات المهندسين.', actions: `<a class="btn btn-primary" href="#/payments/new">${icon('plus', 'ico-xs')} تسجيل دفعة</a>` })}
       ${kpis(s)}
+      ${floats.length ? `<section class="card float-card">
+        <div class="card-head"><div><h2 class="card-title">العهد في اليد</h2><p class="card-sub">إجمالي ${money(floatTotal)} ج.م في يد ${countOf(floats.length, ['مهندس', 'مهندسين', 'مهندسين', 'مهندس'])} — اللي استلموه ناقص اللي دفعوه لناسهم.</p></div><a class="link-more" href="#/engineers">الفريق ${icon('chevron', 'ico-xs')}</a></div>
+        <div class="rows">${floatRows}</div>
+      </section>` : ''}
       <div class="grid grid-2-1">
         <section class="card"><div class="card-head"><div><h2 class="card-title">الدفعات آخر ٨ أسابيع</h2><p class="card-sub">إجمالي كل أسبوع</p></div><span class="chip-soft">${icon('chart', 'ico-xs')} ${money(s.total)} ج.م</span></div>${bars(weekly(state, 8))}</section>
         <section class="card"><div class="card-head"><div><h2 class="card-title">طرق الدفع</h2><p class="card-sub">توزيع الإجمالي</p></div></div>${donut(methodTotals(state), s.total, 'إجمالي المدفوع')}${legend(methodTotals(state), s.total)}</section>
@@ -3670,6 +3677,7 @@ window.MIZAN = {
       const amount = Number(String(fd.get('amount') || '').replace(/,/g, ''));
       const cents = Math.round(amount * 100);
       if (!cents || cents <= 0) { showAlert('اكتب مبلغ صحيح أكبر من صفر.'); return; }
+      let overdraftNote = '';
       const availRaw = payForm.getAttribute('data-float-avail');
       if (!editId && availRaw !== null && availRaw !== '') {
         const avail = Number(availRaw);
@@ -3678,7 +3686,8 @@ window.MIZAN = {
             showAlert('المبلغ أكبر من العهدة الباقية (' + U.money(avail) + ' ج.م). قلل المبلغ أو استلم عهدة الأول.');
             return;
           }
-          showAlert('تحذير: المبلغ أكبر من العهدة الباقية (' + U.money(avail) + ' ج.م) بـ ' + U.money(cents - avail) + ' ج.م. هيتسجل زي ما هو.');
+          overdraftNote = 'اتسجلت، بس دي أكبر من العهدة الباقية في اليد (' + U.money(avail) + ' ج.م) بـ ' + U.money(cents - avail) + ' ج.م.';
+          showAlert(overdraftNote);
         }
       }
       const btn = payForm.querySelector('button[type="submit"]');
@@ -3717,6 +3726,7 @@ window.MIZAN = {
       if (window.PUSH) window.PUSH.flush();
       invalidate();
       go('/payments', editId ? 'paymentUpdated' : 'payment');
+      if (overdraftNote) state.flash = overdraftNote;
     });
 
     const expForm = document.querySelector('[data-form="expense"]');
