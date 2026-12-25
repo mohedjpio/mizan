@@ -841,6 +841,11 @@ html[data-theme="dark"] .date-field { background: var(--card); }
 .trade-form .date-field { height: 40px; }
 .trade-form select { max-width: 220px; }
 
+/* العهدة */
+.float-note { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); padding: 8px 2px 0; }
+.float-note.warn { color: var(--amber); }
+.float-card .profile-kpis { padding: 4px 2px 2px; }
+
 </style>
 <script src="./supabase.js"></script>
 </head>
@@ -854,6 +859,8 @@ window.MIZAN = {
   EMAIL_DOMAIN: 'mizan.app',
   // flip to true to show the manager sign-up page again
   SIGNUP_ENABLED: true,
+  // العهدة: لو true الدفعة اللي أكبر من الباقي بتتمنع. دلوقتي بتتحفظ مع تحذير.
+  BLOCK_OVERDRAFT: false,
   FUNCTIONS_URL: 'https://qnisitvzwaebmcqjjqfc.supabase.co/functions/v1',
   // Web Push public key (public by design; the private key lives only in a Supabase secret)
   VAPID_PUBLIC_KEY: 'BDec1vYv3j4DVNALB0R3zLaAcqt3aTQFduNDSZSd4-lRZbT4HuLBzRV7OC1hELTPAHOvnW1xosoyFeDSxn8zgic',
@@ -977,6 +984,36 @@ window.MIZAN = {
     { href: '#/settings', label: 'الإعدادات', icon: 'settings', key: 'settings' },
   ];
 
+  function subtreeIds(list, id) {
+    const out = [];
+    const stack = [String(id)];
+    const seen = {};
+    while (stack.length) {
+      const cur = stack.pop();
+      (list || []).forEach((p) => {
+        if (String(p.parent_id || '') === cur && !seen[p.id]) { seen[p.id] = 1; out.push(p.id); stack.push(String(p.id)); }
+      });
+    }
+    return out;
+  }
+
+  // العهدة: اللي استلمه الشخص ناقص اللي دفعه للناس اللي تحته
+  function floatOf(state, id) {
+    const sum = (arr) => arr.reduce((s, x) => s + Number(x.amount_cents || 0), 0);
+    const kids = subtreeIds(state.engineers || [], id);
+    const recv = (state.payments || []).filter((p) => String(p.engineer_id) === String(id));
+    const spent = (state.payments || []).filter((p) => kids.some((k) => String(k) === String(p.engineer_id)));
+    const received = sum(recv);
+    const spentSum = sum(spent);
+    return {
+      received,
+      pending: sum(recv.filter((p) => p.status !== 'confirmed')),
+      spent: spentSum,
+      inHand: received - spentSum,
+      kids: kids.length,
+    };
+  }
+
   const prefs = () => ({
     prefTheme: (document.documentElement.getAttribute('data-theme') || 'light'),
     prefLang: (document.documentElement.getAttribute('lang') || 'ar'),
@@ -1052,7 +1089,7 @@ window.MIZAN = {
     return `<div class="donut-wrap"><svg class="donut" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#eef2f6" stroke-width="${stroke}"/>${rings}</svg><div class="donut-center"><span class="donut-total">${money(centerValue)}</span><span class="donut-sub">${h(centerLabel)}</span></div></div>`;
   }
 
-  window.UI = { METHODS, icon, h, money, moneyHtml, countOf, dateShort, dateLong, dateTime, avatar, statusPill, shell, pageHead, kpi, empty, bars, donut, wordmark, MANAGER_NAV, ENGINEER_NAV, ENGINEER_NAV_SOLO, ADMIN_NAV };
+  window.UI = { METHODS, icon, h, money, moneyHtml, countOf, subtreeIds, floatOf, dateShort, dateLong, dateTime, avatar, statusPill, shell, pageHead, kpi, empty, bars, donut, wordmark, MANAGER_NAV, ENGINEER_NAV, ENGINEER_NAV_SOLO, ADMIN_NAV };
 })();
 
 ;
@@ -2191,6 +2228,16 @@ window.MIZAN = {
         <button class="btn btn-quiet btn-sm" type="submit">${icon('check', 'ico-xs')} حفظ الصنعة</button>
       </form>
       </section>
+      ${(function () {
+        const f = U.floatOf(state, eng.id);
+        if (!f.kids) return '';
+        return `<section class="card float-card">
+          <div class="card-head"><div><h2 class="card-title">العهدة</h2><p class="card-sub">اللي استلمه ناقص اللي دفعه للناس اللي تحته (${countOf(f.kids, ['شخص', 'شخصين', 'أشخاص', 'شخص'])}).</p></div></div>
+          <div class="profile-kpis"><div><span>استلم</span><b>${moneyHtml(f.received)}</b></div><div><span>صرف على ناسه</span><b>${moneyHtml(f.spent)}</b></div><div><span>في اليد</span><b class="${f.inHand < 0 ? 'warn' : 'ok'}">${moneyHtml(f.inHand)}</b></div></div>
+          ${f.pending ? `<div class="float-note">${icon('clock', 'ico-xs')} منهم ${money(f.pending)} ج.م لسه مستني تأكيد الاستلام.</div>` : ''}
+          ${f.inHand < 0 ? `<div class="float-note warn">${icon('alert', 'ico-xs')} صرف أكتر من اللي استلم بـ ${money(Math.abs(f.inHand))} ج.م.</div>` : ''}
+        </section>`;
+      })()}
       ${searchBar('data-feng', state.filters.eng, '')}
       <div class="grid grid-2">
         <section class="card"><div class="card-head"><div><h2 class="card-title">الدفعات</h2><p class="card-sub">${countOf(pays.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])}</p></div></div><div class="rows" id="eng-pay-rows">${engPayRows(pays)}</div></section>
@@ -2204,11 +2251,12 @@ window.MIZAN = {
     const amountVal = pay ? money(pay.amount_cents) : '';
     const methodNow = pay ? pay.method : Object.keys(METHODS)[0];
     const existingProof = pay && pay.proof_path ? pay.proof_path : '';
+    const floatAvail = (!isEdit && state.user && state.user.role === 'engineer') ? U.floatOf(state, state.user.id).inHand : null;
     return `${pageHead({ title: isEdit ? 'تعديل دفعة' : 'تسجيل دفعة', subtitle: isEdit ? 'عدّل المبلغ أو الطريقة أو الملاحظة، أو احذف الدفعة.' : 'المبلغ هيفضل «مستني تأكيد» لحد ما المهندس يأكد الاستلام من صفحته.', actions: `<a class="btn btn-quiet" href="#/payments">${icon('arrow', 'ico-xs')} الدفعات</a>` })}
-      <form class="card form-card" data-form="payment"${isEdit ? ` data-payment-id="${pay.id}" data-proof-path="${h(existingProof)}"` : ''}>
+      <form class="card form-card" data-form="payment"${isEdit ? ` data-payment-id="${pay.id}" data-proof-path="${h(existingProof)}"` : ''}${floatAvail === null ? '' : ` data-float-avail="${floatAvail}"`}>
         ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
         <label class="field"><span class="field-label">المهندس</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="engineer_id" required><option value="" disabled ${sel ? '' : 'selected'}>اختار المهندس</option>${state.engineers.map((e) => `<option value="${e.id}" ${String(e.id) === String(sel) ? 'selected' : ''}>${h(e.name)}${e.trade ? ' — ' + h(e.trade) : ''}${e.reg_no ? ` — سجل ${h(e.reg_no)}` : ''}</option>`).join('')}</select></span></label>
-        <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" value="${h(amountVal)}" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
+        <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" value="${h(amountVal)}" required autocomplete="off"><span class="amount-cur">ج.م</span></span>${floatAvail === null ? '' : `<div class="float-note" data-float-note>${icon('wallet', 'ico-xs')} العهدة الباقية في يدك: ${money(floatAvail)} ج.م</div>`}
           <span class="quick-amounts">${[500, 1000, 2000, 5000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span></label>
         <div class="field"><span class="field-label">طريقة الدفع</span><div class="method-grid">
           ${Object.entries(METHODS).map(([k, m], i) => `<label class="method-opt"><input type="radio" name="method" value="${k}" ${(isEdit ? methodNow === k : i === 0) ? 'checked' : ''}><span class="method-inner" style="--m:${m.color};--mt:${m.tint}"><span class="method-ico">${icon(m.icon, 'ico')}</span><span class="method-text"><b>${h(m.label)}</b><small>${k === 'cash' ? 'استلم كاش' : k === 'wallet' ? 'محفظة موبايل' : 'تحويل إنستاباي'}</small></span></span></label>`).join('')}
@@ -2473,7 +2521,9 @@ window.MIZAN = {
   const { h, icon, money, moneyHtml, countOf, dateTime, dateShort, statusPill, pageHead, empty, METHODS } = U;
 
   function totals(state) {
-    const p = state.payments, e = state.expenses;
+    const me = String(state.user.id);
+    const p = state.payments.filter((x) => String(x.engineer_id) === me);
+    const e = state.expenses.filter((x) => String(x.engineer_id) === me);
     const sum = (arr) => arr.reduce((s, x) => s + x.amount_cents, 0);
     return {
       total: sum(p),
@@ -2517,14 +2567,21 @@ window.MIZAN = {
   function home(state) {
     const t = totals(state);
     const hasTeam = (state.engineers || []).length > 0;
-    const pending = state.payments.filter((p) => p.status === 'pending').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    const recent = state.payments.filter((p) => p.status === 'confirmed').sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 4);
-    const exps = [...state.expenses].sort((a, b) => new Date(b.spent_at) - new Date(a.spent_at)).slice(0, 3);
+    const f = hasTeam ? U.floatOf(state, state.user.id) : { received: 0, spent: 0, inHand: 0, pending: 0, kids: 0 };
+    const pending = state.payments.filter((p) => String(p.engineer_id) === String(state.user.id) && p.status === 'pending').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const recent = state.payments.filter((p) => String(p.engineer_id) === String(state.user.id) && p.status === 'confirmed').sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 4);
+    const exps = [...state.expenses].filter((x) => String(x.engineer_id) === String(state.user.id)).sort((a, b) => new Date(b.spent_at) - new Date(a.spent_at)).slice(0, 3);
     return `${pageHead({ eyebrow: 'صفحتك', title: `أهلاً، ${state.user.name.split(' ')[0]}`, subtitle: hasTeam ? 'كل دفعة مستلمة وكل مصروف بتسجله، في مكان واحد.' : 'كل دفعة مستلمة، ومين لسه مستني تأكيدك.', actions: hasTeam ? `<a class="btn btn-primary" href="#/me/expenses/new">${icon('plus', 'ico-xs')} سجل مصروف</a>` : '' })}
       <section class="hero-card">
         <div class="hero-main"><span class="hero-label">إجمالي اللي استلمته</span><div class="hero-value">${moneyHtml(t.total)}</div><span class="hero-sub">${countOf(t.count, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} من مدير المشروع</span></div>
         <div class="hero-stats"><div><span>مؤكد</span><b>${money(t.confirmed)} <small>ج.م</small></b></div><div><span>مستني تأكيدك</span><b class="warn">${money(t.pending)} <small>ج.م</small></b></div>${hasTeam ? `<div><span>مصروفاتك</span><b>${money(t.expenses)} <small>ج.م</small></b></div>` : ''}</div>
       </section>
+      ${hasTeam ? `<section class="card float-card">
+        <div class="card-head"><div><h2 class="card-title">العهدة</h2><p class="card-sub">اللي استلمته ناقص اللي دفعته لناسك.</p></div><a class="link-more" href="#/engineers">${icon('users', 'ico-xs')} الفريق</a></div>
+        <div class="profile-kpis"><div><span>استلمت</span><b>${moneyHtml(f.received)}</b></div><div><span>صرفت على ناسك</span><b>${moneyHtml(f.spent)}</b></div><div><span>في اليد</span><b class="${f.inHand < 0 ? 'warn' : 'ok'}">${moneyHtml(f.inHand)}</b></div></div>
+        ${f.pending ? `<div class="float-note">${icon('clock', 'ico-xs')} منهم ${money(f.pending)} ج.م لسه مستني تأكيد الاستلام.</div>` : ''}
+        ${f.inHand < 0 ? `<div class="float-note warn">${icon('alert', 'ico-xs')} صرفت أكتر من اللي استلمته بـ ${money(Math.abs(f.inHand))} ج.م.</div>` : ''}
+      </section>` : ''}
       <section class="section-block">
         <div class="section-head"><h2>مستني تأكيدك ${pending.length ? `<span class="count-pill">${pending.length}</span>` : ''}</h2><p>راجع المبلغ وأكد إنك استلمته.</p></div>
         ${pending.length ? `<div class="pay-cards">${pending.map(pendingCard).join('')}</div>` : `<div class="card">${empty({ iconName: 'check', title: 'كله متأكد', text: 'مفيش دفعات مستنية تأكيد منك دلوقتي.' })}</div>`}
@@ -2537,13 +2594,13 @@ window.MIZAN = {
 
   function payments(state) {
     const t = totals(state);
-    const list = [...state.payments].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const list = state.payments.filter((p) => String(p.engineer_id) === String(state.user.id)).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     return `${pageHead({ title: 'دفعاتي', subtitle: `إجمالي ${money(t.total)} ج.م — ${countOf(t.pendingCount, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} مستنية تأكيدك.` })}
       <section class="card"><div class="rows">${list.length ? list.map(payRow).join('') : empty({ title: 'مفيش دفعات لسه', text: 'لما مدير المشروع يسجل لك دفعة هتظهر هنا.' })}</div></section>`;
   }
 
   function expenses(state) {
-    const list = [...state.expenses].sort((a, b) => new Date(b.spent_at) - new Date(a.spent_at));
+    const list = state.expenses.filter((x) => String(x.engineer_id) === String(state.user.id)).sort((a, b) => new Date(b.spent_at) - new Date(a.spent_at));
     const total = list.reduce((s, e) => s + e.amount_cents, 0);
     return `${pageHead({ title: 'مصروفاتي', subtitle: `${countOf(list.length, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])} بإجمالي ${money(total)} ج.م`, actions: `<a class="btn btn-primary" href="#/me/expenses/new">${icon('plus', 'ico-xs')} سجل مصروف</a>` })}
       <section class="card"><div class="rows">${list.length ? list.map(expenseRow).join('') : empty({ iconName: 'bag', title: 'مفيش مصروفات', text: 'سجّل أول مصروف صرفته على الشغل.' })}</div></section>`;
@@ -3613,6 +3670,17 @@ window.MIZAN = {
       const amount = Number(String(fd.get('amount') || '').replace(/,/g, ''));
       const cents = Math.round(amount * 100);
       if (!cents || cents <= 0) { showAlert('اكتب مبلغ صحيح أكبر من صفر.'); return; }
+      const availRaw = payForm.getAttribute('data-float-avail');
+      if (!editId && availRaw !== null && availRaw !== '') {
+        const avail = Number(availRaw);
+        if (cents > avail) {
+          if (window.MIZAN && window.MIZAN.BLOCK_OVERDRAFT) {
+            showAlert('المبلغ أكبر من العهدة الباقية (' + U.money(avail) + ' ج.م). قلل المبلغ أو استلم عهدة الأول.');
+            return;
+          }
+          showAlert('تحذير: المبلغ أكبر من العهدة الباقية (' + U.money(avail) + ' ج.م) بـ ' + U.money(cents - avail) + ' ج.م. هيتسجل زي ما هو.');
+        }
+      }
       const btn = payForm.querySelector('button[type="submit"]');
       const method = String(fd.get('method') || 'cash');
       const proofFile = fd.get('proof');
