@@ -836,6 +836,7 @@ html[data-theme="dark"] .date-field { background: var(--card); }
 .trade-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .date-field select { border: 0 !important; background: transparent !important; font: inherit; color: var(--ink); padding: 0 !important; height: auto !important; box-shadow: none !important; }
 .statement-meta { grid-template-columns: repeat(4, 1fr); }
+.field[hidden] { display: none !important; }
 
 </style>
 <script src="./supabase.js"></script>
@@ -2115,9 +2116,9 @@ window.MIZAN = {
           <label class="field"><span class="field-label">رقم الموبايل <small>(اختياري)</small></span><span class="input-wrap">${icon('phone', 'ico input-ico')}<input name="phone" placeholder="01xxxxxxxxx"></span></label>
           <div class="form-sep"><span>بيانات الدخول</span></div>
           <label class="field"><span class="field-label">اسم المستخدم</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="username" placeholder="ahmed.hassan" autocapitalize="none" required></span><small class="field-hint">حروف إنجليزي وأرقام ونقطة، من غير مسافات.</small></label>
-          <label class="field"><span class="field-label">كلمة المرور</span><span class="input-wrap">${icon('lock', 'ico input-ico')}<input name="password" type="text" placeholder="8 حروف على الأقل" required minlength="8"><button class="eye" type="button" data-gen-pass title="توليد">${icon('key', 'ico')}</button></span><small class="field-hint">ادّيها للمهندس، ويقدر يغيّرها من صفحته.</small></label>
+          <label class="field"><span class="field-label">كلمة المرور</span><span class="input-wrap">${icon('lock', 'ico input-ico')}<input name="password" type="text" placeholder="8 حروف على الأقل" required minlength="8"><button class="eye" type="button" data-gen-pass title="توليد">${icon('key', 'ico')}</button></span><small class="field-hint">ادّيها له، ويقدر يغيّرها من صفحته.</small></label>
         </div>
-        <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} إضافة المهندس</button><a class="btn btn-quiet" href="#/engineers">إلغاء</a></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} إضافة الشخص</button><a class="btn btn-quiet" href="#/engineers">إلغاء</a></div>
       </form>`;
   }
 
