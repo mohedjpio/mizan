@@ -549,6 +549,9 @@ textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line-2); b
     border-top: 1px solid var(--line); padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
   }
   .tab { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px; border-radius: 12px; text-decoration: none; color: var(--muted); font-size: 10.5px; font-weight: 700; }
+  .tab span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .bottomnav.many .tab { font-size: 9.5px; letter-spacing: -.2px; gap: 2px; padding: 5px 1px; }
+  .bottomnav.many .tab .ico { width: 19px; height: 19px; }
   .tab .ico { width: 21px; height: 21px; }
   .tab.is-active { color: var(--brand); background: var(--brand-tint); }
   .mobile-only { display: inline-grid; }
@@ -657,6 +660,23 @@ html[data-theme="dark"] .form-sep::before,
 html[data-theme="dark"] .form-sep::after { background: var(--line); }
 
 /* theme + language toggles */
+.pref-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.pref-row:first-of-type { border-top: 0; padding-top: 2px; }
+.pref-label { display: flex; flex-direction: column; gap: 2px; }
+.pref-label strong { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.pref-label small { font-size: 12px; color: var(--muted); }
+.pref-row .prefs { flex: none; }
+.pref-row .prefs .btn { flex: none; gap: 6px; }
+.info-rows { display: flex; flex-direction: column; }
+.info-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+.info-row:first-child { border-top: 0; padding-top: 2px; }
+.info-row span { color: var(--muted); }
+.info-row strong { font-weight: 700; color: var(--ink); }
+a.user-chip { text-decoration: none; }
+a.user-chip:hover { background: rgba(255, 255, 255, .1); }
+.topbar-spacer { display: block; }
+.preference .prefs .btn.is-on, .prefs .btn.is-on { background: rgba(45, 212, 191, .16); color: #0f766e; border-color: rgba(45, 212, 191, .5); }
+html[data-theme="dark"] .prefs .btn.is-on { color: #5eead4; }
 .prefs { display: flex; gap: 8px; }
 .prefs .btn { flex: 1; }
 .prefs .btn.is-on { background: rgba(45, 212, 191, .16); color: #5eead4; border-color: rgba(45, 212, 191, .4); }
@@ -747,6 +767,7 @@ window.MIZAN = {
     alert: '<path d="M12 4 3 20h18z"/><path d="M12 10v4.5M12 17.5v.01"/>',
     calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 1.5 1.5L18 12l-1.5-1.5L15 12"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
     phone: '<path d="M6.5 3h3l1.5 4-2 1.5a11 11 0 0 0 5 5L15.5 11l4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z"/>',
   };
   function icon(name, cls) {
@@ -800,6 +821,7 @@ window.MIZAN = {
     { href: '#/payments', label: 'الدفعات', icon: 'receipt', key: 'payments' },
     { href: '#/analytics', label: 'التحليلات', icon: 'chart', key: 'analytics' },
     { href: '#/expenses', label: 'المصروفات', icon: 'bag', key: 'expenses' },
+    { href: '#/settings', label: 'الإعدادات', icon: 'settings', key: 'settings' },
   ];
   const ADMIN_NAV = [
     { href: '#/admin', label: 'المدراء', icon: 'key', key: 'admin' },
@@ -808,6 +830,7 @@ window.MIZAN = {
     { href: '#/me', label: 'الرئيسية', icon: 'home', key: 'home' },
     { href: '#/me/payments', label: 'الدفعات', icon: 'receipt', key: 'payments' },
     { href: '#/me/expenses', label: 'المصروفات', icon: 'bag', key: 'expenses' },
+    { href: '#/settings', label: 'الإعدادات', icon: 'settings', key: 'settings' },
   ];
 
   const prefs = () => ({
@@ -829,23 +852,14 @@ window.MIZAN = {
         <a class="brand" href="${home}"><span class="brand-mark">${icon('scale', 'ico')}</span>
           <span class="brand-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></a>
         <nav class="nav">${nav.map((i) => `<a class="nav-link ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
-        <div class="prefs">
-          <button class="btn btn-quiet btn-sm ${prefTheme === 'dark' ? 'is-on' : ''}" type="button" data-theme-toggle aria-label="theme">${prefTheme === 'dark' ? 'نهاري' : 'ليلي'}</button>
-          <button class="btn btn-quiet btn-sm ${prefLang === 'en' ? 'is-on' : ''}" type="button" data-lang-toggle aria-label="language">${prefLang === 'en' ? 'AR' : 'EN'}</button>
-        </div>
         <div class="sidebar-foot">
-          <div class="user-chip">${avatar(user.name, 'sm', user.avatar_path ? 'avatars/' + user.avatar_path : '')}<div class="user-chip-text"><strong>${h(user.name)}</strong><small>${role}</small></div></div>
-          <a class="btn btn-quiet btn-sm" href="#/account/password">${icon('key', 'ico-xs')} كلمة المرور</a>
-          <button class="btn btn-quiet btn-sm" type="button" data-logout>${icon('logout', 'ico-xs')} خروج</button>
+          <a class="user-chip" href="#/settings">${avatar(user.name, 'sm', user.avatar_path ? 'avatars/' + user.avatar_path : '')}<div class="user-chip-text"><strong>${h(user.name)}</strong><small>${role}</small></div></a>
         </div>
       </aside>
       <div class="main">
         <header class="topbar">
           <a class="topbar-brand" href="${home}"><span class="brand-mark sm">${icon('scale', 'ico-xs')}</span><strong>ميزان</strong></a>
-          <div class="topbar-right">
-            <button class="btn btn-quiet btn-sm" type="button" data-theme-toggle aria-label="theme">${prefTheme === 'dark' ? 'نهاري' : 'ليلي'}</button>
-            <button class="btn btn-quiet btn-sm" type="button" data-lang-toggle aria-label="language">${prefLang === 'en' ? 'AR' : 'EN'}</button>
-            ${avatar(user.name, 'sm', user.avatar_path ? 'avatars/' + user.avatar_path : '')}<button class="icon-btn" type="button" data-logout aria-label="خروج">${icon('logout', 'ico')}</button></div>
+          <span class="topbar-spacer"></span>
         </header>
         <main class="page">
           ${flashMsg ? `<div class="flash">${icon('check', 'ico')}<span>${h(flashMsg)}</span></div>` : ''}
@@ -853,7 +867,7 @@ window.MIZAN = {
         </main>
       </div>
     </div>
-    <nav class="bottomnav">${nav.map((i) => `<a class="tab ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
+    <nav class="bottomnav${nav.length > 5 ? ' many' : ''}">${nav.map((i) => `<a class="tab ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
     <a class="fab" href="${quick}" aria-label="إضافة">${icon('plus', 'ico')}</a>`;
   }
 
@@ -1058,6 +1072,30 @@ window.MIZAN = {
     'محفظة موبايل': 'Mobile wallet',
     'ج.م': 'EGP',
     '؟': '?',
+    'الإعدادات': 'Settings',
+    'صورتك، كلمة المرور، والوضع واللغة — كله في مكان واحد.': 'Your photo, password, theme and language, all in one place.',
+    'التفضيلات': 'Preferences',
+    'الوضع واللغة بيتحفظوا على الجهاز ده.': 'Theme and language are saved on this device.',
+    'الوضع': 'Theme',
+    'نهاري أو ليلي': 'Light or dark',
+    'اللغة': 'Language',
+    'عربي أو إنجليزي': 'Arabic or English',
+    'العربية': 'Arabic',
+    'الحساب': 'Account',
+    'بياناتك في ميزان.': 'Your Mizan details.',
+    'اسم المستخدم': 'Username',
+    'الدور': 'Role',
+    'كلمة المرور': 'Password',
+    'غيّرها وهنطلعك من أي جهاز تاني.': 'Change it and any other device is signed out.',
+    'الخروج': 'Sign out',
+    'تقدر ترجع تدخل في أي وقت.': 'You can sign back in anytime.',
+    'خروج من الحساب': 'Sign out of the account',
+    'صورتك': 'Your photo',
+    'تغيير الصورة': 'Change photo',
+    '8 حروف على الأقل': 'At least 8 characters',
+    'اكتبها تاني': 'Type it again',
+    'جاري الرفع…': 'Uploading…',
+    'بتظهر للمهندسين اللي بتتعامل معاهم وفي قايمة المدراء.': 'Shown to the engineers you work with and in the managers list.',
   };
 
   /* fragments translated inside composed strings (numbers, names) */
@@ -1770,19 +1808,43 @@ window.MIZAN = {
       ${state.photoBusy ? `<div class="card-sub">جاري الرفع…</div>` : ''}
     </section>`;
 
-  const passwordView = (error, notice) => `${U.pageHead({ title: 'كلمة المرور', subtitle: 'غيّر كلمة مرورك، وهنطلعك من أي جهاز تاني.', actions: `<a class="btn btn-quiet" href="${state.user && state.user.role === 'super_admin' ? '#/admin' : (state.user && state.user.role === 'manager' ? '#/dashboard' : '#/me')}">${icon('arrow', 'ico-xs')} رجوع</a>` })}
+  const settingsView = (error, notice) => {
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    const lang = document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'ar';
+    const role = state.user.role === 'super_admin' ? 'مسؤول التطبيق' : (state.user.role === 'manager' ? 'مدير المشروعات' : 'مهندس');
+    return `${U.pageHead({ title: 'الإعدادات', subtitle: 'صورتك، كلمة المرور، والوضع واللغة — كله في مكان واحد.' })}
     ${photoCard()}
+    <section class="card form-card">
+      <div class="card-head"><div><h2 class="card-title">التفضيلات</h2><p class="card-sub">الوضع واللغة بيتحفظوا على الجهاز ده.</p></div></div>
+      <div class="pref-row"><div class="pref-label"><strong>الوضع</strong><small>نهاري أو ليلي</small></div>
+        <div class="prefs"><button class="btn btn-quiet btn-sm ${theme === 'light' ? 'is-on' : ''}" type="button" data-theme-set="light">${icon('spark', 'ico-xs')} نهاري</button><button class="btn btn-quiet btn-sm ${theme === 'dark' ? 'is-on' : ''}" type="button" data-theme-set="dark">${icon('spark', 'ico-xs')} ليلي</button></div></div>
+      <div class="pref-row"><div class="pref-label"><strong>اللغة</strong><small>عربي أو إنجليزي</small></div>
+        <div class="prefs"><button class="btn btn-quiet btn-sm ${lang === 'ar' ? 'is-on' : ''}" type="button" data-lang-set="ar">العربية</button><button class="btn btn-quiet btn-sm ${lang === 'en' ? 'is-on' : ''}" type="button" data-lang-set="en">English</button></div></div>
+    </section>
+    <section class="card form-card">
+      <div class="card-head"><div><h2 class="card-title">الحساب</h2><p class="card-sub">بياناتك في ميزان.</p></div></div>
+      <div class="info-rows">
+        <div class="info-row"><span>الاسم</span><strong>${h(state.user.name || '')}</strong></div>
+        <div class="info-row"><span>اسم المستخدم</span><strong>${h(state.user.username || '')}</strong></div>
+        <div class="info-row"><span>الدور</span><strong>${h(role)}</strong></div>
+      </div>
+    </section>
     <form class="card form-card" data-form="password">
+      <div class="card-head"><div><h2 class="card-title">كلمة المرور</h2><p class="card-sub">غيّرها وهنطلعك من أي جهاز تاني.</p></div></div>
       ${notice ? `<div class="flash flash-inline">${icon('check', 'ico')}<span>${h(notice)}</span></div>` : ''}
       ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
       <div class="form-grid">
         <label class="field"><span class="field-label">كلمة المرور الحالية</span><span class="input-wrap">${icon('lock', 'ico input-ico')}<input name="current" type="password" autocomplete="current-password" placeholder="••••••••" required><button class="eye" type="button" data-toggle-password aria-label="إظهار">${icon('eye', 'ico')}</button></span></label>
-        <div class="form-sep"><span>كلمة المرور الجديدة</span></div>
         <label class="field"><span class="field-label">كلمة المرور الجديدة</span><span class="input-wrap">${icon('key', 'ico input-ico')}<input name="next" type="password" autocomplete="new-password" placeholder="8 حروف على الأقل" minlength="8" required><button class="eye" type="button" data-toggle-password aria-label="إظهار">${icon('eye', 'ico')}</button></span><small class="field-hint">٨ حروف على الأقل.</small></label>
         <label class="field"><span class="field-label">تأكيد كلمة المرور</span><span class="input-wrap">${icon('key', 'ico input-ico')}<input name="confirm" type="password" autocomplete="new-password" placeholder="اكتبها تاني" minlength="8" required><button class="eye" type="button" data-toggle-password aria-label="إظهار">${icon('eye', 'ico')}</button></span></label>
       </div>
       <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} حفظ كلمة المرور</button></div>
-    </form>`;
+    </form>
+    <section class="card form-card">
+      <div class="card-head"><div><h2 class="card-title">الخروج</h2><p class="card-sub">تقدر ترجع تدخل في أي وقت.</p></div></div>
+      <div class="form-actions"><button class="btn btn-quiet" type="button" data-logout>${icon('logout', 'ico-xs')} خروج من الحساب</button></div>
+    </section>`;
+  };
 
   function render() {
     const r = state.route;
@@ -1797,9 +1859,9 @@ window.MIZAN = {
     let active = 'dashboard';
     let content = '';
 
-    if (r === '/account/password') {
-      active = 'account';
-      content = passwordView(state.formError, state.passwordNotice);
+    if (r === '/settings' || r === '/account/password') {
+      active = 'settings';
+      content = settingsView(state.formError, state.passwordNotice);
     } else if (state.user.role === 'super_admin' && r === '/admin') {
       active = 'admin';
       content = Admin.dashboard(state);
@@ -1994,6 +2056,21 @@ window.MIZAN = {
     }));
     document.querySelectorAll('[data-filter-method]').forEach((c) => c.addEventListener('click', () => {
       state.filters.method = c.getAttribute('data-filter-method');
+      render();
+    }));
+
+    document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
+      const next = b.getAttribute('data-theme-set') === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('mizan.theme', next); } catch (e) {}
+      render();
+    }));
+
+    document.querySelectorAll('[data-lang-set]').forEach((b) => b.addEventListener('click', () => {
+      const next = b.getAttribute('data-lang-set') === 'en' ? 'en' : 'ar';
+      document.documentElement.setAttribute('lang', next);
+      document.documentElement.setAttribute('dir', next === 'en' ? 'ltr' : 'rtl');
+      try { localStorage.setItem('mizan.lang', next); } catch (e) {}
       render();
     }));
 
