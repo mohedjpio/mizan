@@ -717,6 +717,14 @@ img.avatar { object-fit: cover; background: var(--line); display: inline-block; 
 .lightbox img { max-width: min(560px, 92vw); max-height: 82vh; border-radius: 18px; border: 1px solid var(--line); background: var(--card); display: block; }
 .lightbox-close { position: fixed; top: 18px; inset-inline-end: 18px; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
 html[data-theme="dark"] .proof-thumb, html[data-theme="dark"] .proof-mini { border-color: var(--line-2); }
+.row-edit { font-size: 11.5px; font-weight: 800; color: var(--brand); text-decoration: none; padding: 2px 8px; border-radius: 9px; background: var(--brand-tint); }
+.row-edit:hover { background: rgba(15, 118, 110, .16); }
+.btn-danger { color: #b91c1c; border-color: #fecdd3; background: #fff1f2; }
+.btn-danger:hover { background: #ffe4e6; }
+.btn-danger.is-armed { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+html[data-theme="dark"] .btn-danger { color: #fda4af; border-color: #4a2233; background: #2b1620; }
+html[data-theme="dark"] .btn-danger.is-armed { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+html[data-theme="dark"] .row-edit { background: rgba(45, 212, 191, .14); color: #5eead4; }
 
 </style>
 <script src="./supabase.js"></script>
@@ -1092,6 +1100,15 @@ window.MIZAN = {
     'خروج من الحساب': 'Sign out of the account',
     'صورتك': 'Your photo',
     'تغيير الصورة': 'Change photo',
+    'تعديل': 'Edit',
+    'تعديل دفعة': 'Edit payment',
+    'حفظ التعديلات': 'Save changes',
+    'حذف الدفعة': 'Delete payment',
+    'تأكيد الحذف': 'Confirm delete',
+    'اتحفظت تعديلات الدفعة.': 'Payment updated.',
+    'اتحذفت الدفعة.': 'Payment deleted.',
+    'استبدال اختياري': 'optional replacement',
+    'عدّل المبلغ أو الطريقة أو الملاحظة، أو احذف الدفعة.': 'Change the amount, method or note, or delete the payment.',
     '8 حروف على الأقل': 'At least 8 characters',
     'اكتبها تاني': 'Type it again',
     'جاري الرفع…': 'Uploading…',
@@ -1279,7 +1296,7 @@ window.MIZAN = {
       <span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
       <div class="row-body">
         <div class="row-title">${title}</div>
-        <div class="row-meta"><span>${dateTime(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.note && opts.showEngineer ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}</div>
+        <div class="row-meta"><span>${dateTime(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.note && opts.showEngineer ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}${opts.showEngineer ? `<a class="row-edit" href="#/payments/${p.id}/edit">تعديل</a>` : ''}</div>
       </div>
       <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}${p.proof_path ? `<button type="button" class="proof-open" data-proof-open="proofs/${h(p.proof_path)}" aria-label="إثبات التحويل"><img class="proof-mini" data-media="proofs/${h(p.proof_path)}" alt="إثبات"></button>` : ''}</div>
     </div>`;
@@ -1447,21 +1464,25 @@ window.MIZAN = {
       </div>`;
   }
 
-  function paymentForm(state, error) {
-    const sel = state.preselect || '';
-    return `${pageHead({ title: 'تسجيل دفعة', subtitle: 'المبلغ هيفضل «مستني تأكيد» لحد ما المهندس يأكد الاستلام من صفحته.', actions: `<a class="btn btn-quiet" href="#/payments">${icon('arrow', 'ico-xs')} الدفعات</a>` })}
-      <form class="card form-card" data-form="payment">
+  function paymentForm(state, error, pay) {
+    const sel = pay ? pay.engineer_id : (state.preselect || '');
+    const isEdit = !!pay;
+    const amountVal = pay ? money(pay.amount_cents) : '';
+    const methodNow = pay ? pay.method : Object.keys(METHODS)[0];
+    const existingProof = pay && pay.proof_path ? pay.proof_path : '';
+    return `${pageHead({ title: isEdit ? 'تعديل دفعة' : 'تسجيل دفعة', subtitle: isEdit ? 'عدّل المبلغ أو الطريقة أو الملاحظة، أو احذف الدفعة.' : 'المبلغ هيفضل «مستني تأكيد» لحد ما المهندس يأكد الاستلام من صفحته.', actions: `<a class="btn btn-quiet" href="#/payments">${icon('arrow', 'ico-xs')} الدفعات</a>` })}
+      <form class="card form-card" data-form="payment"${isEdit ? ` data-payment-id="${pay.id}" data-proof-path="${h(existingProof)}"` : ''}>
         ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
         <label class="field"><span class="field-label">المهندس</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="engineer_id" required><option value="" disabled ${sel ? '' : 'selected'}>اختار المهندس</option>${state.engineers.map((e) => `<option value="${e.id}" ${String(e.id) === String(sel) ? 'selected' : ''}>${h(e.name)}${e.reg_no ? ` — سجل ${h(e.reg_no)}` : ''}</option>`).join('')}</select></span></label>
-        <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
+        <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" value="${h(amountVal)}" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
           <span class="quick-amounts">${[500, 1000, 2000, 5000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span></label>
         <div class="field"><span class="field-label">طريقة الدفع</span><div class="method-grid">
-          ${Object.entries(METHODS).map(([k, m], i) => `<label class="method-opt"><input type="radio" name="method" value="${k}" ${i === 0 ? 'checked' : ''}><span class="method-inner" style="--m:${m.color};--mt:${m.tint}"><span class="method-ico">${icon(m.icon, 'ico')}</span><span class="method-text"><b>${h(m.label)}</b><small>${k === 'cash' ? 'استلم كاش' : k === 'wallet' ? 'محفظة موبايل' : 'تحويل إنستاباي'}</small></span></span></label>`).join('')}
+          ${Object.entries(METHODS).map(([k, m], i) => `<label class="method-opt"><input type="radio" name="method" value="${k}" ${(isEdit ? methodNow === k : i === 0) ? 'checked' : ''}><span class="method-inner" style="--m:${m.color};--mt:${m.tint}"><span class="method-ico">${icon(m.icon, 'ico')}</span><span class="method-text"><b>${h(m.label)}</b><small>${k === 'cash' ? 'استلم كاش' : k === 'wallet' ? 'محفظة موبايل' : 'تحويل إنستاباي'}</small></span></span></label>`).join('')}
         </div></div>
-        <label class="field"><span class="field-label">صورة التحويل <small>(مطلوبة للمحفظة وإنستاباي)</small></span><span class="input-wrap">${icon('receipt', 'ico input-ico')}<input type="file" name="proof" accept="image/*" data-proof-input></span><small class="field-hint">سكرين شوت التحويل — المهندس بيشوفها قبل ما يأكد الاستلام.</small></label>
-        <label class="field"><span class="field-label">سبب المبلغ <small>(بيظهر للمهندس)</small></span><textarea name="note" rows="3" placeholder="مثال: دفعة أولى عن أعمال التصميم — فيلا سموحة"></textarea></label>
+        <label class="field"><span class="field-label">صورة التحويل <small>(${isEdit && existingProof ? 'استبدال اختياري' : 'مطلوبة للمحفظة وإنستاباي'})</small></span>${isEdit && existingProof ? `<button type="button" class="proof-open proof-open-lg" data-proof-open="proofs/${h(existingProof)}" aria-label="إثبات التحويل"><img class="proof-thumb" data-media="proofs/${h(existingProof)}" alt="إثبات التحويل"></button>` : ''}<span class="input-wrap">${icon('receipt', 'ico input-ico')}<input type="file" name="proof" accept="image/*" data-proof-input></span><small class="field-hint">سكرين شوت التحويل — المهندس بيشوفها قبل ما يأكد الاستلام.</small></label>
+        <label class="field"><span class="field-label">سبب المبلغ <small>(بيظهر للمهندس)</small></span><textarea name="note" rows="3" placeholder="مثال: دفعة أولى عن أعمال التصميم — فيلا سموحة">${pay && pay.note ? h(pay.note) : ''}</textarea></label>
         <div class="meta-line">${icon('calendar', 'ico-xs')}<span>التاريخ والوقت بيتسجلوا تلقائي: <b>${dateTime(new Date())}</b></span></div>
-        <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} تسجيل الدفعة</button><a class="btn btn-quiet" href="#/dashboard">إلغاء</a></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} ${isEdit ? 'حفظ التعديلات' : 'تسجيل الدفعة'}</button><a class="btn btn-quiet" href="#/payments">إلغاء</a>${isEdit ? `<button class="btn btn-quiet btn-danger" type="button" data-delete-payment="${pay.id}">${icon('bag', 'ico-xs')} حذف الدفعة</button>` : ''}</div>
       </form>`;
   }
 
@@ -1702,6 +1723,8 @@ window.MIZAN = {
     engineer: 'اتضاف المهندس، وبيانات الدخول جاهزة تسلمها له.',
     confirm: 'تم تأكيد استلام الدفعة.',
     expense: 'اتسجل المصروف.',
+    paymentUpdated: 'اتحفظت تعديلات الدفعة.',
+    paymentDeleted: 'اتحذفت الدفعة.',
   };
 
   /* ---------- small caches: profile (localStorage) + data snapshot (sessionStorage) ---------- */
@@ -1870,6 +1893,12 @@ window.MIZAN = {
       else if (r === '/engineers/new') { active = 'engineers'; content = Manager.engineerForm(state, state.formError); }
       else if (r.startsWith('/engineers/')) { active = 'engineers'; content = Manager.engineerDetail(state, r.split('/')[2]); }
       else if (r === '/payments/new') { active = 'payments'; content = Manager.paymentForm(state, state.formError); }
+      else if (r.startsWith('/payments/') && r.endsWith('/edit')) {
+        active = 'payments';
+        const pid = r.split('/')[2];
+        const pay = (state.payments || []).find((p) => String(p.id) === String(pid));
+        content = pay ? Manager.paymentForm(state, state.formError, pay) : Manager.payments(state);
+      }
       else if (r === '/payments') { active = 'payments'; content = Manager.payments(state); }
       else if (r === '/analytics') { active = 'analytics'; content = Manager.analytics(state); }
       else if (r === '/expenses') { active = 'expenses'; content = Manager.expenses(state); }
@@ -2024,6 +2053,28 @@ window.MIZAN = {
       location.hash = '#/login';
       render();
     }));
+    document.querySelectorAll('[data-delete-payment]').forEach((b) => b.addEventListener('click', async () => {
+      const id = b.getAttribute('data-delete-payment');
+      if (b.getAttribute('data-armed') !== '1') {
+        b.setAttribute('data-armed', '1');
+        b.classList.add('is-armed');
+        b.innerHTML = U.icon('alert', 'ico-xs') + ' تأكيد الحذف';
+        return;
+      }
+      b.disabled = true;
+      const pay = (state.payments || []).find((p) => String(p.id) === String(id));
+      const { error } = await sb.from('payments').delete().eq('id', id);
+      if (error) {
+        b.disabled = false;
+        state.formError = 'مش عارف يحذف الدفعة: ' + error.message;
+        render();
+        return;
+      }
+      if (pay && pay.proof_path) { try { await sb.storage.from('proofs').remove([pay.proof_path]); } catch (e) {} }
+      invalidate();
+      go('/payments', 'paymentDeleted');
+    }));
+
     document.querySelectorAll('[data-proof-open]').forEach((b) => b.addEventListener('click', async () => {
       const raw = b.getAttribute('data-proof-open') || '';
       const idx = raw.indexOf('/');
@@ -2273,6 +2324,8 @@ window.MIZAN = {
       clearAlert();
       state.formError = '';
       const fd = new FormData(payForm);
+      const editId = payForm.getAttribute('data-payment-id') || '';
+      const oldProof = payForm.getAttribute('data-proof-path') || '';
       const amount = Number(String(fd.get('amount') || '').replace(/,/g, ''));
       const cents = Math.round(amount * 100);
       if (!cents || cents <= 0) { showAlert('اكتب مبلغ صحيح أكبر من صفر.'); return; }
@@ -2280,12 +2333,12 @@ window.MIZAN = {
       const method = String(fd.get('method') || 'cash');
       const proofFile = fd.get('proof');
       const hasFile = proofFile && proofFile.size;
-      if (method !== 'cash' && !hasFile) {
+      if (method !== 'cash' && !hasFile && !oldProof) {
         showAlert('لازم ترفق صورة التحويل مع دفعات المحفظة وإنستاباي.');
         return;
       }
       btn.disabled = true;
-      let proofPath = null;
+      let proofPath = method === 'cash' ? null : (oldProof || null);
       if (hasFile) {
         try {
           const blob = await window.MEDIA.compress(proofFile, 1400, 0.82, { square: false });
@@ -2298,16 +2351,19 @@ window.MIZAN = {
           return;
         }
       }
-      const { error } = await sb.from('payments').insert({
+      const row = {
         engineer_id: fd.get('engineer_id'),
         amount_cents: cents,
         method,
         note: String(fd.get('note') || '').trim() || null,
         proof_path: proofPath,
-      });
-      if (error) { btn.disabled = false; showAlert('مش عارف يسجل الدفعة: ' + error.message); return; }
+      };
+      const q = editId ? sb.from('payments').update(row).eq('id', editId) : sb.from('payments').insert(row);
+      const { error } = await q;
+      if (error) { btn.disabled = false; showAlert((editId ? 'مش عارف يحفظ التعديل: ' : 'مش عارف يسجل الدفعة: ') + error.message); return; }
+      if (oldProof && oldProof !== proofPath) { try { await sb.storage.from('proofs').remove([oldProof]); } catch (e) {} }
       invalidate();
-      go('/payments', 'payment');
+      go('/payments', editId ? 'paymentUpdated' : 'payment');
     });
 
     const expForm = document.querySelector('[data-form="expense"]');
