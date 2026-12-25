@@ -725,6 +725,8 @@ html[data-theme="dark"] .proof-thumb, html[data-theme="dark"] .proof-mini { bord
 html[data-theme="dark"] .btn-danger { color: #fda4af; border-color: #4a2233; background: #2b1620; }
 html[data-theme="dark"] .btn-danger.is-armed { background: #b91c1c; border-color: #b91c1c; color: #fff; }
 html[data-theme="dark"] .row-edit { background: rgba(45, 212, 191, .14); color: #5eead4; }
+.row-title-av { display: flex; align-items: center; gap: 8px; }
+.row-title-av .avatar { flex: none; }
 
 </style>
 <script src="./supabase.js"></script>
@@ -1101,6 +1103,7 @@ window.MIZAN = {
     'صورتك': 'Your photo',
     'تغيير الصورة': 'Change photo',
     'تعديل': 'Edit',
+    'اسم المستخدم أو كلمة المرور غلط. لو انت مهندس، افتح رابط الدخول اللي مدير المشروع بعتهولك.': 'Wrong username or password. If you are an engineer, open the sign-in link your project manager sent you.',
     'تعديل دفعة': 'Edit payment',
     'حفظ التعديلات': 'Save changes',
     'حذف الدفعة': 'Delete payment',
@@ -1295,7 +1298,7 @@ window.MIZAN = {
     return `<div class="row pay-row">
       <span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
       <div class="row-body">
-        <div class="row-title">${title}</div>
+        <div class="row-title row-title-av">${opts.showEngineer ? avatar(p.engineer_name || '؟', 'xs', p.engineer_avatar ? 'avatars/' + p.engineer_avatar : '') : ''}<span>${title}</span></div>
         <div class="row-meta"><span>${dateTime(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.note && opts.showEngineer ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}${opts.showEngineer ? `<a class="row-edit" href="#/payments/${p.id}/edit">تعديل</a>` : ''}</div>
       </div>
       <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}${p.proof_path ? `<button type="button" class="proof-open" data-proof-open="proofs/${h(p.proof_path)}" aria-label="إثبات التحويل"><img class="proof-mini" data-media="proofs/${h(p.proof_path)}" alt="إثبات"></button>` : ''}</div>
@@ -1926,8 +1929,9 @@ window.MIZAN = {
     if (state.user && (state.user.role === 'manager' || state.user.role === 'super_admin')) {
       state.engineers = d.engineers || [];
       const names = {};
-      state.engineers.forEach((e) => { names[e.id] = e.name; });
-      state.payments = (d.payments || []).map((p) => Object.assign({}, p, { engineer_name: names[p.engineer_id] || '' }));
+      const avs = {};
+      state.engineers.forEach((e) => { names[e.id] = e.name; avs[e.id] = e.avatar_path || ''; });
+      state.payments = (d.payments || []).map((p) => Object.assign({}, p, { engineer_name: names[p.engineer_id] || '', engineer_avatar: avs[p.engineer_id] || '' }));
       state.expenses = (d.expenses || []).map((e) => Object.assign({}, e, { engineer_name: names[e.engineer_id] || '' }));
     } else {
       state.engineers = [];
@@ -1947,6 +1951,7 @@ window.MIZAN = {
       .eq('id', session.user.id)
       .maybeSingle();
     if (error || !data) {
+      stopLive();
       await sb.auth.signOut();
       clearProfileCache();
       state.user = null;
@@ -1988,6 +1993,55 @@ window.MIZAN = {
     state.adminTotals = data.totals || null;
   }
 
+  /* ---------- live updates: Supabase Realtime + visibility-aware poll ---------- */
+  let liveChannel = null;
+  let liveTimer = null;
+  let pollTimer = null;
+  let refreshQueued = null;
+
+  function scheduleRefresh() {
+    if (refreshQueued) return;
+    refreshQueued = setTimeout(async () => {
+      refreshQueued = null;
+      if (!state.user || !state.dataLoaded) return;
+      state.dataLoaded = false;
+      await loadData(true);
+      render();
+    }, 700);
+  }
+
+  function startLive() {
+    stopLive();
+    try {
+      liveChannel = sb.channel('mizan-live-' + (state.user ? state.user.id : 'anon'))
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, scheduleRefresh)
+        .subscribe();
+    } catch (e) {}
+    pollTimer = setInterval(() => {
+      if (!state.user || document.visibilityState !== 'visible') return;
+      if (state.dataLoaded) { state.dataLoaded = false; loadData(true).then(render); }
+    }, 30000);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
+  }
+
+  function onVisible() {
+    if (document.visibilityState === 'visible' && state.user && state.dataLoaded) {
+      state.dataLoaded = false;
+      loadData(true).then(render);
+    }
+  }
+
+  function stopLive() {
+    if (liveChannel) { try { sb.removeChannel(liveChannel); } catch (e) {} liveChannel = null; }
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    if (refreshQueued) { clearTimeout(refreshQueued); refreshQueued = null; }
+    document.removeEventListener('visibilitychange', onVisible);
+    window.removeEventListener('focus', onVisible);
+  }
+
   function invalidate() { state.dataLoaded = false; clearData(); }
 
   function go(route, flashKey) {
@@ -2023,7 +2077,7 @@ window.MIZAN = {
       state.route = target;
       try { history.replaceState(null, '', '#' + target); } catch (e) { location.hash = '#' + target; }
     }
-    if (state.user) await loadData();
+    if (state.user) { await loadData(); startLive(); } else { stopLive(); }
     render();
   }
 
@@ -2260,7 +2314,7 @@ window.MIZAN = {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       btn.disabled = false;
       if (error) {
-        state.loginError = error.message.includes('Invalid login') ? 'اسم المستخدم أو كلمة المرور غلط.' : 'مش عارف يدخل: ' + error.message;
+        state.loginError = (error.message.includes('Invalid login') ? 'اسم المستخدم أو كلمة المرور غلط.' : 'مش عارف يدخل: ' + error.message) + (state.workspaceCode ? '' : ' لو انت مهندس، افتح رابط الدخول اللي مدير المشروع بعتهولك.');
         render();
         return;
       }
