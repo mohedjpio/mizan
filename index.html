@@ -1645,17 +1645,19 @@ window.MIZAN = {
     setTimeout(() => { URL.revokeObjectURL(url); if (a.parentNode) a.remove(); }, 1500);
   }
 
-  function payments(list, scope) {
-    const rows = [['التاريخ', 'الوقت', 'الاسم', 'الصنعة', 'المشروع', 'المبلغ (ج.م)', 'طريقة الدفع', 'الحالة', 'ملاحظة', 'تاريخ التأكيد']];
+  function payments(list, scope, floatMap) {
+    const fl = floatMap || {};
+    const rows = [['التاريخ', 'الوقت', 'الاسم', 'الصنعة', 'المشروع', 'المبلغ (ج.م)', 'طريقة الدفع', 'الحالة', 'ملاحظة', 'تاريخ التأكيد', 'في اليد (عهدة)']];
     list.forEach((p) => {
       rows.push([
         dateOf(p.created_at), timeOf(p.created_at), p.engineer_name || '', p.engineer_trade || '', p.project_name || '', moneyOf(p.amount_cents),
         METHODS[p.method] || p.method || '', STATUS[p.status] || p.status || '', p.note || '',
         p.confirmed_at ? dateOf(p.confirmed_at) : '',
+        fl[p.engineer_id] === undefined ? '' : moneyOf(fl[p.engineer_id]),
       ]);
     });
     const total = list.reduce((s, p) => s + Number(p.amount_cents || 0), 0);
-    rows.push(['', '', '', '', 'الإجمالي', moneyOf(total), '', '', '', '']);
+    rows.push(['', '', '', '', 'الإجمالي', moneyOf(total), '', '', '', '', '']);
     download(rows, 'mizan-payments-' + (scope || 'all') + '-' + stamp(new Date()) + '.csv');
     return list.length;
   }
@@ -3537,7 +3539,9 @@ window.MIZAN = {
       const what = b.getAttribute('data-export');
       if (what === 'payments') {
         const list = FILTERS.payments([...state.payments].sort((a, z) => new Date(z.created_at) - new Date(a.created_at)), state.filters.payments);
-        EXPORT.payments(list, 'filtered');
+        const floatMap = {};
+        (state.engineers || []).forEach((e) => { floatMap[e.id] = U.floatOf(state, e.id).inHand; });
+        EXPORT.payments(list, 'filtered', floatMap);
       } else if (what === 'expenses') {
         const list = FILTERS.expenses([...state.expenses].sort((a, z) => new Date(z.spent_at) - new Date(a.spent_at)), state.filters.expenses);
         EXPORT.expenses(list, 'filtered');
