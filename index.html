@@ -868,7 +868,7 @@ window.MIZAN = {
       </div>
     </div>
     <nav class="bottomnav${nav.length > 5 ? ' many' : ''}">${nav.map((i) => `<a class="tab ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
-    <a class="fab" href="${quick}" aria-label="إضافة">${icon('plus', 'ico')}</a>`;
+    ${active === 'settings' ? '' : `<a class="fab" href="${quick}" aria-label="إضافة">${icon('plus', 'ico')}</a>`}`;
   }
 
   const pageHead = (o) => `<div class="page-head"><div>${o.eyebrow ? `<span class="eyebrow">${h(o.eyebrow)}</span>` : ''}<h1>${h(o.title)}</h1>${o.subtitle ? `<p class="sub">${h(o.subtitle)}</p>` : ''}</div>${o.actions ? `<div class="page-actions">${o.actions}</div>` : ''}</div>`;
