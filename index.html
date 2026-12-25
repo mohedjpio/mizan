@@ -846,6 +846,12 @@ html[data-theme="dark"] .date-field { background: var(--card); }
 .float-note.warn { color: var(--amber); }
 .float-card .profile-kpis { padding: 4px 2px 2px; }
 
+/* المشاريع */
+.proj-bar { height: 8px; background: #eef2f6; border-radius: 99px; overflow: hidden; margin-top: 12px; }
+.proj-bar i { display: block; height: 100%; background: var(--green); border-radius: 99px; }
+.proj-bar i.over { background: var(--amber); }
+.proj-cap { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--muted); padding-top: 6px; flex-wrap: wrap; }
+
 </style>
 <script src="./supabase.js"></script>
 </head>
@@ -963,6 +969,7 @@ window.MIZAN = {
   const MANAGER_NAV = [
     { href: '#/dashboard', label: 'لوحة التحكم', icon: 'grid', key: 'dashboard' },
     { href: '#/engineers', label: 'الفريق', icon: 'users', key: 'engineers' },
+    { href: '#/projects', label: 'المشاريع', icon: 'grid', key: 'projects' },
     { href: '#/payments', label: 'الدفعات', icon: 'receipt', key: 'payments' },
     { href: '#/analytics', label: 'التحليلات', icon: 'chart', key: 'analytics' },
     { href: '#/expenses', label: 'المصروفات', icon: 'bag', key: 'expenses' },
@@ -2789,6 +2796,66 @@ window.MIZAN = {
 })();
 
 ;
+/* ميزان — المشاريع والميزانيات */
+(function () {
+  const U = window.UI;
+  const { h, icon, money, moneyHtml, countOf, pageHead, empty, kpi } = U;
+
+  const num = (v) => Number(v || 0);
+
+  function totals(state) {
+    const ps = state.projects || [];
+    const budget = ps.reduce((s, p) => s + num(p.budget_cents), 0);
+    const spent = ps.reduce((s, p) => s + num(p.spent_cents), 0);
+    const floatPaid = ps.reduce((s, p) => s + num(p.engineer_paid_cents), 0);
+    return { count: ps.length, budget, spent, floatPaid, left: budget - spent };
+  }
+
+  function card(p) {
+    const budget = num(p.budget_cents);
+    const spent = num(p.spent_cents);
+    const left = budget - spent;
+    const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+    const over = left < 0;
+    return `<article class="card project-card">
+      <div class="card-head"><div><h2 class="card-title">${h(p.name)}</h2><p class="card-sub">${budget > 0 ? `ميزانية ${money(budget)} ج.م` : 'من غير ميزانية'}</p></div>${p.archived ? '<span class="pill pill-warn">مؤرشف</span>' : ''}</div>
+      <div class="profile-kpis">
+        <div><span>الميزانية</span><b>${moneyHtml(budget)}</b></div>
+        <div><span>اتصرف</span><b>${moneyHtml(spent)}</b></div>
+        <div><span>الباقي</span><b class="${over ? 'warn' : 'ok'}">${moneyHtml(left)}</b></div>
+      </div>
+      ${budget > 0 ? `<div class="proj-bar"><i class="${over ? 'over' : ''}" style="width:${pct}%"></i></div><div class="proj-cap"><span>${pct}% من الميزانية</span>${num(p.engineer_paid_cents) > 0 ? `<span>${money(num(p.engineer_paid_cents))} ج.م اتصرفوا من عهد المهندسين (مش من الميزانية)</span>` : ''}</div>` : ''}
+      ${over ? `<div class="float-note warn">${icon('alert', 'ico-xs')} المشروع عدّى ميزانيته بـ ${money(Math.abs(left))} ج.م.</div>` : ''}
+    </article>`;
+  }
+
+  function list(state) {
+    const t = totals(state);
+    const ps = state.projects || [];
+    return `${pageHead({ title: 'المشاريع', subtitle: 'كل مشروع بميزانيته، واللي اتصرف منه والباقي.', actions: `<a class="btn btn-primary" href="#/projects/new">${icon('plus', 'ico-xs')} مشروع جديد</a>` })}
+      <div class="kpi-grid">
+        ${kpi({ label: 'إجمالي الميزانيات', value: moneyHtml(t.budget), sub: countOf(t.count, ['مشروع', 'مشروعين', 'مشاريع', 'مشروع']), iconName: 'grid', tone: 'k1' })}
+        ${kpi({ label: 'اتصرف من الميزانيات', value: moneyHtml(t.spent), sub: 'دفعات المدير للمهندسين', iconName: 'receipt', tone: 'k2' })}
+        ${kpi({ label: 'الباقي', value: moneyHtml(t.left), sub: t.left < 0 ? 'عدّيتوا الميزانية' : 'متاح للصرف', iconName: 'check', tone: t.left < 0 ? 'k4' : 'k3' })}
+      </div>
+      ${ps.length ? `<div class="grid grid-2">${ps.map(card).join('')}</div>` : `<div class="card">${empty({ iconName: 'grid', title: 'مفيش مشاريع لسه', text: 'أضف أول مشروع بميزانيته، وبعدها الدفعات هتتخصم منه.', action: `<a class="btn btn-primary" href="#/projects/new">${icon('plus', 'ico-xs')} مشروع جديد</a>` })}</div>`}`;
+  }
+
+  function form(state, error) {
+    return `${pageHead({ title: 'مشروع جديد', subtitle: 'اسم المشروع والميزانية اللي مخصصها له.', actions: `<a class="btn btn-quiet" href="#/projects">${icon('arrow', 'ico-xs')} المشاريع</a>` })}
+      <form class="card form-card" data-form="project">
+        ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
+        <label class="field"><span class="field-label">اسم المشروع</span><span class="input-wrap">${icon('grid', 'ico input-ico')}<input name="name" placeholder="مثال: برج سموحة — المرحلة الأولى" required autocomplete="off"></span></label>
+        <label class="field"><span class="field-label">الميزانية</span><span class="amount-wrap"><input name="budget" inputmode="decimal" placeholder="0" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
+          <span class="quick-amounts">${[10000, 50000, 100000, 500000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span></label>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} إضافة المشروع</button><a class="btn btn-quiet" href="#/projects">إلغاء</a></div>
+      </form>`;
+  }
+
+  window.Projects = { list, form, totals };
+})();
+
+;
 /* ميزان — boot, auth, router, data and actions */
 (function () {
   const M = window.MIZAN;
@@ -2799,7 +2866,7 @@ window.MIZAN = {
   const app = document.getElementById('app');
 
   const state = {
-    user: null, engineers: [], laborers: [], workEntries: [], payments: [], expenses: [],
+    user: null, engineers: [], laborers: [], workEntries: [], payments: [], expenses: [], projects: [],
     filters: {
       payments: { status: 'all', method: 'all', q: '', from: '', to: '', trade: 'all' },
       expenses: { q: '', from: '', to: '' },
@@ -2819,6 +2886,7 @@ window.MIZAN = {
     expense: 'اتسجل المصروف.',
     paymentUpdated: 'اتحفظت تعديلات الدفعة.',
     paymentDeleted: 'اتحذفت الدفعة.',
+    project: 'اتضاف المشروع بميزانيته.',
   };
 
   /* ---------- small caches: profile (localStorage) + data snapshot (sessionStorage) ---------- */
@@ -2844,6 +2912,7 @@ window.MIZAN = {
       sessionStorage.setItem(DATA_KEY + state.user.id, JSON.stringify({
         workspace: state.workspace, engineers: state.engineers, laborers: state.laborers, workEntries: state.workEntries, payments: state.payments, expenses: state.expenses,
         adminManagers: state.adminManagers, adminCodes: state.adminCodes, adminTotals: state.adminTotals,
+        projects: state.projects,
       }));
     } catch (e) {}
   }
@@ -3000,6 +3069,8 @@ window.MIZAN = {
         const lab = (state.laborers || []).find((x) => String(x.id) === String(pid));
         content = lab ? LABOR.detail(state, pid) : Manager.engineerDetail(state, pid);
       }
+      else if (r === '/projects') { active = 'projects'; content = Projects.list(state); }
+      else if (r === '/projects/new') { active = 'projects'; content = Projects.form(state, state.formError); }
       else if (r === '/payments/new') { active = 'payments'; content = Manager.paymentForm(state, state.formError); }
       else if (r.startsWith('/payments/') && r.endsWith('/edit')) {
         active = 'payments';
@@ -3042,6 +3113,7 @@ window.MIZAN = {
     if (d.adminManagers) state.adminManagers = d.adminManagers;
     if (d.adminCodes) state.adminCodes = d.adminCodes;
     if (d.adminTotals) state.adminTotals = d.adminTotals;
+    if (Array.isArray(d.projects)) state.projects = d.projects;
     if (state.user && state.user.role === 'engineer') {
       state.engineers = d.people || [];
       state.laborers = [];
@@ -3103,10 +3175,15 @@ window.MIZAN = {
     const isAdmin = state.user.role === 'super_admin';
     const fn = (state.user.role === 'manager' || isAdmin) ? 'manager_data'
       : (state.user.role === 'laborer' ? 'laborer_data' : 'engineer_data');
-    const [{ data, error }] = await Promise.all([
+    const canProjects = state.user.role === 'manager' || isAdmin;
+    const _r = await Promise.all([
       sb.rpc(fn),
       isAdmin ? loadAdmin() : Promise.resolve(null),
+      canProjects ? sb.rpc('projects_summary') : Promise.resolve(null),
     ]);
+    const data = _r[0].data;
+    const error = _r[0].error;
+    const projRes = _r[2];
     if (error) {
       const msg = String(error.message || '') + ' ' + String(error.code || '');
       if (/JWT|401|invalid|expired/i.test(msg)) {
@@ -3119,6 +3196,7 @@ window.MIZAN = {
       return;
     }
     applyData(data || {});
+    if (projRes && !projRes.error) { state.projects = projRes.data || []; saveData(); }
   }
 
   async function loadAdmin() {
@@ -3747,6 +3825,36 @@ window.MIZAN = {
       if (window.PUSH) window.PUSH.flush();
       invalidate();
       go('/me/expenses', 'expense');
+    });
+
+    const projForm = document.querySelector('[data-form="project"]');
+    if (projForm) projForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(projForm);
+      const name = String(fd.get('name') || '').trim();
+      const cents = Math.round(Number(String(fd.get('budget') || '').replace(/,/g, '')) * 100);
+      const showAlert = (msg) => {
+        let el = projForm.querySelector('.alert');
+        if (!el) {
+          el = document.createElement('div');
+          el.className = 'alert';
+          el.innerHTML = U.icon('alert', 'ico') + '<div></div>';
+          projForm.insertBefore(el, projForm.firstChild);
+        }
+        const slot = el.querySelector('div');
+        if (slot) slot.textContent = msg;
+        el.scrollIntoView({ block: 'nearest' });
+      };
+      if (name.length < 2) { showAlert('اكتب اسم المشروع.'); return; }
+      if (!cents || cents < 0) { showAlert('اكتب ميزانية صحيحة.'); return; }
+      const btn = projForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      const { error } = await sb.from('projects').insert({ workspace_id: state.user.workspace_id, name, budget_cents: cents });
+      if (error) { btn.disabled = false; showAlert('مش عارف يضيف المشروع: ' + error.message); return; }
+      const pj = await sb.rpc('projects_summary');
+      if (!pj.error) state.projects = pj.data || [];
+      invalidate();
+      go('/projects', 'project');
     });
 
     const engForm = document.querySelector('[data-form="engineer"]');
