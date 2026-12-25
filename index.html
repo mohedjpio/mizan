@@ -742,6 +742,95 @@ html[data-theme="dark"] .row-edit { background: rgba(45, 212, 191, .14); color: 
 .row-title-av { display: flex; align-items: center; gap: 8px; }
 .row-title-av .avatar { flex: none; }
 
+/* ===== notifications · search · statement (added) ===== */
+.bell-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--card); color: var(--ink-2); text-decoration: none; flex: none; }
+.bell-btn:hover { border-color: #cfdae3; color: var(--brand); }
+.bell-badge { position: absolute; top: -5px; inset-inline-end: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 0 0 2px var(--bg); }
+.bell-badge[hidden] { display: none; }
+.sidebar-actions { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.topbar .bell-btn { display: none; }
+@media (max-width: 940px) {
+  .sidebar-actions { display: none; }
+  .topbar .bell-btn { display: inline-flex; }
+}
+
+.search-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+.search-bar .search-wrap { flex: 1 1 240px; min-width: 180px; }
+.date-field { display: inline-flex; align-items: center; gap: 6px; height: 46px; padding: 0 12px; border: 1.5px solid var(--line-2); border-radius: var(--radius-sm); background: #fbfcfd; }
+.date-field:focus-within { border-color: var(--brand-2); background: #fff; box-shadow: 0 0 0 4px rgba(13, 148, 136, .12); }
+.date-field .date-lbl { font-size: 12px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.date-field input[type="date"], .date-field input[type="month"] { border: 0 !important; background: transparent !important; padding: 0 !important; height: auto !important; width: auto; font: inherit; color: var(--ink); box-shadow: none !important; }
+.export-btn { white-space: nowrap; }
+html[data-theme="dark"] .date-field { background: var(--card); }
+
+.notif-rows { gap: 0; }
+.notif-row { display: flex; gap: 12px; align-items: flex-start; padding: 14px 4px; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
+.notif-row:last-child { border-bottom: 0; }
+.notif-row.is-unread { background: linear-gradient(90deg, rgba(15, 118, 110, .06), transparent); }
+.notif-ico { width: 34px; height: 34px; border-radius: 10px; background: var(--brand-tint); color: var(--brand); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.notif-body { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.notif-body strong { font-size: 14px; font-weight: 800; }
+.notif-body small { color: var(--ink-2); font-size: 13px; }
+.notif-body em { color: var(--muted-2); font-size: 11.5px; font-style: normal; }
+.notif-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--brand); margin-top: 6px; flex: none; }
+
+.push-note { color: var(--ink-2); font-size: 13.5px; margin: 4px 0 10px; line-height: 1.7; }
+.push-note.push-on { color: var(--green); font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+.push-note.push-fine { color: var(--muted); font-size: 12px; margin-top: 10px; }
+.push-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.statement { padding: 26px; }
+.statement-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 2px solid var(--brand); padding-bottom: 14px; margin-bottom: 16px; }
+.statement-brand { display: flex; align-items: center; gap: 10px; }
+.statement-brand strong { display: block; font-size: 17px; font-weight: 800; }
+.statement-brand span { font-size: 11.5px; color: var(--muted); }
+.statement-title { text-align: end; }
+.statement-title h2 { font-size: 18px; font-weight: 800; margin: 0; }
+.statement-title p { font-size: 13px; color: var(--muted); margin: 2px 0 0; }
+.statement-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.statement-meta div { background: var(--bg); border-radius: 12px; padding: 10px 12px; }
+.statement-meta span { display: block; font-size: 11.5px; color: var(--muted); }
+.statement-meta b { font-size: 14px; }
+.statement-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+.statement-kpis div { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.statement-kpis span { display: block; font-size: 11.5px; color: var(--muted); }
+.statement-kpis b { font-size: 15px; font-weight: 800; }
+.statement-kpis b.ok { color: var(--green); }
+.statement-kpis b.warn { color: var(--amber); }
+.statement-kpis b.rose { color: #b91c1c; }
+.statement-h { font-size: 14px; font-weight: 800; margin: 18px 0 8px; }
+.statement-table .thead, .statement-table .trow { grid-template-columns: 1fr 1fr 1fr 1fr 2fr; }
+.stmt-note { color: var(--ink-2); font-size: 12.5px; }
+.statement-methods { display: flex; flex-wrap: wrap; gap: 10px; }
+.stmt-m { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-size: 13px; }
+.stmt-m b { margin-inline-start: 6px; }
+.stmt-empty { color: var(--muted); font-size: 13px; }
+.statement-foot { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
+.statement-actions { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+@media (max-width: 720px) {
+  .statement { padding: 16px; }
+  .statement-head { flex-direction: column; align-items: flex-start; }
+  .statement-title { text-align: start; }
+  .statement-meta { grid-template-columns: 1fr; }
+  .statement-kpis { grid-template-columns: repeat(2, 1fr); }
+  .statement-table .thead, .statement-table .trow { grid-template-columns: 1fr 1fr; }
+  .statement-table .thead span:nth-child(3), .statement-table .thead span:nth-child(4),
+  .statement-table .trow span:nth-child(3), .statement-table .trow span:nth-child(4) { display: none; }
+}
+
+@media print {
+  .sidebar, .topbar, .bottomnav, .fab, .page-actions, .filter-bar, .search-bar,
+  .statement-actions, .no-print, .flash, .bell-btn { display: none !important; }
+  html, body { background: #fff !important; }
+  .shell.has-shell { display: block !important; }
+  .main { margin: 0 !important; }
+  .page { padding: 0 !important; max-width: none !important; }
+  .card { box-shadow: none !important; border: 1px solid #dfe6ec !important; break-inside: avoid; }
+  .statement { padding: 0 !important; border: 0 !important; box-shadow: none !important; }
+  .statement-head { border-bottom-color: #0f766e !important; }
+  .page > * + * { margin-top: 10px !important; }
+}
+
 </style>
 <script src="./supabase.js"></script>
 </head>
@@ -756,6 +845,8 @@ window.MIZAN = {
   // flip to true to show the manager sign-up page again
   SIGNUP_ENABLED: true,
   FUNCTIONS_URL: 'https://qnisitvzwaebmcqjjqfc.supabase.co/functions/v1',
+  // Web Push public key (public by design; the private key lives only in a Supabase secret)
+  VAPID_PUBLIC_KEY: 'BDec1vYv3j4DVNALB0R3zLaAcqt3aTQFduNDSZSd4-lRZbT4HuLBzRV7OC1hELTPAHOvnW1xosoyFeDSxn8zgic',
 };
 
 ;
@@ -793,6 +884,10 @@ window.MIZAN = {
     key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 1.5 1.5L18 12l-1.5-1.5L15 12"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3H9a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8V9a1.6 1.6 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/>',
     phone: '<path d="M6.5 3h3l1.5 4-2 1.5a11 11 0 0 0 5 5L15.5 11l4 1.5v3a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4.5 5.2 2 2 0 0 1 6.5 3z"/>',
+    bell: '<path d="M18 8.5a6 6 0 1 0-12 0c0 6.5-2.5 8.5-2.5 8.5h17S18 15 18 8.5z"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/>',
+    download: '<path d="M12 3.5v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 20.5h16"/>',
+    print: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="7.5" rx="2"/><path d="M7 16.5h10V21H7z"/>',
   };
   function icon(name, cls) {
     return `<svg class="${cls || 'ico'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.grid}</svg>`;
@@ -871,8 +966,11 @@ window.MIZAN = {
     prefLang: (document.documentElement.getAttribute('lang') || 'ar'),
   });
 
-  function shell(user, active, content, flashMsg) {
+  function shell(user, active, content, flashMsg, opts) {
     const { prefTheme, prefLang } = prefs();
+    const unread = opts && opts.unread ? opts.unread : 0;
+    const badge = unread ? `<span class="bell-badge" data-bell-badge>${unread > 9 ? '9+' : unread}</span>` : '<span class="bell-badge" data-bell-badge hidden></span>';
+    const bell = `<a class="bell-btn" href="#/notifications" aria-label="الإشعارات" title="الإشعارات">${icon('bell', 'ico')}${badge}</a>`;
     const isAdmin = user.role === 'super_admin';
     const isManager = user.role === 'manager' || isAdmin;
     const nav = isAdmin ? ADMIN_NAV.concat(MANAGER_NAV) : (isManager ? MANAGER_NAV : ENGINEER_NAV);
@@ -886,6 +984,7 @@ window.MIZAN = {
           <span class="brand-text">${wordmark('wm-md')}<small>حسابات الفريق</small></span></a>
         <nav class="nav">${nav.map((i) => `<a class="nav-link ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
         <div class="sidebar-foot">
+          <div class="sidebar-actions">${bell}</div>
           <a class="user-chip" href="#/settings">${avatar(user.name, 'sm', user.avatar_path ? 'avatars/' + user.avatar_path : '')}<div class="user-chip-text"><strong>${h(user.name)}</strong><small>${role}</small></div></a>
         </div>
       </aside>
@@ -893,6 +992,7 @@ window.MIZAN = {
         <header class="topbar">
           <a class="topbar-brand" href="${home}"><img class="brand-logo sm" src="./favicon.svg" alt="ميزان" width="28" height="28">${wordmark('wm-sm')}</a>
           <span class="topbar-spacer"></span>
+          ${bell}
         </header>
         <main class="page">
           ${flashMsg ? `<div class="flash">${icon('check', 'ico')}<span>${h(flashMsg)}</span></div>` : ''}
@@ -1126,6 +1226,25 @@ window.MIZAN = {
     'صورتك': 'Your photo',
     'تغيير الصورة': 'Change photo',
     'تعديل': 'Edit',
+    'الإشعارات': 'Notifications',
+    'فعّل الإشعارات': 'Turn on notifications',
+    'إيقاف على الجهاز ده': 'Turn off on this device',
+    'الإشعارات مفعّلة على الجهاز ده.': 'Notifications are on for this device.',
+    'مفيش إشعارات لسه': 'No notifications yet',
+    'علّم الكل مقروء': 'Mark all as read',
+    'كل حاجة متابعة': 'All caught up',
+    'تصدير CSV': 'Export CSV',
+    'طباعة / حفظ PDF': 'Print / save PDF',
+    'بيان الشهر': 'Monthly statement',
+    'بيان حساب': 'Account statement',
+    'بيان حساب مهندس': 'Engineer statement',
+    'مفيش نتايج': 'No matches',
+    'الشهر': 'Month',
+    'من': 'From',
+    'إلى': 'To',
+    'من تاريخ': 'From date',
+    'إلى تاريخ': 'To date',
+    'رجوع للمهندس': 'Back to engineer',
     'مفيش دفعات لسه': 'No payments yet',
     'سجّل أول دفعة لمهندس من الفريق.': 'Record the first payment for an engineer on the team.',
     'اسم المستخدم أو كلمة المرور غلط. لو انت مهندس، افتح رابط الدخول اللي مدير المشروع بعتهولك.': 'Wrong username or password. If you are an engineer, open the sign-in link your project manager sent you.',
@@ -1338,6 +1457,449 @@ window.MIZAN = {
 })();
 
 ;
+/* ميزان — search + date range filtering.
+   Deliberately pure functions over in-memory arrays so the same shapes can later run
+   on the server (manager_data paged RPC) without touching the screens. */
+(function () {
+  function norm(v) { return (v === null || v === undefined ? '' : String(v)).toLowerCase().trim(); }
+
+  function dayStart(d) { return new Date(d + 'T00:00:00').getTime(); }
+  function dayEnd(d) { return new Date(d + 'T23:59:59.999').getTime(); }
+
+  function inRange(iso, from, to) {
+    if (!from && !to) return true;
+    const t = new Date(iso).getTime();
+    if (isNaN(t)) return true;
+    if (from && !isNaN(dayStart(from)) && t < dayStart(from)) return false;
+    if (to && !isNaN(dayEnd(to)) && t > dayEnd(to)) return false;
+    return true;
+  }
+
+  function hit(q, fields) {
+    const s = norm(q);
+    if (!s) return true;
+    for (let i = 0; i < fields.length; i++) {
+      const f = fields[i];
+      if (f === null || f === undefined || f === '') continue;
+      if (norm(f).indexOf(s) !== -1) return true;
+    }
+    return false;
+  }
+
+  const METHODS = { cash: 'كاش', wallet: 'محفظة', instapay: 'إنستاباي' };
+
+  function payments(list, f) {
+    f = f || {};
+    return (list || []).filter((p) => {
+      if (f.status && f.status !== 'all' && p.status !== f.status) return false;
+      if (f.method && f.method !== 'all' && p.method !== f.method) return false;
+      if (!inRange(p.created_at, f.from, f.to)) return false;
+      return hit(f.q, [
+        p.engineer_name, p.note, METHODS[p.method] || p.method,
+        (p.amount_cents / 100).toFixed(2), (p.amount_cents / 100).toString(),
+      ]);
+    });
+  }
+
+  function expenses(list, f) {
+    f = f || {};
+    return (list || []).filter((e) => {
+      if (!inRange(e.spent_at, f.from, f.to)) return false;
+      return hit(f.q, [e.description, e.engineer_name, (e.amount_cents / 100).toFixed(2), (e.amount_cents / 100).toString()]);
+    });
+  }
+
+  function active(f) {
+    if (!f) return false;
+    return !!(f.q || f.from || f.to || (f.status && f.status !== 'all') || (f.method && f.method !== 'all'));
+  }
+
+  function rangeText(f) {
+    if (!f || (!f.from && !f.to)) return '';
+    const a = f.from ? f.from.split('-').reverse().join('/') : '…';
+    const b = f.to ? f.to.split('-').reverse().join('/') : '…';
+    return a + ' — ' + b;
+  }
+
+  window.FILTERS = { payments, expenses, inRange, active, rangeText, METHODS };
+})();
+
+;
+/* ميزان — CSV export (UTF-8 + BOM so Arabic opens correctly in Excel) */
+(function () {
+  const METHODS = { cash: 'كاش', wallet: 'محفظة', instapay: 'إنستاباي' };
+  const STATUS = { pending: 'مستني تأكيد', confirmed: 'مؤكد' };
+
+  function cell(v) {
+    const s = v === null || v === undefined ? '' : String(v);
+    return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function stamp(d) {
+    const p = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes());
+  }
+
+  function dateOf(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+  function timeOf(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const p = (n) => String(n).padStart(2, '0');
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function moneyOf(cents) { return (Number(cents || 0) / 100).toFixed(2); }
+
+  function download(rows, filename) {
+    const body = rows.map((r) => r.map(cell).join(',')).join('\r\n');
+    const blob = new Blob(['\ufeff' + body], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); if (a.parentNode) a.remove(); }, 1500);
+  }
+
+  function payments(list, scope) {
+    const rows = [['التاريخ', 'الوقت', 'المهندس', 'المبلغ (ج.م)', 'طريقة الدفع', 'الحالة', 'ملاحظة', 'تاريخ التأكيد']];
+    list.forEach((p) => {
+      rows.push([
+        dateOf(p.created_at), timeOf(p.created_at), p.engineer_name || '', moneyOf(p.amount_cents),
+        METHODS[p.method] || p.method || '', STATUS[p.status] || p.status || '', p.note || '',
+        p.confirmed_at ? dateOf(p.confirmed_at) : '',
+      ]);
+    });
+    const total = list.reduce((s, p) => s + Number(p.amount_cents || 0), 0);
+    rows.push(['', '', 'الإجمالي', moneyOf(total), '', '', '', '']);
+    download(rows, 'mizan-payments-' + (scope || 'all') + '-' + stamp(new Date()) + '.csv');
+    return list.length;
+  }
+
+  function expenses(list, scope) {
+    const rows = [['التاريخ', 'المهندس', 'المبلغ (ج.م)', 'الوصف']];
+    list.forEach((e) => {
+      rows.push([dateOf(e.spent_at), e.engineer_name || '', moneyOf(e.amount_cents), e.description || '']);
+    });
+    const total = list.reduce((s, e) => s + Number(e.amount_cents || 0), 0);
+    rows.push(['', 'الإجمالي', moneyOf(total), '']);
+    download(rows, 'mizan-expenses-' + (scope || 'all') + '-' + stamp(new Date()) + '.csv');
+    return list.length;
+  }
+
+  window.EXPORT = { payments, expenses, moneyOf, dateOf, timeOf };
+})();
+
+;
+/* ميزان — web push: registration, subscription, permission flow, dispatch flush.
+   The VAPID public key is public by design; the private key lives only in a Supabase secret. */
+(function () {
+  const M = window.MIZAN;
+  let reg = null;
+  let uid = null;
+  let busy = false;
+
+  function supported() {
+    return typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  }
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function standalone() {
+    try {
+      return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    } catch (e) { return false; }
+  }
+  function permission() {
+    try { return Notification.permission; } catch (e) { return 'denied'; }
+  }
+  function b64ToBytes(b64) {
+    const pad = '='.repeat((4 - (b64.length % 4)) % 4);
+    const s = (b64 + pad).replace(/-/g, '+').replace(/_/g, '/');
+    const raw = atob(s);
+    const out = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function keyOf(sub) {
+    try { return sub && sub.toJSON ? sub.toJSON().keys.p256dh : ''; } catch (e) { return ''; }
+  }
+
+  async function register() {
+    if (!supported()) return null;
+    if (reg) return reg;
+    try {
+      reg = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      return reg;
+    } catch (e) { return null; }
+  }
+
+  async function current() {
+    if (!supported()) return null;
+    if (!reg) await register();
+    if (!reg) return null;
+    try { return await reg.pushManager.getSubscription(); } catch (e) { return null; }
+  }
+
+  async function save(sub) {
+    if (!window.__sb || !uid || !sub) return false;
+    const json = sub.toJSON ? sub.toJSON() : {};
+    const keys = json.keys || {};
+    const row = {
+      profile_id: uid,
+      endpoint: sub.endpoint,
+      p256dh: keys.p256dh || '',
+      auth: keys.auth || '',
+      ua: (navigator.userAgent || '').slice(0, 180),
+    };
+    const { error } = await window.__sb.from('push_subscriptions').upsert(row, { onConflict: 'endpoint' });
+    if (error) {
+      // upsert needs an update policy path; fall back to insert/update by hand
+      const { data: found } = await window.__sb.from('push_subscriptions').select('id').eq('endpoint', sub.endpoint).maybeSingle();
+      if (found && found.id) {
+        await window.__sb.from('push_subscriptions').update({ profile_id: uid, p256dh: row.p256dh, auth: row.auth, ua: row.ua }).eq('id', found.id);
+      } else {
+        await window.__sb.from('push_subscriptions').insert(row);
+      }
+    }
+    return true;
+  }
+
+  async function enable() {
+    if (busy) return { ok: false, reason: 'busy' };
+    busy = true;
+    try {
+      if (!supported()) return { ok: false, reason: 'unsupported' };
+      if (!reg) await register();
+      if (!reg) return { ok: false, reason: 'no-sw' };
+      let perm = permission();
+      if (perm === 'default') {
+        perm = await Notification.requestPermission();
+      }
+      if (perm !== 'granted') return { ok: false, reason: perm === 'denied' ? 'denied' : 'dismissed' };
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: b64ToBytes(M.VAPID_PUBLIC_KEY),
+        });
+      }
+      const saved = await save(sub);
+      if (!saved) return { ok: false, reason: 'save' };
+      return { ok: true, endpoint: sub.endpoint };
+    } catch (e) {
+      return { ok: false, reason: 'error', message: (e && e.message) || '' };
+    } finally { busy = false; }
+  }
+
+  async function disable() {
+    const sub = await current();
+    if (sub) {
+      try {
+        if (window.__sb) await window.__sb.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+      } catch (e) {}
+      try { await sub.unsubscribe(); } catch (e) {}
+    } else if (window.__sb && uid) {
+      try { await window.__sb.from('push_subscriptions').delete().eq('profile_id', uid); } catch (e) {}
+    }
+    return true;
+  }
+
+  /* ask the edge function to deliver anything queued in the last few minutes */
+  async function flush() {
+    if (!window.__sb) return null;
+    try {
+      const { data: { session } } = await window.__sb.auth.getSession();
+      if (!session) return null;
+      const res = await fetch(M.FUNCTIONS_URL + '/push-send', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token },
+        body: '{}',
+      });
+      if (!res.ok) return null;
+      return await res.json().catch(() => null);
+    } catch (e) { return null; }
+  }
+
+  function setUser(user) { uid = user && user.id ? user.id : null; }
+
+  window.PUSH = { supported, isIOS, standalone, permission, register, current, enable, disable, flush, setUser, keyOf };
+})();
+
+;
+/* ميزان — in-app notifications: list, unread badge, live updates, push settings card */
+(function () {
+  const U = window.UI;
+  const { h, icon, pageHead, empty } = U;
+
+  const state = { items: [], unread: 0, status: { supported: false, permission: 'default', subscribed: false, ios: false, standalone: false }, busy: false, error: '', notice: '' };
+
+  function rel(iso) {
+    const t = new Date(iso).getTime();
+    if (isNaN(t)) return '';
+    const d = Math.max(0, Date.now() - t);
+    const m = Math.floor(d / 60000);
+    if (m < 1) return 'دلوقتي';
+    if (m < 60) return 'من ' + m + ' دقيقة';
+    const hrs = Math.floor(m / 60);
+    if (hrs < 24) return 'من ' + hrs + ' ساعة';
+    const days = Math.floor(hrs / 24);
+    if (days === 1) return 'امبارح';
+    if (days < 30) return 'من ' + days + ' يوم';
+    const dt = new Date(iso);
+    return dt.getDate() + '/' + (dt.getMonth() + 1) + '/' + dt.getFullYear();
+  }
+
+  function kindIcon(kind) {
+    if (kind === 'payment_new') return 'clock';
+    if (kind === 'payment_confirmed') return 'check';
+    if (kind === 'expense_new') return 'bag';
+    return 'bell';
+  }
+
+  async function refresh() {
+    const sb = window.__sb;
+    if (!sb) return;
+    const { data } = await sb
+      .from('notifications')
+      .select('id,kind,title,body,url,read_at,created_at')
+      .order('created_at', { ascending: false })
+      .limit(40);
+    state.items = data || [];
+    state.unread = state.items.filter((n) => !n.read_at).length;
+  }
+
+  async function refreshStatus() {
+    const P = window.PUSH;
+    if (!P) return;
+    state.status.supported = P.supported();
+    state.status.ios = P.isIOS();
+    state.status.standalone = P.standalone();
+    state.status.permission = P.permission();
+    try {
+      const sub = await P.current();
+      state.status.subscribed = !!sub;
+    } catch (e) { state.status.subscribed = false; }
+  }
+
+  async function markAllRead() {
+    const sb = window.__sb;
+    if (!sb || !state.unread) return;
+    const ids = state.items.filter((n) => !n.read_at).map((n) => n.id);
+    state.unread = 0;
+    paintBadges();
+    if (!ids.length) return;
+    const { error } = await sb.from('notifications').update({ read_at: new Date().toISOString() }).in('id', ids);
+    if (!error) state.items = state.items.map((n) => (n.read_at ? n : Object.assign({}, n, { read_at: new Date().toISOString() })));
+  }
+
+  function paintBadges() {
+    document.querySelectorAll('[data-bell-badge]').forEach((el) => {
+      const n = state.unread;
+      if (n > 0) { el.textContent = n > 9 ? '9+' : String(n); el.removeAttribute('hidden'); }
+      else { el.textContent = ''; el.setAttribute('hidden', 'hidden'); }
+    });
+  }
+
+  function badge() {
+    const n = state.unread;
+    return `<span class="bell-badge" data-bell-badge${n > 0 ? '' : ' hidden'}>${n > 9 ? '9+' : (n || '')}</span>`;
+  }
+
+  function page() {
+    const rows = state.items.length
+      ? state.items.map((n) => `<a class="notif-row${n.read_at ? '' : ' is-unread'}" href="${h(n.url || '#/notifications')}">
+          <span class="notif-ico">${icon(kindIcon(n.kind), 'ico')}</span>
+          <span class="notif-body"><strong>${h(n.title)}</strong>${n.body ? `<small>${h(n.body)}</small>` : ''}<em>${h(rel(n.created_at))}</em></span>
+          ${n.read_at ? '' : '<span class="notif-dot" aria-label="جديد"></span>'}
+        </a>`).join('')
+      : empty({ iconName: 'bell', title: 'مفيش إشعارات لسه', text: 'لما يحصل جديد على دفعاتك أو مصروفاتك هيظهر هنا.' });
+
+    return `${pageHead({
+      title: 'الإشعارات',
+      subtitle: state.unread ? `${state.unread} إشعار جديد` : 'كل حاجة متابعة',
+      actions: state.items.length ? `<button class="btn btn-quiet btn-sm" type="button" data-notif-read-all>علّم الكل مقروء</button>` : '',
+    })}
+      <section class="card"><div class="rows notif-rows">${rows}</div></section>`;
+  }
+
+  function settingsCard() {
+    const s = state.status;
+    const P = window.PUSH;
+    let body = '';
+    if (!s.supported) {
+      body = `<p class="push-note">المتصفح ده مش بيدعم الإشعارات. جرّب Chrome على أندرويد أو Safari على الآيفون بعد ما تضيف ميزان للشاشة الرئيسية.</p>`;
+    } else if (s.ios && !s.standalone) {
+      body = `<p class="push-note">على الآيفون: اضغط زرار المشاركة في Safari، اختار «إضافة إلى الشاشة الرئيسية»، وبعدها افتح ميزان من الأيقونة وفعّل الإشعارات من هنا.</p>
+        <div class="push-actions"><button class="btn btn-quiet btn-sm" type="button" data-push-enable>فعّل الإشعارات</button></div>`;
+    } else if (s.permission === 'denied') {
+      body = `<p class="push-note">الإشعارات مقفولة من إعدادات المتصفح. افتح إعدادات الموقع في المتصفح واسمح بالإشعارات، وبعدها ارجع هنا.</p>`;
+    } else if (s.subscribed) {
+      body = `<p class="push-note push-on">${icon('check', 'ico-xs')} الإشعارات مفعّلة على الجهاز ده.</p>
+        <div class="push-actions"><button class="btn btn-quiet btn-sm" type="button" data-push-disable>إيقاف على الجهاز ده</button></div>`;
+    } else {
+      body = `<p class="push-note">فعّل الإشعارات عشان تعرف أول ما تيجي دفعة جديدة أو تتأكد دفعة، من غير ما تفتح التطبيق.</p>
+        <div class="push-actions"><button class="btn btn-primary btn-sm" type="button" data-push-enable>${icon('bell', 'ico-xs')} فعّل الإشعارات</button></div>`;
+    }
+    return `<section class="card form-card push-card">
+      <div class="card-head"><div><h2 class="card-title">الإشعارات</h2><p class="card-sub">دفعة جديدة، تأكيد استلام، أو مصروف — على الموبايل مباشرة.</p></div></div>
+      ${state.error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(state.error)}</div></div>` : ''}
+      ${state.notice ? `<div class="flash flash-inline">${icon('check', 'ico')}<span>${h(state.notice)}</span></div>` : ''}
+      ${body}
+      <p class="push-note push-fine">الإشعارات بتوصل على الجهاز ده بس. لو دخلت من جهاز تاني، فعّلها من الإعدادات عليه كمان.</p>
+    </section>`;
+  }
+
+  async function onEnable(render) {
+    state.error = '';
+    state.notice = '';
+    state.busy = true;
+    const res = await window.PUSH.enable();
+    state.busy = false;
+    if (!res || !res.ok) {
+      state.error = res && res.reason === 'denied'
+        ? 'المتصفح رفض الإشعارات. لازم تسمح بيها من إعدادات الموقع.'
+        : res && res.reason === 'unsupported'
+          ? 'المتصفح ده مش بيدعم الإشعارات.'
+          : 'مش عارف يفعّل الإشعارات دلوقتي. جرّب تاني.';
+      await refreshStatus();
+      render();
+      return;
+    }
+    state.notice = 'الإشعارات اتفعّلت على الجهاز ده.';
+    await refreshStatus();
+    await window.PUSH.flush();
+    render();
+  }
+
+  async function onDisable(render) {
+    state.error = '';
+    state.notice = '';
+    await window.PUSH.disable();
+    state.notice = 'الإشعارات اتوقفت على الجهاز ده.';
+    await refreshStatus();
+    render();
+  }
+
+  function bind(root, render) {
+    const en = root.querySelector('[data-push-enable]');
+    if (en) en.addEventListener('click', () => { en.disabled = true; onEnable(render); });
+    const dis = root.querySelector('[data-push-disable]');
+    if (dis) dis.addEventListener('click', () => { dis.disabled = true; onDisable(render); });
+    const readAll = root.querySelector('[data-notif-read-all]');
+    if (readAll) readAll.addEventListener('click', () => { markAllRead().then(() => render()); });
+  }
+
+  window.NOTIFY = { state, refresh, refreshStatus, page, settingsCard, bind, badge, markAllRead, paintBadges };
+})();
+
+;
 /* ميزان — manager screens (client-rendered, same markup as the server version) */
 (function () {
   const U = window.UI;
@@ -1506,16 +2068,18 @@ window.MIZAN = {
   function engineerDetail(state, id) {
     const eng = perEngineer(state).find((e) => String(e.id) === String(id));
     if (!eng) return empty({ title: 'المهندس مش موجود' });
-    const pays = state.payments.filter((p) => p.engineer_id === eng.id).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    const exps = state.expenses.filter((e) => e.engineer_id === eng.id);
-    return `${pageHead({ title: eng.name, subtitle: eng.reg_no ? `رقم السجل ${eng.reg_no}` : '', actions: `<a class="btn btn-primary" href="#/payments/new?engineer=${eng.id}">${icon('plus', 'ico-xs')} تسجيل دفعة</a>` })}
+    const fe = state.filters.eng;
+    const pays = FILTERS.payments(state.payments.filter((p) => p.engineer_id === eng.id).sort(byNewest('created_at')), fe);
+    const exps = FILTERS.expenses(state.expenses.filter((e) => e.engineer_id === eng.id).sort(byNewest('spent_at')), fe);
+    return `${pageHead({ title: eng.name, subtitle: eng.reg_no ? `رقم السجل ${eng.reg_no}` : '', actions: `<a class="btn btn-primary" href="#/payments/new?engineer=${eng.id}">${icon('plus', 'ico-xs')} تسجيل دفعة</a><a class="btn btn-quiet" href="#/engineers/${eng.id}/statement">${icon('print', 'ico-xs')} بيان الشهر</a>` })}
       <section class="card profile-card">
         <div class="profile-main">${avatar(eng.name, 'xl', eng.avatar_path ? 'avatars/' + eng.avatar_path : '')}<div><h2>${h(eng.name)}</h2><div class="profile-meta"><span>${icon('user', 'ico-xs')} ${h(eng.username)}</span>${eng.phone ? `<span>${icon('phone', 'ico-xs')} ${h(eng.phone)}</span>` : ''}${eng.reg_no ? `<span>${icon('receipt', 'ico-xs')} سجل ${h(eng.reg_no)}</span>` : ''}</div></div></div>
         <div class="profile-kpis"><div><span>المستلم</span><b>${moneyHtml(eng.total)}</b></div><div><span>معلّق</span><b class="warn">${moneyHtml(eng.pending)}</b></div><div><span>مصروفات</span><b>${moneyHtml(eng.expenses)}</b></div></div>
       </section>
+      ${searchBar('data-feng', state.filters.eng, '')}
       <div class="grid grid-2">
-        <section class="card"><div class="card-head"><div><h2 class="card-title">الدفعات</h2><p class="card-sub">${countOf(pays.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])}</p></div></div><div class="rows">${pays.length ? pays.map((p) => paymentRow(p)).join('') : empty({ title: 'مفيش دفعات لسه' })}</div></section>
-        <section class="card"><div class="card-head"><div><h2 class="card-title">مصروفاته</h2><p class="card-sub">${countOf(exps.length, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])}</p></div></div><div class="rows">${exps.length ? exps.map((e) => expenseRow(e)).join('') : empty({ iconName: 'bag', title: 'مفيش مصروفات' })}</div></section>
+        <section class="card"><div class="card-head"><div><h2 class="card-title">الدفعات</h2><p class="card-sub">${countOf(pays.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])}</p></div></div><div class="rows" id="eng-pay-rows">${engPayRows(pays)}</div></section>
+        <section class="card"><div class="card-head"><div><h2 class="card-title">مصروفاته</h2><p class="card-sub">${countOf(exps.length, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])}</p></div></div><div class="rows" id="eng-exp-rows">${engExpRows(exps)}</div></section>
       </div>`;
   }
 
@@ -1541,19 +2105,50 @@ window.MIZAN = {
       </form>`;
   }
 
-  function payments(state) {
-    const f = state.filters || { status: 'all', method: 'all' };
-    let list = [...state.payments].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    if (f.status !== 'all') list = list.filter((p) => p.status === f.status);
-    if (f.method !== 'all') list = list.filter((p) => p.method === f.method);
+  const chip = (label, on, attrs) => `<button class="chip ${on ? 'is-on' : ''}" type="button" ${attrs}>${h(label)}</button>`;
+  const byNewest = (k) => (a, b) => new Date(b[k]) - new Date(a[k]);
+
+  function searchBar(kind, f, withExport) {
+    return `<div class="search-bar">
+      <label class="input-wrap search-wrap">${icon('search', 'ico input-ico')}<input type="search" ${kind} value="${h(f.q || '')}" placeholder="دوّر بالاسم أو المبلغ أو الملاحظة" autocomplete="off" spellcheck="false"></label>
+      <label class="date-field"><span class="date-lbl">من</span><input type="date" ${kind}-from value="${h(f.from || '')}" aria-label="من تاريخ"></label>
+      <label class="date-field"><span class="date-lbl">إلى</span><input type="date" ${kind}-to value="${h(f.to || '')}" aria-label="إلى تاريخ"></label>
+      ${withExport ? `<button class="btn btn-quiet btn-sm export-btn" type="button" data-export="${withExport}">${icon('download', 'ico-xs')} تصدير CSV</button>` : ''}
+    </div>`;
+  }
+
+  function payRows(state, list) {
+    if (!list.length) {
+      if (!state.payments.length) return empty({ iconName: 'receipt', title: 'مفيش دفعات لسه', text: 'سجّل أول دفعة لمهندس من الفريق.', action: '<a class="btn btn-primary btn-sm" href="#/payments/new">تسجيل دفعة</a>' });
+      return empty({ iconName: 'search', title: 'مفيش نتايج', text: 'جرّب تغيّر البحث أو الفلتر أو مدى التاريخ.' });
+    }
+    return list.map((p) => paymentRow(p, { showEngineer: true })).join('');
+  }
+
+  function paySub(list) {
     const total = list.reduce((s, p) => s + p.amount_cents, 0);
-    const chip = (label, on, attrs) => `<button class="chip ${on ? 'is-on' : ''}" type="button" ${attrs}>${h(label)}</button>`;
-    return `${pageHead({ title: 'الدفعات', subtitle: `${countOf(list.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} معروضة — إجمالي ${money(total)} ج.م`, actions: `<a class="btn btn-primary" href="#/payments/new">${icon('plus', 'ico-xs')} تسجيل دفعة</a>` })}
+    return `${countOf(list.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} معروضة — إجمالي ${money(total)} ج.م`;
+  }
+
+  function payments(state) {
+    const f = state.filters.payments;
+    const list = FILTERS.payments([...state.payments].sort(byNewest('created_at')), f);
+    return `${pageHead({ title: 'الدفعات', subtitle: paySub(list), actions: `<a class="btn btn-primary" href="#/payments/new">${icon('plus', 'ico-xs')} تسجيل دفعة</a>` })}
       <div class="filter-bar">
-        <div class="chips">${chip('الكل', f.status === 'all', 'data-filter-status="all"')}${chip('مستني تأكيد', f.status === 'pending', 'data-filter-status="pending"')}${chip('مؤكد', f.status === 'confirmed', 'data-filter-status="confirmed"')}</div>
-        <div class="chips">${chip('كل الطرق', f.method === 'all', 'data-filter-method="all"')}${Object.entries(METHODS).map(([k, m]) => chip(m.label, f.method === k, `data-filter-method="${k}"`)).join('')}</div>
+        <div class="chips">${chip('الكل', f.status === 'all', 'data-fpay-status="all"')}${chip('مستني تأكيد', f.status === 'pending', 'data-fpay-status="pending"')}${chip('مؤكد', f.status === 'confirmed', 'data-fpay-status="confirmed"')}</div>
+        <div class="chips">${chip('كل الطرق', f.method === 'all', 'data-fpay-method="all"')}${Object.entries(METHODS).map(([k, m]) => chip(m.label, f.method === k, `data-fpay-method="${k}"`)).join('')}</div>
       </div>
-      <section class="card"><div class="rows">${list.length ? list.map((p) => paymentRow(p, { showEngineer: true })).join('') : (state.payments.length ? empty({ title: 'مفيش دفعات في الفلتر ده', text: 'جرّب تغيّر الفلتر أو سجّل دفعة جديدة.' }) : empty({ iconName: 'receipt', title: 'مفيش دفعات لسه', text: 'سجّل أول دفعة لمهندس من الفريق.', action: '<a class="btn btn-primary btn-sm" href="#/payments/new">تسجيل دفعة</a>' }))}</div></section>`;
+      ${searchBar('data-fpay', f, 'payments')}
+      <section class="card"><div class="rows" id="pay-rows">${payRows(state, list)}</div></section>`;
+  }
+
+  function refreshPayments(state) {
+    const f = state.filters.payments;
+    const list = FILTERS.payments([...state.payments].sort(byNewest('created_at')), f);
+    const box = document.getElementById('pay-rows');
+    if (box) box.innerHTML = payRows(state, list);
+    const sub = document.querySelector('.page-head .sub');
+    if (sub) sub.textContent = paySub(list);
   }
 
   function analytics(state) {
@@ -1578,14 +2173,110 @@ window.MIZAN = {
       </section>`;
   }
 
-  function expenses(state) {
-    const rows = [...state.expenses].sort((a, b) => new Date(b.spent_at) - new Date(a.spent_at));
-    const total = rows.reduce((s, e) => s + e.amount_cents, 0);
-    return `${pageHead({ title: 'مصروفات الفريق', subtitle: `${countOf(rows.length, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])} بإجمالي ${money(total)} ج.م — سجلها المهندسين بأنفسهم.` })}
-      <section class="card"><div class="rows">${rows.length ? rows.map((e) => expenseRow(e, { showEngineer: true })).join('') : empty({ iconName: 'bag', title: 'مفيش مصروفات لسه', text: 'لما أي مهندس يسجل مصروف هيظهر هنا.' })}</div></section>`;
+  function expRows(state, list) {
+    if (!list.length) {
+      if (!state.expenses.length) return empty({ iconName: 'bag', title: 'مفيش مصروفات لسه', text: 'لما أي مهندس يسجل مصروف هيظهر هنا.' });
+      return empty({ iconName: 'search', title: 'مفيش نتايج', text: 'جرّب تغيّر البحث أو مدى التاريخ.' });
+    }
+    return list.map((e) => expenseRow(e, { showEngineer: true })).join('');
   }
 
-  window.Manager = { dashboard, engineers, engineerForm, engineerDetail, paymentForm, payments, analytics, expenses, paymentRow, expenseRow, perEngineer, stats };
+  function expSub(list) {
+    const total = list.reduce((s, e) => s + e.amount_cents, 0);
+    return `${countOf(list.length, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])} بإجمالي ${money(total)} ج.م — سجلها المهندسين بأنفسهم.`;
+  }
+
+  function expenses(state) {
+    const f = state.filters.expenses;
+    const list = FILTERS.expenses([...state.expenses].sort(byNewest('spent_at')), f);
+    return `${pageHead({ title: 'مصروفات الفريق', subtitle: expSub(list) })}
+      ${searchBar('data-fexp', f, 'expenses')}
+      <section class="card"><div class="rows" id="exp-rows">${expRows(state, list)}</div></section>`;
+  }
+
+  function refreshExpenses(state) {
+    const f = state.filters.expenses;
+    const list = FILTERS.expenses([...state.expenses].sort(byNewest('spent_at')), f);
+    const box = document.getElementById('exp-rows');
+    if (box) box.innerHTML = expRows(state, list);
+    const sub = document.querySelector('.page-head .sub');
+    if (sub) sub.textContent = expSub(list);
+  }
+
+  function engPayRows(list) {
+    return list.length ? list.map((p) => paymentRow(p)).join('') : empty({ iconName: 'receipt', title: 'مفيش دفعات', text: 'مفيش دفعات مطابقة للفلتر.' });
+  }
+  function engExpRows(list) {
+    return list.length ? list.map((e) => expenseRow(e)).join('') : empty({ iconName: 'bag', title: 'مفيش مصروفات', text: 'مفيش مصروفات مطابقة للفلتر.' });
+  }
+
+  function refreshEngineer(state) {
+    const id = String((location.hash.replace(/^#/, '').split('?')[0].split('/')[2] || ''));
+    const f = state.filters.eng;
+    const pays = FILTERS.payments(state.payments.filter((p) => String(p.engineer_id) === id).sort(byNewest('created_at')), f);
+    const exps = FILTERS.expenses(state.expenses.filter((e) => String(e.engineer_id) === id).sort(byNewest('spent_at')), f);
+    const a = document.getElementById('eng-pay-rows'); if (a) a.innerHTML = engPayRows(pays);
+    const b = document.getElementById('eng-exp-rows'); if (b) b.innerHTML = engExpRows(exps);
+  }
+
+  function monthLabel(month) {
+    try {
+      const d = new Date(month + '-01T12:00:00');
+      const loc = document.documentElement.getAttribute('lang') === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn-ca-gregory';
+      return new Intl.DateTimeFormat(loc, { timeZone: 'Africa/Cairo', month: 'long', year: 'numeric' }).format(d);
+    } catch (e) { return month; }
+  }
+
+  function statement(state, id) {
+    const eng = perEngineer(state).find((e) => String(e.id) === String(id));
+    if (!eng) return empty({ title: 'المهندس مش موجود' });
+    const month = state.statementMonth || new Date().toISOString().slice(0, 7);
+    const pays = state.payments.filter((p) => String(p.engineer_id) === eng.id && String(p.created_at || '').slice(0, 7) === month).sort(byNewest('created_at'));
+    const exps = state.expenses.filter((e) => String(e.engineer_id) === eng.id && String(e.spent_at || '').slice(0, 7) === month);
+    const total = pays.reduce((s, p) => s + p.amount_cents, 0);
+    const conf = pays.filter((p) => p.status === 'confirmed').reduce((s, p) => s + p.amount_cents, 0);
+    const pend = total - conf;
+    const expTotal = exps.reduce((s, e) => s + e.amount_cents, 0);
+    const byMethod = Object.entries(METHODS).map(([k, m]) => ({ label: m.label, color: m.color, value: pays.filter((p) => p.method === k).reduce((s, p) => s + p.amount_cents, 0) })).filter((x) => x.value > 0);
+    const methodRows = byMethod.length
+      ? byMethod.map((m) => `<div class="stmt-m"><span class="legend-dot" style="background:${m.color}"></span><span>${h(m.label)}</span><b>${money(m.value)} ج.م</b></div>`).join('')
+      : '<p class="stmt-empty">مفيش دفعات في الشهر ده.</p>';
+    const payTable = pays.length
+      ? pays.map((p) => `<div class="trow stmt-row"><span>${dateShort(p.created_at)}</span><span>${money(p.amount_cents)}</span><span>${h((METHODS[p.method] || {}).label || p.method)}</span><span>${p.status === 'confirmed' ? 'مؤكد' : 'مستني'}</span><span class="stmt-note">${h(p.note || '—')}</span></div>`).join('')
+      : '<div class="trow stmt-row"><span>—</span><span>—</span><span>—</span><span>—</span><span class="stmt-note">مفيش دفعات</span></div>';
+    return `<div class="no-print">${pageHead({ title: 'بيان حساب', subtitle: eng.name + ' — ' + monthLabel(month), actions: `<a class="btn btn-quiet" href="#/engineers/${eng.id}">${icon('arrow', 'ico-xs')} رجوع للمهندس</a>` })}</div>
+      <section class="card statement">
+        <div class="statement-head">
+          <div class="statement-brand"><img src="./favicon.svg" width="38" height="38" alt="ميزان"><div><strong>ميزان</strong><span>حسابات الفريق</span></div></div>
+          <div class="statement-title"><h2>بيان حساب مهندس</h2><p>${h(monthLabel(month))}</p></div>
+        </div>
+        <div class="statement-meta">
+          <div><span>المهندس</span><b>${h(eng.name)}</b></div>
+          <div><span>رقم السجل</span><b>${h(eng.reg_no || '—')}</b></div>
+          <div><span>تاريخ الطباعة</span><b>${dateShort(new Date())}</b></div>
+        </div>
+        <div class="statement-kpis">
+          <div><span>إجمالي الدفعات</span><b>${money(total)} ج.م</b></div>
+          <div><span>مؤكد</span><b class="ok">${money(conf)} ج.م</b></div>
+          <div><span>مستني تأكيد</span><b class="warn">${money(pend)} ج.م</b></div>
+          <div><span>مصروفات</span><b class="rose">${money(expTotal)} ج.م</b></div>
+        </div>
+        <h3 class="statement-h">الدفعات</h3>
+        <div class="table statement-table">
+          <div class="thead"><span>التاريخ</span><span>المبلغ</span><span>الطريقة</span><span>الحالة</span><span>ملاحظة</span></div>
+          ${payTable}
+        </div>
+        <h3 class="statement-h">التوزيع بالطريقة</h3>
+        <div class="statement-methods">${methodRows}</div>
+        <div class="statement-foot">اتولد من ميزان — ${dateLong(new Date())}</div>
+      </section>
+      <div class="no-print statement-actions">
+        <label class="date-field"><span class="date-lbl">الشهر</span><input type="month" data-fstmt-month value="${month}" aria-label="الشهر"></label>
+        <button class="btn btn-primary" type="button" data-print>${icon('print', 'ico-xs')} طباعة / حفظ PDF</button>
+      </div>`;
+  }
+
+  window.Manager = { dashboard, engineers, engineerForm, engineerDetail, paymentForm, payments, analytics, expenses, statement, paymentRow, expenseRow, perEngineer, stats, refreshPayments, refreshExpenses, refreshEngineer };
 })();
 
 ;
@@ -1767,7 +2458,12 @@ window.MIZAN = {
 
   const state = {
     user: null, engineers: [], payments: [], expenses: [],
-    filters: { status: 'all', method: 'all' }, preselect: '', flash: '', route: '/login',
+    filters: {
+      payments: { status: 'all', method: 'all', q: '', from: '', to: '' },
+      expenses: { q: '', from: '', to: '' },
+      eng: { q: '', from: '', to: '' },
+    },
+    statementMonth: '', preselect: '', flash: '', route: '/login',
     dataLoaded: false, loginNotice: '', workspaceCode: '', workspace: null,
     adminManagers: [], adminCodes: [], adminTotals: null, adminCodeJustIssued: '', passwordNotice: '',
     photoError: '', photoBusy: false,
@@ -1892,6 +2588,7 @@ window.MIZAN = {
     const role = state.user.role === 'super_admin' ? 'مسؤول التطبيق' : (state.user.role === 'manager' ? 'مدير المشروعات' : 'مهندس');
     return `${U.pageHead({ title: 'الإعدادات', subtitle: 'صورتك، كلمة المرور، والوضع واللغة — كله في مكان واحد.' })}
     ${photoCard()}
+    ${window.NOTIFY ? window.NOTIFY.settingsCard() : ''}
     <section class="card form-card">
       <div class="card-head"><div><h2 class="card-title">التفضيلات</h2><p class="card-sub">الوضع واللغة بيتحفظوا على الجهاز ده.</p></div></div>
       <div class="pref-row"><div class="pref-label"><strong>الوضع</strong><small>نهاري أو ليلي</small></div>
@@ -1946,6 +2643,7 @@ window.MIZAN = {
     } else if (mgr) {
       if (r === '/engineers') { active = 'engineers'; content = Manager.engineers(state); }
       else if (r === '/engineers/new') { active = 'engineers'; content = Manager.engineerForm(state, state.formError); }
+      else if (r.startsWith('/engineers/') && r.endsWith('/statement')) { active = 'engineers'; content = Manager.statement(state, r.split('/')[2]); }
       else if (r.startsWith('/engineers/')) { active = 'engineers'; content = Manager.engineerDetail(state, r.split('/')[2]); }
       else if (r === '/payments/new') { active = 'payments'; content = Manager.paymentForm(state, state.formError); }
       else if (r.startsWith('/payments/') && r.endsWith('/edit')) {
@@ -1957,15 +2655,17 @@ window.MIZAN = {
       else if (r === '/payments') { active = 'payments'; content = Manager.payments(state); }
       else if (r === '/analytics') { active = 'analytics'; content = Manager.analytics(state); }
       else if (r === '/expenses') { active = 'expenses'; content = Manager.expenses(state); }
+      else if (r === '/notifications') { active = 'notifications'; content = window.NOTIFY.page(); }
       else { content = Manager.dashboard(state); }
     } else {
       active = 'home';
       if (r === '/me/payments') { active = 'payments'; content = Engineer.payments(state); }
       else if (r === '/me/expenses') { active = 'expenses'; content = Engineer.expenses(state); }
       else if (r === '/me/expenses/new') { active = 'expenses'; content = Engineer.expenseForm(state, state.formError); }
+      else if (r === '/notifications') { active = 'notifications'; content = window.NOTIFY.page(); }
       else { content = Engineer.home(state); }
     }
-    app.innerHTML = U.shell(state.user, active, content, state.flash);
+    app.innerHTML = U.shell(state.user, active, content, state.flash, { unread: window.NOTIFY ? window.NOTIFY.state.unread : 0 });
     if (window.I18N) window.I18N.apply(app);
     if (window.MEDIA) window.MEDIA.hydrate(app);
     bind();
@@ -2069,6 +2769,13 @@ window.MIZAN = {
         .on('postgres_changes', { event: '*', schema: 'public', table: 'payments' }, scheduleRefresh)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'expenses' }, scheduleRefresh)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, scheduleRefresh)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, () => {
+          if (!window.NOTIFY) return;
+          window.NOTIFY.refresh().then(() => {
+            window.NOTIFY.paintBadges();
+            if (state.route === '/notifications') render();
+          });
+        })
         .subscribe();
     } catch (e) {}
     pollTimer = setInterval(() => {
@@ -2129,7 +2836,12 @@ window.MIZAN = {
       state.route = target;
       try { history.replaceState(null, '', '#' + target); } catch (e) { location.hash = '#' + target; }
     }
-    if (state.user) { await loadData(); startLive(); } else { stopLive(); }
+    if (state.user) {
+      await loadData();
+      if (window.PUSH) window.PUSH.setUser(state.user);
+      if (window.NOTIFY) await window.NOTIFY.refresh();
+      startLive();
+    } else { stopLive(); }
     render();
   }
 
@@ -2209,17 +2921,49 @@ window.MIZAN = {
       if (error) { b.disabled = false; state.formError = 'مش عارف يأكد الدفعة: ' + error.message; render(); return; }
       state.payments = state.payments.map((p) => (String(p.id) === String(id) ? Object.assign({}, p, { status: 'confirmed', confirmed_at: now }) : p));
       saveData();
+      if (window.PUSH) window.PUSH.flush();
       state.flash = FLASH.confirm;
       render();
     }));
-    document.querySelectorAll('[data-filter-status]').forEach((c) => c.addEventListener('click', () => {
-      state.filters.status = c.getAttribute('data-filter-status');
+    document.querySelectorAll('[data-fpay-status]').forEach((c) => c.addEventListener('click', () => {
+      state.filters.payments.status = c.getAttribute('data-fpay-status');
       render();
     }));
-    document.querySelectorAll('[data-filter-method]').forEach((c) => c.addEventListener('click', () => {
-      state.filters.method = c.getAttribute('data-filter-method');
+    document.querySelectorAll('[data-fpay-method]').forEach((c) => c.addEventListener('click', () => {
+      state.filters.payments.method = c.getAttribute('data-fpay-method');
       render();
     }));
+    const live = (sel, obj, key, fn) => document.querySelectorAll(sel).forEach((i) => {
+      i.addEventListener(i.type === 'date' || i.type === 'month' ? 'change' : 'input', () => {
+        obj[key] = i.value;
+        fn();
+      });
+    });
+    live('[data-fpay-q]', state.filters.payments, 'q', () => Manager.refreshPayments(state));
+    live('[data-fpay-from]', state.filters.payments, 'from', () => Manager.refreshPayments(state));
+    live('[data-fpay-to]', state.filters.payments, 'to', () => Manager.refreshPayments(state));
+    live('[data-fexp-q]', state.filters.expenses, 'q', () => Manager.refreshExpenses(state));
+    live('[data-fexp-from]', state.filters.expenses, 'from', () => Manager.refreshExpenses(state));
+    live('[data-fexp-to]', state.filters.expenses, 'to', () => Manager.refreshExpenses(state));
+    live('[data-feng-q]', state.filters.eng, 'q', () => Manager.refreshEngineer(state));
+    live('[data-feng-from]', state.filters.eng, 'from', () => Manager.refreshEngineer(state));
+    live('[data-feng-to]', state.filters.eng, 'to', () => Manager.refreshEngineer(state));
+    live('[data-fstmt-month]', state, 'statementMonth', () => render());
+    document.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', () => {
+      const what = b.getAttribute('data-export');
+      if (what === 'payments') {
+        const list = FILTERS.payments([...state.payments].sort((a, z) => new Date(z.created_at) - new Date(a.created_at)), state.filters.payments);
+        EXPORT.payments(list, 'filtered');
+      } else if (what === 'expenses') {
+        const list = FILTERS.expenses([...state.expenses].sort((a, z) => new Date(z.spent_at) - new Date(a.spent_at)), state.filters.expenses);
+        EXPORT.expenses(list, 'filtered');
+      }
+    }));
+    document.querySelectorAll('[data-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+    if (window.NOTIFY) {
+      window.NOTIFY.bind(app, render);
+      if (state.route === '/notifications') window.NOTIFY.markAllRead();
+    }
 
     document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
       const next = b.getAttribute('data-theme-set') === 'dark' ? 'dark' : 'light';
@@ -2473,6 +3217,7 @@ window.MIZAN = {
       const { error } = await q;
       if (error) { btn.disabled = false; showAlert((editId ? 'مش عارف يحفظ التعديل: ' : 'مش عارف يسجل الدفعة: ') + error.message); return; }
       if (oldProof && oldProof !== proofPath) { try { await sb.storage.from('proofs').remove([oldProof]); } catch (e) {} }
+      if (window.PUSH) window.PUSH.flush();
       invalidate();
       go('/payments', editId ? 'paymentUpdated' : 'payment');
     });
@@ -2489,6 +3234,7 @@ window.MIZAN = {
       btn.disabled = true;
       const { error } = await sb.from('expenses').insert({ engineer_id: state.user.id, amount_cents: cents, description, spent_at: fd.get('spent_at') });
       if (error) { btn.disabled = false; state.formError = 'مش عارف يسجل المصروف: ' + error.message; render(); return; }
+      if (window.PUSH) window.PUSH.flush();
       invalidate();
       go('/me/expenses', 'expense');
     });
