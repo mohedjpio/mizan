@@ -2266,12 +2266,16 @@ window.MIZAN = {
     const methodNow = pay ? pay.method : Object.keys(METHODS)[0];
     const existingProof = pay && pay.proof_path ? pay.proof_path : '';
     const floatAvail = (!isEdit && state.user && state.user.role === 'engineer') ? U.floatOf(state, state.user.id).inHand : null;
+    const projects = state.projects || [];
+    const projSel = pay && pay.project_id ? String(pay.project_id) : '';
+    const projRequired = projects.length > 0 && state.user && state.user.role !== 'engineer';
     return `${pageHead({ title: isEdit ? 'تعديل دفعة' : 'تسجيل دفعة', subtitle: isEdit ? 'عدّل المبلغ أو الطريقة أو الملاحظة، أو احذف الدفعة.' : 'المبلغ هيفضل «مستني تأكيد» لحد ما المهندس يأكد الاستلام من صفحته.', actions: `<a class="btn btn-quiet" href="#/payments">${icon('arrow', 'ico-xs')} الدفعات</a>` })}
       <form class="card form-card" data-form="payment"${isEdit ? ` data-payment-id="${pay.id}" data-proof-path="${h(existingProof)}"` : ''}${floatAvail === null ? '' : ` data-float-avail="${floatAvail}"`}>
         ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
         <label class="field"><span class="field-label">المهندس</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="engineer_id" required><option value="" disabled ${sel ? '' : 'selected'}>اختار المهندس</option>${state.engineers.map((e) => `<option value="${e.id}" ${String(e.id) === String(sel) ? 'selected' : ''}>${h(e.name)}${e.trade ? ' — ' + h(e.trade) : ''}${e.reg_no ? ` — سجل ${h(e.reg_no)}` : ''}</option>`).join('')}</select></span></label>
         <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" value="${h(amountVal)}" required autocomplete="off"><span class="amount-cur">ج.م</span></span>${floatAvail === null ? '' : `<div class="float-note" data-float-note>${icon('wallet', 'ico-xs')} العهدة الباقية في يدك: ${money(floatAvail)} ج.م</div>`}
           <span class="quick-amounts">${[500, 1000, 2000, 5000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span></label>
+        <label class="field"><span class="field-label">المشروع</span><span class="input-wrap">${icon('grid', 'ico input-ico')}<select name="project_id"${projRequired ? ' required' : ''}>${projects.length ? `<option value="" ${projSel ? '' : 'selected'} ${projRequired ? 'disabled' : ''}>${projRequired ? 'اختار المشروع' : 'من غير مشروع'}</option>${projects.map((p) => `<option value="${p.id}" ${String(p.id) === projSel ? 'selected' : ''}>${h(p.name)}${Number(p.budget_cents) > 0 ? ` — ميزانية ${money(p.budget_cents)} ج.م` : ''}</option>`).join('')}` : '<option value="">مفيش مشاريع — الدفعة هتتسجل من غير مشروع</option>'}</select></span></label>
         <div class="field"><span class="field-label">طريقة الدفع</span><div class="method-grid">
           ${Object.entries(METHODS).map(([k, m], i) => `<label class="method-opt"><input type="radio" name="method" value="${k}" ${(isEdit ? methodNow === k : i === 0) ? 'checked' : ''}><span class="method-inner" style="--m:${m.color};--mt:${m.tint}"><span class="method-ico">${icon(m.icon, 'ico')}</span><span class="method-text"><b>${h(m.label)}</b><small>${k === 'cash' ? 'استلم كاش' : k === 'wallet' ? 'محفظة موبايل' : 'تحويل إنستاباي'}</small></span></span></label>`).join('')}
         </div></div>
@@ -3175,7 +3179,7 @@ window.MIZAN = {
     const isAdmin = state.user.role === 'super_admin';
     const fn = (state.user.role === 'manager' || isAdmin) ? 'manager_data'
       : (state.user.role === 'laborer' ? 'laborer_data' : 'engineer_data');
-    const canProjects = state.user.role === 'manager' || isAdmin;
+    const canProjects = state.user.role === 'manager' || isAdmin || state.user.role === 'engineer';
     const _r = await Promise.all([
       sb.rpc(fn),
       isAdmin ? loadAdmin() : Promise.resolve(null),
@@ -3799,6 +3803,7 @@ window.MIZAN = {
         method,
         note: String(fd.get('note') || '').trim() || null,
         proof_path: proofPath,
+        project_id: String(fd.get('project_id') || '') || null,
       };
       const q = editId ? sb.from('payments').update(row).eq('id', editId) : sb.from('payments').insert(row);
       const { error } = await q;
@@ -3806,6 +3811,8 @@ window.MIZAN = {
       if (oldProof && oldProof !== proofPath) { try { await sb.storage.from('proofs').remove([oldProof]); } catch (e) {} }
       if (window.PUSH) window.PUSH.flush();
       invalidate();
+      const pj = await sb.rpc('projects_summary');
+      if (!pj.error) state.projects = pj.data || [];
       go('/payments', editId ? 'paymentUpdated' : 'payment');
       if (overdraftNote) state.flash = overdraftNote;
     });
