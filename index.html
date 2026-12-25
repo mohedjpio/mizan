@@ -983,8 +983,13 @@ window.MIZAN = {
     const bell = `<a class="bell-btn" href="#/notifications" aria-label="الإشعارات" title="الإشعارات">${icon('bell', 'ico')}${badge}</a>`;
     const isAdmin = user.role === 'super_admin';
     const isManager = user.role === 'manager' || isAdmin;
-    const nav = isAdmin ? ADMIN_NAV.concat(MANAGER_NAV) : (isManager ? MANAGER_NAV : ENGINEER_NAV);
-    const role = isAdmin ? 'مسؤول التطبيق' : (isManager ? 'مدير المشروعات' : 'مهندس');
+    const isLaborer = user.role === 'laborer';
+    const LABORER_NAV = [
+      { href: '#/me', label: 'الرئيسية', icon: 'home', key: 'home' },
+      { href: '#/settings', label: 'الإعدادات', icon: 'settings', key: 'settings' },
+    ];
+    const nav = isAdmin ? ADMIN_NAV.concat(MANAGER_NAV) : (isManager ? MANAGER_NAV : (isLaborer ? LABORER_NAV : ENGINEER_NAV));
+    const role = isAdmin ? 'مسؤول التطبيق' : (isManager ? 'مدير المشروعات' : (isLaborer ? 'عامل' : 'مهندس'));
     const home = isManager ? '#/dashboard' : '#/me';
     const quick = isManager ? '#/payments/new' : '#/me/expenses/new';
     return `
