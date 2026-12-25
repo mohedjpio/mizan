@@ -1440,7 +1440,7 @@ window.MIZAN = {
       </div>
       <div class="grid grid-2">
         <section class="card"><div class="card-head"><div><h2 class="card-title">المهندسين</h2><p class="card-sub">${countOf(engs.length, ['مهندس', 'مهندسين', 'مهندسين', 'مهندس'])}</p></div><a class="link-more" href="#/engineers">الكل ${icon('chevron', 'ico-xs')}</a></div>
-          <div class="bar-list">${engs.length ? engs.map((e) => `<div class="bar-row"><div class="bar-head"><span class="bar-name">${avatar(e.name, 'xs')}<span>${h(e.name)}</span></span><span class="bar-val">${money(e.total)} <small>ج.م</small></span></div><div class="bar-track"><span class="bar-fill" style="width:${Math.max(Math.round((e.total / max) * 100), e.total > 0 ? 4 : 0)}%"></span></div></div>`).join('') : empty({ iconName: 'users', title: 'مفيش مهندسين لسه', action: '<a class="btn btn-primary btn-sm" href="#/engineers/new">إضافة مهندس</a>' })}</div>
+          <div class="bar-list">${engs.length ? engs.map((e) => `<div class="bar-row"><div class="bar-head"><span class="bar-name">${avatar(e.name, 'xs', e.avatar_path ? 'avatars/' + e.avatar_path : '')}<span>${h(e.name)}</span></span><span class="bar-val">${money(e.total)} <small>ج.م</small></span></div><div class="bar-track"><span class="bar-fill" style="width:${Math.max(Math.round((e.total / max) * 100), e.total > 0 ? 4 : 0)}%"></span></div></div>`).join('') : empty({ iconName: 'users', title: 'مفيش مهندسين لسه', action: '<a class="btn btn-primary btn-sm" href="#/engineers/new">إضافة مهندس</a>' })}</div>
         </section>
         <section class="card"><div class="card-head"><div><h2 class="card-title">آخر الدفعات</h2><p class="card-sub">أحدث ${countOf(recent.length, ['حركة', 'حركتين', 'حركات', 'حركة'])}</p></div><a class="link-more" href="#/payments">الكل ${icon('chevron', 'ico-xs')}</a></div>
           <div class="rows">${recent.length ? recent.map((p) => paymentRow(p, { showEngineer: true })).join('') : empty({ title: 'مفيش دفعات لسه' })}</div>
@@ -1485,7 +1485,7 @@ window.MIZAN = {
     const exps = state.expenses.filter((e) => e.engineer_id === eng.id);
     return `${pageHead({ title: eng.name, subtitle: eng.reg_no ? `رقم السجل ${eng.reg_no}` : '', actions: `<a class="btn btn-primary" href="#/payments/new?engineer=${eng.id}">${icon('plus', 'ico-xs')} تسجيل دفعة</a>` })}
       <section class="card profile-card">
-        <div class="profile-main">${avatar(eng.name, 'xl')}<div><h2>${h(eng.name)}</h2><div class="profile-meta"><span>${icon('user', 'ico-xs')} ${h(eng.username)}</span>${eng.phone ? `<span>${icon('phone', 'ico-xs')} ${h(eng.phone)}</span>` : ''}${eng.reg_no ? `<span>${icon('receipt', 'ico-xs')} سجل ${h(eng.reg_no)}</span>` : ''}</div></div></div>
+        <div class="profile-main">${avatar(eng.name, 'xl', eng.avatar_path ? 'avatars/' + eng.avatar_path : '')}<div><h2>${h(eng.name)}</h2><div class="profile-meta"><span>${icon('user', 'ico-xs')} ${h(eng.username)}</span>${eng.phone ? `<span>${icon('phone', 'ico-xs')} ${h(eng.phone)}</span>` : ''}${eng.reg_no ? `<span>${icon('receipt', 'ico-xs')} سجل ${h(eng.reg_no)}</span>` : ''}</div></div></div>
         <div class="profile-kpis"><div><span>المستلم</span><b>${moneyHtml(eng.total)}</b></div><div><span>معلّق</span><b class="warn">${moneyHtml(eng.pending)}</b></div><div><span>مصروفات</span><b>${moneyHtml(eng.expenses)}</b></div></div>
       </section>
       <div class="grid grid-2">
@@ -1548,7 +1548,7 @@ window.MIZAN = {
       </div>
       <section class="card"><div class="card-head"><div><h2 class="card-title">تفصيل المهندسين</h2><p class="card-sub">المستلم، المعلّق، والمصروفات</p></div></div>
         <div class="table"><div class="thead"><span>المهندس</span><span>المستلم</span><span>مؤكد</span><span>معلّق</span><span>مصروفات</span></div>
-        ${engs.map((e) => `<a class="trow" href="#/engineers/${e.id}"><span class="cell-name">${avatar(e.name, 'xs')}<span>${h(e.name)}<small>${e.reg_no ? 'سجل ' + h(e.reg_no) : ''}</small></span></span><span data-label="المستلم">${money(e.total)}</span><span data-label="مؤكد" class="ok">${money(e.confirmed)}</span><span data-label="معلّق" class="warn">${money(e.pending)}</span><span data-label="مصروفات">${money(e.expenses)}</span></a>`).join('')}
+        ${engs.map((e) => `<a class="trow" href="#/engineers/${e.id}"><span class="cell-name">${avatar(e.name, 'xs', e.avatar_path ? 'avatars/' + e.avatar_path : '')}<span>${h(e.name)}<small>${e.reg_no ? 'سجل ' + h(e.reg_no) : ''}</small></span></span><span data-label="المستلم">${money(e.total)}</span><span data-label="مؤكد" class="ok">${money(e.confirmed)}</span><span data-label="معلّق" class="warn">${money(e.pending)}</span><span data-label="مصروفات">${money(e.expenses)}</span></a>`).join('')}
         </div>
       </section>`;
   }
