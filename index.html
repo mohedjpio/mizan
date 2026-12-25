@@ -1126,6 +1126,8 @@ window.MIZAN = {
     'صورتك': 'Your photo',
     'تغيير الصورة': 'Change photo',
     'تعديل': 'Edit',
+    'مفيش دفعات لسه': 'No payments yet',
+    'سجّل أول دفعة لمهندس من الفريق.': 'Record the first payment for an engineer on the team.',
     'اسم المستخدم أو كلمة المرور غلط. لو انت مهندس، افتح رابط الدخول اللي مدير المشروع بعتهولك.': 'Wrong username or password. If you are an engineer, open the sign-in link your project manager sent you.',
     'تعديل دفعة': 'Edit payment',
     'حفظ التعديلات': 'Save changes',
@@ -1551,7 +1553,7 @@ window.MIZAN = {
         <div class="chips">${chip('الكل', f.status === 'all', 'data-filter-status="all"')}${chip('مستني تأكيد', f.status === 'pending', 'data-filter-status="pending"')}${chip('مؤكد', f.status === 'confirmed', 'data-filter-status="confirmed"')}</div>
         <div class="chips">${chip('كل الطرق', f.method === 'all', 'data-filter-method="all"')}${Object.entries(METHODS).map(([k, m]) => chip(m.label, f.method === k, `data-filter-method="${k}"`)).join('')}</div>
       </div>
-      <section class="card"><div class="rows">${list.length ? list.map((p) => paymentRow(p, { showEngineer: true })).join('') : empty({ title: 'مفيش دفعات في الفلتر ده', text: 'جرّب تغيّر الفلتر أو سجّل دفعة جديدة.' })}</div></section>`;
+      <section class="card"><div class="rows">${list.length ? list.map((p) => paymentRow(p, { showEngineer: true })).join('') : (state.payments.length ? empty({ title: 'مفيش دفعات في الفلتر ده', text: 'جرّب تغيّر الفلتر أو سجّل دفعة جديدة.' }) : empty({ iconName: 'receipt', title: 'مفيش دفعات لسه', text: 'سجّل أول دفعة لمهندس من الفريق.', action: '<a class="btn btn-primary btn-sm" href="#/payments/new">تسجيل دفعة</a>' }))}</div></section>`;
   }
 
   function analytics(state) {
