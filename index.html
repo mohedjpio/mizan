@@ -2844,7 +2844,7 @@ window.MIZAN = {
     if (state.user) {
       await loadData();
       if (window.PUSH) window.PUSH.setUser(state.user);
-      if (window.NOTIFY) await window.NOTIFY.refresh();
+      if (window.NOTIFY) { await window.NOTIFY.refresh(); await window.NOTIFY.refreshStatus(); }
       startLive();
     } else { stopLive(); }
     render();
