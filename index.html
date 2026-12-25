@@ -696,6 +696,7 @@ window.MIZAN = {
         <nav class="nav">${nav.map((i) => `<a class="nav-link ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
         <div class="sidebar-foot">
           <div class="user-chip">${avatar(user.name, 'sm')}<div class="user-chip-text"><strong>${h(user.name)}</strong><small>${role}</small></div></div>
+          <a class="btn btn-quiet btn-sm" href="#/account/password">${icon('key', 'ico-xs')} كلمة المرور</a>
           <button class="btn btn-quiet btn-sm" type="button" data-logout>${icon('logout', 'ico-xs')} خروج</button>
         </div>
       </aside>
@@ -1166,7 +1167,7 @@ window.MIZAN = {
     user: null, engineers: [], payments: [], expenses: [],
     filters: { status: 'all', method: 'all' }, preselect: '', flash: '', route: '/login',
     dataLoaded: false, loginNotice: '', workspaceCode: '', workspace: null,
-    adminManagers: [], adminCodes: [], adminTotals: null, adminCodeJustIssued: '',
+    adminManagers: [], adminCodes: [], adminTotals: null, adminCodeJustIssued: '', passwordNotice: '',
   };
 
   const FLASH = {
@@ -1267,6 +1268,19 @@ window.MIZAN = {
       </div></section>
     </div>`;
 
+  const passwordView = (error, notice) => `${U.pageHead({ title: 'كلمة المرور', subtitle: 'غيّر كلمة مرورك، وهنطلعك من أي جهاز تاني.', actions: `<a class="btn btn-quiet" href="${state.user && state.user.role === 'super_admin' ? '#/admin' : (state.user && state.user.role === 'manager' ? '#/dashboard' : '#/me')}">${icon('arrow', 'ico-xs')} رجوع</a>` })}
+    <form class="card form-card" data-form="password">
+      ${notice ? `<div class="flash flash-inline">${icon('check', 'ico')}<span>${h(notice)}</span></div>` : ''}
+      ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
+      <div class="form-grid">
+        <label class="field"><span class="field-label">كلمة المرور الحالية</span><span class="input-wrap">${icon('lock', 'ico input-ico')}<input name="current" type="password" autocomplete="current-password" placeholder="••••••••" required><button class="eye" type="button" data-toggle-password aria-label="إظهار">${icon('eye', 'ico')}</button></span></label>
+        <div class="form-sep"><span>كلمة المرور الجديدة</span></div>
+        <label class="field"><span class="field-label">كلمة المرور الجديدة</span><span class="input-wrap">${icon('key', 'ico input-ico')}<input name="next" type="password" autocomplete="new-password" placeholder="8 حروف على الأقل" minlength="8" required><button class="eye" type="button" data-toggle-password aria-label="إظهار">${icon('eye', 'ico')}</button></span><small class="field-hint">٨ حروف على الأقل.</small></label>
+        <label class="field"><span class="field-label">تأكيد كلمة المرور</span><span class="input-wrap">${icon('key', 'ico input-ico')}<input name="confirm" type="password" autocomplete="new-password" placeholder="اكتبها تاني" minlength="8" required><button class="eye" type="button" data-toggle-password aria-label="إظهار">${icon('eye', 'ico')}</button></span></label>
+      </div>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} حفظ كلمة المرور</button></div>
+    </form>`;
+
   function render() {
     const r = state.route;
     if (!state.user) {
@@ -1278,7 +1292,10 @@ window.MIZAN = {
     let active = 'dashboard';
     let content = '';
 
-    if (state.user.role === 'super_admin' && r === '/admin') {
+    if (r === '/account/password') {
+      active = 'account';
+      content = passwordView(state.formError, state.passwordNotice);
+    } else if (state.user.role === 'super_admin' && r === '/admin') {
       active = 'admin';
       content = Admin.dashboard(state);
     } else if (mgr) {
@@ -1457,6 +1474,42 @@ window.MIZAN = {
       state.filters.method = c.getAttribute('data-filter-method');
       render();
     }));
+
+    const pwForm = document.querySelector('[data-form="password"]');
+    if (pwForm) pwForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(pwForm);
+      const current = String(fd.get('current') || '');
+      const next = String(fd.get('next') || '');
+      const confirm = String(fd.get('confirm') || '');
+      state.passwordNotice = '';
+      if (next.length < 8) { state.formError = 'كلمة المرور الجديدة لازم ٨ حروف على الأقل.'; render(); return; }
+      if (next !== confirm) { state.formError = 'كلمة المرور الجديدة وتأكيدها مش متطابقين.'; render(); return; }
+      if (next === current) { state.formError = 'اختار كلمة مرور مختلفة عن القديمة.'; render(); return; }
+      const btn = pwForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      const { data: { session } } = await sb.auth.getSession();
+      const email = session && session.user ? session.user.email : '';
+      const check = await sb.auth.signInWithPassword({ email, password: current });
+      if (check.error) {
+        btn.disabled = false;
+        state.formError = 'كلمة المرور الحالية غلط.';
+        render();
+        return;
+      }
+      const { error } = await sb.auth.updateUser({ password: next });
+      if (error) {
+        btn.disabled = false;
+        state.formError = 'مش عارف يغيّر كلمة المرور: ' + error.message;
+        render();
+        return;
+      }
+      await sb.auth.signOut({ scope: 'others' });
+      btn.disabled = false;
+      state.formError = '';
+      state.passwordNotice = 'اتغيرت كلمة المرور، وطلعنا أي جهاز تاني كان داخل بحسابك.';
+      render();
+    });
 
     const issue = document.querySelector('[data-issue-code]');
     if (issue) issue.addEventListener('click', async () => {
