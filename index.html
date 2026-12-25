@@ -966,6 +966,7 @@ window.MIZAN = {
   ];
   const ENGINEER_NAV = [
     { href: '#/me', label: 'الرئيسية', icon: 'home', key: 'home' },
+    { href: '#/engineers', label: 'الفريق', icon: 'users', key: 'engineers' },
     { href: '#/me/payments', label: 'الدفعات', icon: 'receipt', key: 'payments' },
     { href: '#/me/expenses', label: 'المصروفات', icon: 'bag', key: 'expenses' },
     { href: '#/settings', label: 'الإعدادات', icon: 'settings', key: 'settings' },
@@ -2900,7 +2901,7 @@ window.MIZAN = {
       bind();
       return;
     }
-    const mgr = state.user.role === 'manager' || state.user.role === 'super_admin';
+    const mgr = state.user.role === 'manager' || state.user.role === 'super_admin' || state.user.role === 'engineer';
     let active = 'dashboard';
     let content = '';
 
@@ -2939,6 +2940,7 @@ window.MIZAN = {
       else if (r.startsWith('/laborers/') && r.endsWith('/work/new')) { active = 'engineers'; content = LABOR.workForm(state, r.split('/')[2]); }
       else if (r.startsWith('/laborers/') && r.endsWith('/edit')) { active = 'engineers'; content = (function () { const parts = r.split('/'); const entry = (state.workEntries || []).find((x) => String(x.id) === String(parts[4])); return entry ? LABOR.workForm(state, parts[2], entry) : LABOR.detail(state, parts[2]); })(); }
       else if (r.startsWith('/laborers/')) { active = 'engineers'; content = LABOR.detail(state, r.split('/')[2]); }
+      else if (state.user.role === 'engineer') { active = 'home'; content = Engineer.home(state); }
       else { content = Manager.dashboard(state); }
     } else if (state.user && state.user.role === 'laborer') {
       active = 'home';
@@ -2965,7 +2967,19 @@ window.MIZAN = {
     if (d.adminManagers) state.adminManagers = d.adminManagers;
     if (d.adminCodes) state.adminCodes = d.adminCodes;
     if (d.adminTotals) state.adminTotals = d.adminTotals;
-    if (state.user && (state.user.role === 'manager' || state.user.role === 'super_admin')) {
+    if (state.user && state.user.role === 'engineer') {
+      state.engineers = d.people || [];
+      state.laborers = [];
+      const nm = {};
+      const tr = {};
+      const av = {};
+      state.engineers.forEach((e) => { nm[e.id] = e.name; tr[e.id] = e.trade || ''; av[e.id] = e.avatar_path || ''; });
+      nm[state.user.id] = state.user.name;
+      tr[state.user.id] = state.user.trade || '';
+      state.payments = (d.payments || []).map((p) => Object.assign({}, p, { engineer_name: nm[p.engineer_id] || '', engineer_trade: tr[p.engineer_id] || '', engineer_avatar: av[p.engineer_id] || '' }));
+      state.expenses = (d.expenses || []).map((e) => Object.assign({}, e, { engineer_name: nm[e.engineer_id] || '', engineer_trade: tr[e.engineer_id] || '' }));
+      state.workEntries = [];
+    } else if (state.user && (state.user.role === 'manager' || state.user.role === 'super_admin')) {
       state.engineers = d.engineers || [];
       state.laborers = d.laborers || [];
       const lnames = {};
@@ -3683,6 +3697,7 @@ window.MIZAN = {
         return;
       }
       invalidate();
+      state.dataLoaded = false;
       go('/engineers', 'engineer');
     });
   }
