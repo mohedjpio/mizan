@@ -747,10 +747,13 @@ html[data-theme="dark"] .row-edit { background: rgba(45, 212, 191, .14); color: 
 .bell-btn:hover { border-color: #cfdae3; color: var(--brand); }
 .bell-badge { position: absolute; top: -5px; inset-inline-end: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #e11d48; color: #fff; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 0 0 2px var(--bg); }
 .bell-badge[hidden] { display: none; }
-.sidebar-actions { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+.foot-row { display: flex; align-items: center; gap: 8px; }
+.foot-row .user-chip { flex: 1; min-width: 0; }
+.sidebar-foot .bell-btn { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .14); color: #b9d4d1; }
+.sidebar-foot .bell-btn:hover { background: rgba(255, 255, 255, .1); color: #fff; }
+.sidebar-foot .bell-badge { box-shadow: 0 0 0 2px rgba(11, 59, 58, .95); }
 .topbar .bell-btn { display: none; }
 @media (max-width: 940px) {
-  .sidebar-actions { display: none; }
   .topbar .bell-btn { display: inline-flex; }
 }
 
@@ -984,8 +987,10 @@ window.MIZAN = {
           <span class="brand-text">${wordmark('wm-md')}<small>حسابات الفريق</small></span></a>
         <nav class="nav">${nav.map((i) => `<a class="nav-link ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
         <div class="sidebar-foot">
-          <div class="sidebar-actions">${bell}</div>
+          <div class="foot-row">
           <a class="user-chip" href="#/settings">${avatar(user.name, 'sm', user.avatar_path ? 'avatars/' + user.avatar_path : '')}<div class="user-chip-text"><strong>${h(user.name)}</strong><small>${role}</small></div></a>
+          ${bell}
+          </div>
         </div>
       </aside>
       <div class="main">
@@ -2110,7 +2115,7 @@ window.MIZAN = {
 
   function searchBar(kind, f, withExport) {
     return `<div class="search-bar">
-      <label class="input-wrap search-wrap">${icon('search', 'ico input-ico')}<input type="search" ${kind} value="${h(f.q || '')}" placeholder="دوّر بالاسم أو المبلغ أو الملاحظة" autocomplete="off" spellcheck="false"></label>
+      <label class="input-wrap search-wrap">${icon('search', 'ico input-ico')}<input type="search" ${kind}-q value="${h(f.q || '')}" placeholder="دوّر بالاسم أو المبلغ أو الملاحظة" autocomplete="off" spellcheck="false"></label>
       <label class="date-field"><span class="date-lbl">من</span><input type="date" ${kind}-from value="${h(f.from || '')}" aria-label="من تاريخ"></label>
       <label class="date-field"><span class="date-lbl">إلى</span><input type="date" ${kind}-to value="${h(f.to || '')}" aria-label="إلى تاريخ"></label>
       ${withExport ? `<button class="btn btn-quiet btn-sm export-btn" type="button" data-export="${withExport}">${icon('download', 'ico-xs')} تصدير CSV</button>` : ''}
