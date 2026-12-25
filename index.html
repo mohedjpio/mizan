@@ -399,6 +399,8 @@ textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line-2); b
   display: flex; align-items: center; gap: 10px; background: #ecfdf5; border: 1px solid #bbf0dc; color: #065f46;
   border-radius: 13px; padding: 12px 14px; font-size: 13.5px; font-weight: 600; animation: fade .35s ease both;
 }
+.flash.is-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.flash.is-warn .flash-x { color: #b45309; }
 .flash-x { margin-inline-start: auto; border: 0; background: transparent; color: #059669; font-size: 18px; cursor: pointer; line-height: 1; }
 @keyframes fade { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
@@ -868,6 +870,8 @@ window.MIZAN = {
   SIGNUP_ENABLED: true,
   // العهدة: لو true الدفعة اللي أكبر من الباقي بتتمنع. دلوقتي بتتحفظ مع تحذير.
   BLOCK_OVERDRAFT: false,
+  // المشاريع: لو true الدفعة اللي أكبر من باقي ميزانية المشروع بتتمنع. دلوقتي بتتحفظ مع تحذير.
+  BLOCK_PROJECT_OVERDRAFT: false,
   FUNCTIONS_URL: 'https://qnisitvzwaebmcqjjqfc.supabase.co/functions/v1',
   // Web Push public key (public by design; the private key lives only in a Supabase secret)
   VAPID_PUBLIC_KEY: 'BDec1vYv3j4DVNALB0R3zLaAcqt3aTQFduNDSZSd4-lRZbT4HuLBzRV7OC1hELTPAHOvnW1xosoyFeDSxn8zgic',
@@ -1064,7 +1068,7 @@ window.MIZAN = {
           ${bell}
         </header>
         <main class="page">
-          ${flashMsg ? `<div class="flash">${icon('check', 'ico')}<span>${h(flashMsg)}</span></div>` : ''}
+          ${flashMsg ? `<div class="flash${opts && opts.flashWarn ? ' is-warn' : ''}">${icon(opts && opts.flashWarn ? 'alert' : 'check', 'ico')}<span>${h(flashMsg)}</span></div>` : ''}
           ${content}
         </main>
       </div>
@@ -2278,7 +2282,7 @@ window.MIZAN = {
         <label class="field"><span class="field-label">المهندس</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="engineer_id" required><option value="" disabled ${sel ? '' : 'selected'}>اختار المهندس</option>${state.engineers.map((e) => `<option value="${e.id}" ${String(e.id) === String(sel) ? 'selected' : ''}>${h(e.name)}${e.trade ? ' — ' + h(e.trade) : ''}${e.reg_no ? ` — سجل ${h(e.reg_no)}` : ''}</option>`).join('')}</select></span></label>
         <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" value="${h(amountVal)}" required autocomplete="off"><span class="amount-cur">ج.م</span></span>${floatAvail === null ? '' : `<div class="float-note" data-float-note>${icon('wallet', 'ico-xs')} العهدة الباقية في يدك: ${money(floatAvail)} ج.م</div>`}
           <span class="quick-amounts">${[500, 1000, 2000, 5000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span></label>
-        <label class="field"><span class="field-label">المشروع</span><span class="input-wrap">${icon('grid', 'ico input-ico')}<select name="project_id"${projRequired ? ' required' : ''}>${projects.length ? `<option value="" ${projSel ? '' : 'selected'} ${projRequired ? 'disabled' : ''}>${projRequired ? 'اختار المشروع' : 'من غير مشروع'}</option>${projects.map((p) => `<option value="${p.id}" ${String(p.id) === projSel ? 'selected' : ''}>${h(p.name)}${Number(p.budget_cents) > 0 ? ` — ميزانية ${money(p.budget_cents)} ج.م` : ''}</option>`).join('')}` : '<option value="">مفيش مشاريع — الدفعة هتتسجل من غير مشروع</option>'}</select></span></label>
+        <label class="field"><span class="field-label">المشروع</span><span class="input-wrap">${icon('grid', 'ico input-ico')}<select name="project_id"${projRequired ? ' required' : ''}>${projects.length ? `<option value="" ${projSel ? '' : 'selected'} ${projRequired ? 'disabled' : ''}>${projRequired ? 'اختار المشروع' : 'من غير مشروع'}</option>${projects.map((p) => `<option value="${p.id}" data-left="${Number(p.budget_cents) - Number(p.spent_cents)}" ${String(p.id) === projSel ? 'selected' : ''}>${h(p.name)}${Number(p.budget_cents) > 0 ? ` — ميزانية ${money(p.budget_cents)} ج.م` : ''}</option>`).join('')}` : '<option value="">مفيش مشاريع — الدفعة هتتسجل من غير مشروع</option>'}</select></span></label>
         <div class="field"><span class="field-label">طريقة الدفع</span><div class="method-grid">
           ${Object.entries(METHODS).map(([k, m], i) => `<label class="method-opt"><input type="radio" name="method" value="${k}" ${(isEdit ? methodNow === k : i === 0) ? 'checked' : ''}><span class="method-inner" style="--m:${m.color};--mt:${m.tint}"><span class="method-ico">${icon(m.icon, 'ico')}</span><span class="method-text"><b>${h(m.label)}</b><small>${k === 'cash' ? 'استلم كاش' : k === 'wallet' ? 'محفظة موبايل' : 'تحويل إنستاباي'}</small></span></span></label>`).join('')}
         </div></div>
@@ -2880,7 +2884,7 @@ window.MIZAN = {
       eng: { q: '', from: '', to: '' },
       team: { q: '', trade: 'all' },
     },
-    statementMonth: '', preselect: '', flash: '', route: '/login',
+    statementMonth: '', preselect: '', flash: '', flashWarn: false, route: '/login',
     dataLoaded: false, loginNotice: '', workspaceCode: '', workspace: null,
     adminManagers: [], adminCodes: [], adminTotals: null, adminCodeJustIssued: '', passwordNotice: '',
     photoError: '', photoBusy: false,
@@ -3113,7 +3117,7 @@ window.MIZAN = {
       else { content = Engineer.home(state); }
     }
     const hasTeam = !!(state.user && state.user.role === 'engineer' && (state.engineers || []).length > 0);
-    app.innerHTML = U.shell(state.user, active, content, state.flash, { unread: window.NOTIFY ? window.NOTIFY.state.unread : 0, hasTeam });
+    app.innerHTML = U.shell(state.user, active, content, state.flash, { unread: window.NOTIFY ? window.NOTIFY.state.unread : 0, hasTeam, flashWarn: state.flashWarn });
     if (window.I18N) window.I18N.apply(app);
     if (window.MEDIA) window.MEDIA.hydrate(app);
     bind();
@@ -3282,6 +3286,7 @@ window.MIZAN = {
   function go(route, flashKey) {
     state.formError = '';
     state.flash = flashKey ? (FLASH[flashKey] || '') : '';
+    state.flashWarn = false;
     location.hash = '#' + route;
   }
 
@@ -3773,6 +3778,21 @@ window.MIZAN = {
       const cents = Math.round(amount * 100);
       if (!cents || cents <= 0) { showAlert('اكتب مبلغ صحيح أكبر من صفر.'); return; }
       let overdraftNote = '';
+      let projectNote = '';
+      const projField = payForm.querySelector('select[name=project_id]');
+      if (!editId && projField && projField.value) {
+        const opt = projField.options[projField.selectedIndex];
+        const left = opt && opt.getAttribute('data-left') !== null ? Number(opt.getAttribute('data-left')) : null;
+        if (left !== null && !isNaN(left) && cents > left) {
+          projectNote = left < 0
+            ? 'اتسجلت، بس ميزانية المشروع خلصت: عدّاها بـ ' + U.money(-left) + ' ج.م، والدفعة دي زوّدت.'
+            : 'اتسجلت، بس دي أكبر من باقي ميزانية المشروع (' + U.money(left) + ' ج.م) بـ ' + U.money(cents - left) + ' ج.م.';
+          if (window.MIZAN && window.MIZAN.BLOCK_PROJECT_OVERDRAFT) {
+            showAlert('المبلغ أكبر من باقي ميزانية المشروع (' + U.money(left) + ' ج.م). قلل المبلغ أو زوّد الميزانية.');
+            return;
+          }
+        }
+      }
       const availRaw = payForm.getAttribute('data-float-avail');
       if (!editId && availRaw !== null && availRaw !== '') {
         const avail = Number(availRaw);
@@ -3826,7 +3846,8 @@ window.MIZAN = {
       const pj = await sb.rpc('projects_summary');
       if (!pj.error) { state.projects = pj.data || []; attachProjects(); }
       go('/payments', editId ? 'paymentUpdated' : 'payment');
-      if (overdraftNote) state.flash = overdraftNote;
+      if (overdraftNote) { state.flash = overdraftNote; state.flashWarn = true; }
+      if (projectNote) { state.flash = projectNote; state.flashWarn = true; }
     });
 
     const expForm = document.querySelector('[data-form="expense"]');
