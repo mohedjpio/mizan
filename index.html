@@ -664,6 +664,8 @@ html[data-theme="dark"] .form-sep::after { background: var(--line); }
 .topbar .prefs .btn { flex: none; padding: 0 10px; height: 34px; }
 
 html[data-theme="dark"] .kpi { background: var(--card); }
+html[data-theme="dark"] .pay-card { background: var(--card); border-color: var(--line); }
+html[data-theme="dark"] .pay-card-note { background: #0f1a22; border-color: var(--line-2); color: var(--ink-2); }
 html[data-theme="dark"] .icon-btn { background: #131e27; color: var(--ink-2); }
 html[data-theme="dark"] .quick { background: #131e27; color: var(--ink-2); }
 html[data-theme="dark"] .method-ico { background: #16222c; }
@@ -685,7 +687,14 @@ img.avatar { object-fit: cover; background: var(--line); display: inline-block; 
 
 /* payment proof */
 .proof-thumb { width: 100%; max-height: 220px; object-fit: cover; border-radius: 14px; margin-top: 12px; border: 1px solid var(--line); display: block; }
-.proof-mini { width: 34px; height: 34px; object-fit: cover; border-radius: 9px; border: 1px solid var(--line); }
+.proof-mini { width: 34px; height: 34px; object-fit: cover; border-radius: 9px; border: 1px solid var(--line); display: block; }
+.proof-open { padding: 0; border: 0; background: none; cursor: pointer; display: inline-flex; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
+.proof-open:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.proof-open-lg { display: block; width: 100%; }
+.proof-open-lg .proof-thumb { margin-top: 12px; }
+.lightbox { position: fixed; inset: 0; z-index: 90; background: rgba(9, 11, 16, .74); display: grid; place-items: center; padding: 24px; }
+.lightbox img { max-width: min(560px, 92vw); max-height: 82vh; border-radius: 18px; border: 1px solid var(--line); background: var(--card); display: block; }
+.lightbox-close { position: fixed; top: 18px; inset-inline-end: 18px; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; }
 html[data-theme="dark"] .proof-thumb, html[data-theme="dark"] .proof-mini { border-color: var(--line-2); }
 
 </style>
@@ -1139,7 +1148,12 @@ window.MIZAN = {
 /* ميزان — media: signed URLs for private storage, client-side square compression, uploads */
 (function () {
   const M = window.MIZAN;
-  const sb = window.supabase.createClient(M.SUPABASE_URL, M.SUPABASE_KEY);
+  const sb = () => window.__sb || (window.__sb = window.supabase.createClient(M.SUPABASE_URL, M.SUPABASE_KEY));
+  async function ready() {
+    const c = sb();
+    const { data } = await c.auth.getSession();
+    return { c, session: data && data.session };
+  }
   const memo = {};
   const TTL = 50 * 60 * 1000;
 
@@ -1148,7 +1162,8 @@ window.MIZAN = {
     const k = bucket + '/' + path;
     const hit = memo[k];
     if (hit && Date.now() - hit.at < TTL) return hit.url;
-    const { data } = await sb.storage.from(bucket).createSignedUrl(path, 3600);
+    const { c } = await ready();
+    const { data } = await c.storage.from(bucket).createSignedUrl(path, 3600);
     if (!data || !data.signedUrl) return '';
     memo[k] = { url: data.signedUrl, at: Date.now() };
     return data.signedUrl;
@@ -1168,9 +1183,11 @@ window.MIZAN = {
 
   function forget(bucket, path) { delete memo[bucket + '/' + path]; }
 
-  async function upload(bucket, path, blob) {
-    const { error } = await sb.storage.from(bucket).upload(path, blob, {
-      upsert: true, contentType: 'image/jpeg', cacheControl: '3600',
+  async function upload(bucket, path, blob, opts) {
+    const { c, session } = await ready();
+    if (!session) throw new Error('no session');
+    const { error } = await c.storage.from(bucket).upload(path, blob, {
+      upsert: !!(opts && opts.upsert), contentType: 'image/jpeg', cacheControl: '3600',
     });
     if (error) throw error;
     forget(bucket, path);
@@ -1217,7 +1234,7 @@ window.MIZAN = {
         <div class="row-title">${title}</div>
         <div class="row-meta"><span>${dateTime(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.note && opts.showEngineer ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}</div>
       </div>
-      <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}${p.proof_path ? `<img class="proof-mini" data-media="proofs/${h(p.proof_path)}" alt="إثبات">` : ''}</div>
+      <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}${p.proof_path ? `<button type="button" class="proof-open" data-proof-open="proofs/${h(p.proof_path)}" aria-label="إثبات التحويل"><img class="proof-mini" data-media="proofs/${h(p.proof_path)}" alt="إثبات"></button>` : ''}</div>
     </div>`;
   }
 
@@ -1394,6 +1411,7 @@ window.MIZAN = {
         <div class="field"><span class="field-label">طريقة الدفع</span><div class="method-grid">
           ${Object.entries(METHODS).map(([k, m], i) => `<label class="method-opt"><input type="radio" name="method" value="${k}" ${i === 0 ? 'checked' : ''}><span class="method-inner" style="--m:${m.color};--mt:${m.tint}"><span class="method-ico">${icon(m.icon, 'ico')}</span><span class="method-text"><b>${h(m.label)}</b><small>${k === 'cash' ? 'استلم كاش' : k === 'wallet' ? 'محفظة موبايل' : 'تحويل إنستاباي'}</small></span></span></label>`).join('')}
         </div></div>
+        <label class="field"><span class="field-label">صورة التحويل <small>(مطلوبة للمحفظة وإنستاباي)</small></span><span class="input-wrap">${icon('receipt', 'ico input-ico')}<input type="file" name="proof" accept="image/*" data-proof-input></span><small class="field-hint">سكرين شوت التحويل — المهندس بيشوفها قبل ما يأكد الاستلام.</small></label>
         <label class="field"><span class="field-label">سبب المبلغ <small>(بيظهر للمهندس)</small></span><textarea name="note" rows="3" placeholder="مثال: دفعة أولى عن أعمال التصميم — فيلا سموحة"></textarea></label>
         <div class="meta-line">${icon('calendar', 'ico-xs')}<span>التاريخ والوقت بيتسجلوا تلقائي: <b>${dateTime(new Date())}</b></span></div>
         <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} تسجيل الدفعة</button><a class="btn btn-quiet" href="#/dashboard">إلغاء</a></div>
@@ -1553,7 +1571,7 @@ window.MIZAN = {
       <div class="pay-card-top"><span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
         <div class="pay-card-main"><strong>${moneyHtml(p.amount_cents)}</strong><span class="pay-card-meta">${h(m.label)} · ${dateTime(p.created_at)}</span></div>${statusPill('pending')}</div>
       ${p.note ? `<p class="pay-card-note">${h(p.note)}</p>` : ''}
-      ${p.proof_path ? `<img class="proof-thumb" data-media="proofs/${h(p.proof_path)}" alt="إثبات التحويل">` : ''}
+      ${p.proof_path ? `<button type="button" class="proof-open proof-open-lg" data-proof-open="proofs/${h(p.proof_path)}" aria-label="إثبات التحويل"><img class="proof-thumb" data-media="proofs/${h(p.proof_path)}" alt="إثبات التحويل"></button>` : ''}
       <button class="btn btn-primary btn-block" type="button" data-confirm="${p.id}">${icon('check', 'ico-xs')} تم التأكيد</button>
     </article>`;
   }
@@ -1621,6 +1639,7 @@ window.MIZAN = {
   const U = window.UI;
   const { h, icon, money } = U;
   const sb = window.supabase.createClient(M.SUPABASE_URL, M.SUPABASE_KEY);
+  window.__sb = sb;
   const app = document.getElementById('app');
 
   const state = {
@@ -1934,6 +1953,21 @@ window.MIZAN = {
       location.hash = '#/login';
       render();
     }));
+    document.querySelectorAll('[data-proof-open]').forEach((b) => b.addEventListener('click', async () => {
+      const raw = b.getAttribute('data-proof-open') || '';
+      const idx = raw.indexOf('/');
+      if (idx < 1) return;
+      const url = await window.MEDIA.sign(raw.slice(0, idx), raw.slice(idx + 1));
+      if (!url) return;
+      const box = document.createElement('div');
+      box.className = 'lightbox';
+      box.innerHTML = '<img alt="إثبات التحويل" src="' + url + '"><button type="button" class="lightbox-close" aria-label="إغلاق">×</button>';
+      const close = () => box.remove();
+      box.addEventListener('click', close);
+      document.body.appendChild(box);
+      const btn = box.querySelector('.lightbox-close');
+      if (btn) btn.addEventListener('click', close);
+    }));
     document.querySelectorAll('[data-confirm]').forEach((b) => b.addEventListener('click', async () => {
       const id = b.getAttribute('data-confirm');
       b.disabled = true;
@@ -1981,7 +2015,7 @@ window.MIZAN = {
       try {
         const blob = await window.MEDIA.compress(file, 320, 0.82);
         const path = state.user.id + '/avatar.jpg';
-        await window.MEDIA.upload('avatars', path, blob);
+        await window.MEDIA.upload('avatars', path, blob, { upsert: true });
         const { error } = await sb.from('profiles').update({ avatar_path: path }).eq('id', state.user.id);
         if (error) throw error;
         state.user = Object.assign({}, state.user, { avatar_path: path });
@@ -2137,20 +2171,55 @@ window.MIZAN = {
     const payForm = document.querySelector('[data-form="payment"]');
     if (payForm) payForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      const showAlert = (msg) => {
+        let el = payForm.querySelector('.alert');
+        if (!el) {
+          el = document.createElement('div');
+          el.className = 'alert';
+          el.innerHTML = U.icon('alert', 'ico') + '<div></div>';
+          payForm.insertBefore(el, payForm.firstChild);
+        }
+        const slot = el.querySelector('div');
+        if (slot) slot.textContent = msg;
+        el.scrollIntoView({ block: 'nearest' });
+      };
+      const clearAlert = () => { const el = payForm.querySelector('.alert'); if (el) el.remove(); };
+      clearAlert();
+      state.formError = '';
       const fd = new FormData(payForm);
       const amount = Number(String(fd.get('amount') || '').replace(/,/g, ''));
       const cents = Math.round(amount * 100);
-      if (!cents || cents <= 0) { state.formError = 'اكتب مبلغ صحيح أكبر من صفر.'; render(); return; }
+      if (!cents || cents <= 0) { showAlert('اكتب مبلغ صحيح أكبر من صفر.'); return; }
       const btn = payForm.querySelector('button[type="submit"]');
       const method = String(fd.get('method') || 'cash');
+      const proofFile = fd.get('proof');
+      const hasFile = proofFile && proofFile.size;
+      if (method !== 'cash' && !hasFile) {
+        showAlert('لازم ترفق صورة التحويل مع دفعات المحفظة وإنستاباي.');
+        return;
+      }
       btn.disabled = true;
+      let proofPath = null;
+      if (hasFile) {
+        try {
+          const blob = await window.MEDIA.compress(proofFile, 1000, 0.8);
+          const name = (state.user.workspace_id || 'w') + '/' + crypto.randomUUID() + '.jpg';
+          await window.MEDIA.upload('proofs', name, blob);
+          proofPath = name;
+        } catch (err) {
+          btn.disabled = false;
+          showAlert('مش عارف يرفع صورة التحويل: ' + (err && err.message ? err.message : ''));
+          return;
+        }
+      }
       const { error } = await sb.from('payments').insert({
         engineer_id: fd.get('engineer_id'),
         amount_cents: cents,
         method,
         note: String(fd.get('note') || '').trim() || null,
+        proof_path: proofPath,
       });
-      if (error) { btn.disabled = false; state.formError = 'مش عارف يسجل الدفعة: ' + error.message; render(); return; }
+      if (error) { btn.disabled = false; showAlert('مش عارف يسجل الدفعة: ' + error.message); return; }
       invalidate();
       go('/payments', 'payment');
     });
