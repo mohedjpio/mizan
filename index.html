@@ -2073,10 +2073,28 @@ window.MIZAN = {
       </div>`;
   }
 
+  function teamList(state) {
+    const engs = perEngineer(state).map((e) => Object.assign({}, e, { kind: 'engineer' }));
+    const labs = (state.laborers || []).map((l) => {
+      const list = (state.workEntries || []).filter((w) => String(w.laborer_id) === String(l.id));
+      const total = list.reduce((x, w) => x + Number(w.total_cents || 0), 0);
+      const conf = list.filter((w) => w.status === 'confirmed').reduce((x, w) => x + Number(w.total_cents || 0), 0);
+      return Object.assign({}, l, {
+        kind: 'laborer',
+        total,
+        pending: total - conf,
+        pending_count: list.filter((w) => w.status === 'pending').length,
+        days: list.reduce((x, w) => x + Number(w.days || 0), 0),
+        expenses: 0,
+      });
+    });
+    return engs.concat(labs);
+  }
+
   function engFiltered(state) {
     const f = (state.filters && state.filters.team) || { q: '', trade: 'all' };
     const q = String(f.q || '').trim().toLowerCase();
-    return perEngineer(state).filter((e) => {
+    return teamList(state).filter((e) => {
       if (f.trade && f.trade !== 'all' && (e.trade || '') !== f.trade) return false;
       if (!q) return true;
       return String(e.name || '').toLowerCase().includes(q) || String(e.reg_no || '').includes(q) || String(e.trade || '').toLowerCase().includes(q) || String(e.phone || '').includes(q);
@@ -2085,14 +2103,22 @@ window.MIZAN = {
 
   function engGrid(state, list) {
     if (!list.length) {
-      if (!perEngineer(state).length) return `<div class="card">${empty({ iconName: 'users', title: 'مفيش حد في الفريق لسه', text: 'ضيف أول واحد واديه اسم المستخدم وكلمة المرور.', action: '<a class="btn btn-primary" href="#/engineers/new">إضافة شخص</a>' })}</div>`;
+      if (!teamList(state).length) return `<div class="card">${empty({ iconName: 'users', title: 'مفيش حد في الفريق لسه', text: 'ضيف أول واحد واديه اسم المستخدم وكلمة المرور.', action: '<a class="btn btn-primary" href="#/engineers/new">إضافة شخص</a>' })}</div>`;
       return `<div class="card">${empty({ iconName: 'search', title: 'مفيش نتايج', text: 'جرّب تغيّر البحث أو الصنعة.' })}</div>`;
     }
-    return `<div class="eng-grid">${list.map((e) => `<a class="eng-card" href="#/engineers/${e.id}">
-        <div class="eng-top">${avatar(e.name, 'lg', e.avatar_path ? 'avatars/' + e.avatar_path : '')}<div class="eng-id"><strong>${h(e.name)}</strong><small>${e.trade ? h(e.trade) : 'من غير صنعة'}${e.reg_no ? ' · سجل ' + h(e.reg_no) : ''}</small></div><span class="eng-arrow">${icon('chevron', 'ico')}</span></div>
-        <div class="eng-stats"><div><span>المستلم</span><b>${money(e.total)}</b></div><div><span>معلّق</span><b class="warn">${money(e.pending)}</b></div><div><span>مصروفات</span><b>${money(e.expenses)}</b></div></div>
-        ${e.pending_count ? `<div class="eng-foot">${icon('clock', 'ico-xs')} ${countOf(e.pending_count, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} مستنية تأكيد</div>` : ''}
-      </a>`).join('')}</div>`;
+    return `<div class="eng-grid">${list.map((e) => {
+      const isLab = e.kind === 'laborer';
+      const href = isLab ? '#/laborers/' + e.id : '#/engineers/' + e.id;
+      const sub = isLab ? 'عامل بأجر يومي' + (e.trade ? ' · ' + h(e.trade) : '') : (e.trade ? h(e.trade) : 'من غير صنعة') + (e.reg_no ? ' · سجل ' + h(e.reg_no) : '');
+      const stats = isLab
+        ? `<div><span>الأيام</span><b>${Number(e.days || 0)}</b></div><div><span>اليوميات</span><b>${money(e.total)}</b></div><div><span>معلّق</span><b class="warn">${money(e.pending)}</b></div>`
+        : `<div><span>المستلم</span><b>${money(e.total)}</b></div><div><span>معلّق</span><b class="warn">${money(e.pending)}</b></div><div><span>مصروفات</span><b>${money(e.expenses)}</b></div>`;
+      return `<a class="eng-card" href="${href}">
+        <div class="eng-top">${avatar(e.name, 'lg', e.avatar_path ? 'avatars/' + e.avatar_path : '')}<div class="eng-id"><strong>${h(e.name)}${isLab ? ' <span class="trade-tag">عامل</span>' : ''}</strong><small>${sub}</small></div><span class="eng-arrow">${icon('chevron', 'ico')}</span></div>
+        <div class="eng-stats">${stats}</div>
+        ${e.pending_count ? `<div class="eng-foot">${icon('clock', 'ico-xs')} ${countOf(e.pending_count, ['سجل', 'سجلين', 'سجلات', 'سجل'])} مستني تأكيد</div>` : ''}
+      </a>`;
+    }).join('')}</div>`;
   }
 
   function refreshEngineers(state) {
@@ -2125,9 +2151,10 @@ window.MIZAN = {
       <form class="card form-card" data-form="engineer">
         ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
         <div class="form-grid">
+          <label class="field"><span class="field-label">النوع</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="kind" data-kind-select><option value="engineer" selected>مهندس / صنايعي — بأجر بالمبلغ</option><option value="laborer">عامل — بأجر يومي</option></select></span></label>
           <label class="field"><span class="field-label">الاسم بالكامل</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="name" placeholder="مثال: أحمد حسن" required></span></label>
           <label class="field"><span class="field-label">رقم السجل</span><span class="input-wrap">${icon('receipt', 'ico input-ico')}<input name="reg_no" placeholder="مثال: 1042" required></span></label>
-          <label class="field"><span class="field-label">الصنعة</span><span class="input-wrap">${icon('bag', 'ico input-ico')}<select name="trade" data-trade-select required><option value="" disabled selected>اختار الصنعة</option>${tradeOptions()}</select></span></label>
+          <label class="field"><span class="field-label">الصنعة</span><span class="input-wrap">${icon('bag', 'ico input-ico')}<select name="trade" data-trade-select required><option value="" disabled selected>اختار الصنعة</option>${tradeOptions()}</select><small class="field-hint" data-trade-hint>الصنعة مطلوبة للمهندس والصنيعي.</small></span></label>
           <label class="field"><span class="field-label">رقم الموبايل <small>(اختياري)</small></span><span class="input-wrap">${icon('phone', 'ico input-ico')}<input name="phone" placeholder="01xxxxxxxxx"></span></label>
           <div class="form-sep"><span>بيانات الدخول</span></div>
           <label class="field"><span class="field-label">اسم المستخدم</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="username" placeholder="ahmed.hassan" autocapitalize="none" required></span><small class="field-hint">حروف إنجليزي وأرقام ونقطة، من غير مسافات.</small></label>
@@ -2526,6 +2553,164 @@ window.MIZAN = {
 })();
 
 ;
+/* ميزان — العامل: أجر يومي (work entries). Manager records days, the laborer confirms. */
+(function () {
+  const U = window.UI;
+  const { h, icon, money, moneyHtml, countOf, dateShort, dateTime, avatar, statusPill, pageHead, kpi, empty } = U;
+
+  const days = (v) => {
+    const n = Number(v) || 0;
+    return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(/\.0$/, '');
+  };
+
+  function entriesOf(state, laborerId) {
+    return (state.workEntries || [])
+      .filter((w) => String(w.laborer_id) === String(laborerId))
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  }
+
+  function totals(list) {
+    const sum = (f) => list.reduce((s, x) => s + Number(f(x) || 0), 0);
+    const total = sum((x) => x.total_cents);
+    const confirmed = sum((x) => (x.status === 'confirmed' ? x.total_cents : 0));
+    return {
+      days: sum((x) => x.days),
+      total,
+      confirmed,
+      pending: total - confirmed,
+      pendingCount: list.filter((x) => x.status === 'pending').length,
+      count: list.length,
+    };
+  }
+
+  function row(w, opts) {
+    opts = opts || {};
+    const range = w.from_date ? `${dateShort(w.from_date)}${w.to_date && w.to_date !== w.from_date ? ' → ' + dateShort(w.to_date) : ''}` : dateShort(w.created_at);
+    return `<div class="row work-row">
+      <span class="row-ico" style="--m:#0f766e;--mt:#e6f6f2">${icon('calendar', 'ico')}</span>
+      <div class="row-body">
+        <div class="row-title">${opts.showLaborer ? h(w.laborer_name || 'عامل') : `${days(w.days)} يوم × ${money(w.rate_cents)} ج.م`}</div>
+        <div class="row-meta"><span>${range}</span><span class="dot"></span><span>${opts.showLaborer ? `${days(w.days)} يوم` : h(w.note || 'أيام عمل')}</span>${opts.showLaborer && w.note ? `<span class="dot"></span><span class="row-note">${h(w.note)}</span>` : ''}
+          ${opts.manage && w.status === 'pending' ? `<a class="row-edit" href="#/laborers/${w.laborer_id}/work/${w.id}/edit">تعديل الأيام</a>` : ''}
+        </div>
+      </div>
+      <div class="row-end"><span class="row-amount">${moneyHtml(w.total_cents)}</span>${statusPill(w.status)}${w.proof_path ? `<button type="button" class="proof-open" data-proof-open="proofs/${h(w.proof_path)}" aria-label="إثبات"><img class="proof-mini" data-media="proofs/${h(w.proof_path)}" alt="إثبات"></button>` : ''}</div>
+    </div>`;
+  }
+
+  /* ---------- manager: one laborer ---------- */
+  function detail(state, id) {
+    const p = (state.laborers || []).find((x) => String(x.id) === String(id));
+    if (!p) return empty({ title: 'العامل مش موجود' });
+    const list = entriesOf(state, p.id);
+    const t = totals(list);
+    return `${pageHead({
+      title: p.name,
+      subtitle: p.trade ? p.trade : 'عامل بأجر يومي',
+      actions: `<a class="btn btn-primary" href="#/laborers/${p.id}/work/new">${icon('plus', 'ico-xs')} تسجيل أيام</a><a class="btn btn-quiet" href="#/engineers">${icon('arrow', 'ico-xs')} رجوع</a>`,
+    })}
+      <div class="kpi-grid">
+        ${kpi({ label: 'إجمالي اليوميات', value: moneyHtml(t.total), sub: `${days(t.days)} يوم في ${countOf(t.count, ['سجل', 'سجلين', 'سجلات', 'سجل'])}`, iconName: 'calendar', tone: 'k1' })}
+        ${kpi({ label: 'مؤكد', value: moneyHtml(t.confirmed), sub: 'استلمه العامل', iconName: 'check', tone: 'k3' })}
+        ${kpi({ label: 'مستني تأكيد', value: moneyHtml(t.pending), sub: `${countOf(t.pendingCount, ['سجل', 'سجلين', 'سجلات', 'سجل'])} لسه`, iconName: 'clock', tone: 'k2' })}
+      </div>
+      <section class="card">
+        <div class="card-head"><div><h2 class="card-title">سجلات الأيام</h2><p class="card-sub">كل سجل: عدد الأيام × سعر اليوم = الإجمالي.</p></div><a class="btn btn-quiet btn-sm" href="#/laborers/${p.id}/work/new">${icon('plus', 'ico-xs')} تسجيل أيام</a></div>
+        <div class="rows">${list.length ? list.map((w) => row(w, { manage: true })).join('') : empty({ iconName: 'calendar', title: 'مفيش أيام مسجلة لسه', text: 'سجّل أول عدد أيام وسعر اليوم، والعامل هيأكد الاستلام من صفحته.', action: `<a class="btn btn-primary btn-sm" href="#/laborers/${p.id}/work/new">تسجيل أيام</a>` })}</div>
+      </section>`;
+  }
+
+  /* ---------- manager: record / edit days ---------- */
+  function workForm(state, laborerId, entry) {
+    const p = (state.laborers || []).find((x) => String(x.id) === String(laborerId));
+    if (!p) return empty({ title: 'العامل مش موجود' });
+    const isEdit = !!entry;
+    const today = new Date().toISOString().slice(0, 10);
+    const d = entry ? days(entry.days) : '';
+    const r = entry ? (Number(entry.rate_cents) / 100).toFixed(2).replace(/\.00$/, '') : '';
+    return `${pageHead({
+      title: isEdit ? 'تعديل الأيام' : 'تسجيل أيام عمل',
+      subtitle: isEdit ? 'عدّل عدد الأيام أو سعر اليوم قبل ما العامل يأكد.' : `${p.name} — الأيام هتفضل "مستني تأكيد" لحد ما العامل يأكد من صفحته.`,
+      actions: `<a class="btn btn-quiet" href="#/laborers/${p.id}">${icon('arrow', 'ico-xs')} رجوع</a>`,
+    })}
+      <form class="card form-card" data-form="work" data-laborer="${p.id}"${isEdit ? ` data-entry="${entry.id}" data-proof-path="${h(entry.proof_path || '')}"` : ''}>
+        ${state.formError ? `<div class="alert">${icon('alert', 'ico')}<div>${h(state.formError)}</div></div>` : ''}
+        <div class="form-grid">
+          <label class="field"><span class="field-label">عدد الأيام</span><span class="input-wrap">${icon('calendar', 'ico input-ico')}<input name="days" inputmode="decimal" placeholder="مثال: 6" value="${h(d)}" required></span></label>
+          <label class="field"><span class="field-label">سعر اليوم (ج.م)</span><span class="input-wrap">${icon('cash', 'ico input-ico')}<input name="rate" inputmode="decimal" placeholder="مثال: 350" value="${h(r)}" required></span></label>
+          <label class="field"><span class="field-label">من تاريخ <small>(اختياري)</small></span><span class="input-wrap">${icon('calendar', 'ico input-ico')}<input type="date" name="from_date" value="${h(entry && entry.from_date ? entry.from_date : today)}"></span></label>
+          <label class="field"><span class="field-label">إلى تاريخ <small>(اختياري)</small></span><span class="input-wrap">${icon('calendar', 'ico input-ico')}<input type="date" name="to_date" value="${h(entry && entry.to_date ? entry.to_date : today)}"></span></label>
+        </div>
+        <div class="work-total" data-work-total>الإجمالي: —</div>
+        <label class="field"><span class="field-label">صورة إثبات <small>(اختيارية)</small></span>${isEdit && entry.proof_path ? `<button type="button" class="proof-open proof-open-lg" data-proof-open="proofs/${h(entry.proof_path)}" aria-label="الإثبات"><img class="proof-thumb" data-media="proofs/${h(entry.proof_path)}" alt="إثبات"></button>` : ''}<span class="input-wrap">${icon('receipt', 'ico input-ico')}<input type="file" name="proof" accept="image/*" data-proof-input></span></label>
+        <label class="field"><span class="field-label">ملاحظة <small>(بتظهر للعامل)</small></span><textarea name="note" rows="2" placeholder="مثال: أيام الأسبوع الأول — موقع سموحة">${entry && entry.note ? h(entry.note) : ''}</textarea></label>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} ${isEdit ? 'حفظ التعديل' : 'تسجيل الأيام'}</button><a class="btn btn-quiet" href="#/laborers/${p.id}">إلغاء</a></div>
+      </form>`;
+  }
+
+  /* ---------- laborer's own screens ---------- */
+  function home(state) {
+    const list = (state.workEntries || []).slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const t = totals(list);
+    const pending = list.filter((x) => x.status === 'pending');
+    const confirmed = list.filter((x) => x.status === 'confirmed');
+    return `${pageHead({ title: `أهلاً، ${state.user.name.split(' ')[0]}`, subtitle: 'أيامك ويومياتك — أكّد الاستلام أول ما تستلم.' })}
+      <section class="hero">
+        <div class="hero-row"><span class="hero-label">إجمالي اليوميات</span></div>
+        <div class="amount"><b>${money(t.total)}</b><span>ج.م</span></div>
+        <div class="hero-split"><span><i class="k teal"></i> مؤكد <b>${money(t.confirmed)}</b></span><span class="sep"></span><span><i class="k orange"></i> مستني <b>${money(t.pending)}</b></span></div>
+      </section>
+      ${pending.length ? `<section class="card"><div class="card-head"><div><h2 class="card-title">مستني تأكيد</h2><p class="card-sub">${countOf(pending.length, ['سجل', 'سجلين', 'سجلات', 'سجل'])} — راجع الأيام وأكّد الاستلام.</p></div></div>
+        <div class="pay-cards">${pending.map((w) => `<article class="pay-card">
+          <div class="pay-card-top"><span class="row-ico" style="--m:#0f766e;--mt:#e6f6f2">${icon('calendar', 'ico')}</span>
+            <div class="pay-card-main"><strong>${moneyHtml(w.total_cents)}</strong><span class="pay-card-meta">${days(w.days)} يوم × ${money(w.rate_cents)} ج.م · ${dateShort(w.from_date || w.created_at)}</span></div>${statusPill('pending')}</div>
+          ${w.note ? `<p class="pay-card-note">${h(w.note)}</p>` : ''}
+          ${w.proof_path ? `<button type="button" class="proof-open proof-open-lg" data-proof-open="proofs/${h(w.proof_path)}" aria-label="إثبات"><img class="proof-thumb" data-media="proofs/${h(w.proof_path)}" alt="إثبات"></button>` : ''}
+          <button class="btn btn-primary btn-block" type="button" data-confirm-work="${w.id}">${icon('check', 'ico-xs')} تم التأكيد</button>
+        </article>`).join('')}</div></section>` : ''}
+      <section class="card"><div class="card-head"><div><h2 class="card-title">سجل الأيام</h2><p class="card-sub">${countOf(list.length, ['سجل', 'سجلين', 'سجلات', 'سجل'])}</p></div></div>
+        <div class="rows">${list.length ? list.map((w) => row(w, {})).join('') : empty({ iconName: 'calendar', title: 'مفيش أيام مسجلة لسه', text: 'لما مدير المشروع يسجل أيامك هتظهر هنا.' })}</div>
+      </section>
+      ${confirmed.length ? '' : ''}`;
+  }
+
+  function statement(state, p, list) {
+    const t = totals(list);
+    const month = state.statementMonth || new Date().toISOString().slice(0, 7);
+    const inMonth = list.filter((w) => String(w.from_date || w.created_at).slice(0, 7) === month);
+    const mt = totals(inMonth);
+    const rowsHtml = inMonth.length
+      ? inMonth.map((w) => `<div class="trow stmt-row"><span>${dateShort(w.from_date || w.created_at)}</span><span>${days(w.days)}</span><span>${money(w.rate_cents)}</span><span>${money(w.total_cents)}</span><span>${w.status === 'confirmed' ? 'مؤكد' : 'مستني'}</span></div>`).join('')
+      : '<div class="trow stmt-row"><span>—</span><span>—</span><span>—</span><span>—</span><span>مفيش أيام</span></div>';
+    return `<section class="card statement">
+        <div class="statement-head">
+          <div class="statement-brand"><img src="./favicon.svg" width="38" height="38" alt="ميزان"><div><strong>ميزان</strong><span>حسابات الفريق</span></div></div>
+          <div class="statement-title"><h2>بيان يوميات عامل</h2><p>${h(U.dateShort(new Date()))}</p></div>
+        </div>
+        <div class="statement-meta">
+          <div><span>العامل</span><b>${h(p.name)}</b></div>
+          <div><span>النوع</span><b>عامل بأجر يومي</b></div>
+          <div><span>الشهر</span><b>${h(month)}</b></div>
+        </div>
+        <div class="statement-kpis">
+          <div><span>أيام الشهر</span><b>${days(mt.days)}</b></div>
+          <div><span>إجمالي الشهر</span><b>${money(mt.total)} ج.م</b></div>
+          <div><span>مؤكد</span><b class="ok">${money(mt.confirmed)} ج.م</b></div>
+          <div><span>مستني تأكيد</span><b class="warn">${money(mt.pending)} ج.م</b></div>
+        </div>
+        <h3 class="statement-h">تفصيل الأيام</h3>
+        <div class="table statement-table">
+          <div class="thead"><span>التاريخ</span><span>الأيام</span><span>سعر اليوم</span><span>الإجمالي</span><span>الحالة</span></div>
+          ${rowsHtml}
+        </div>
+        <div class="statement-foot">الإجمالي الكلي: ${days(t.days)} يوم — ${money(t.total)} ج.م · مؤكد ${money(t.confirmed)} ج.م · مستني ${money(t.pending)} ج.م</div>
+      </section>`;
+  }
+
+  window.LABOR = { row, detail, workForm, home, statement, entriesOf, totals, days };
+})();
+
+;
 /* ميزان — boot, auth, router, data and actions */
 (function () {
   const M = window.MIZAN;
@@ -2536,7 +2721,7 @@ window.MIZAN = {
   const app = document.getElementById('app');
 
   const state = {
-    user: null, engineers: [], payments: [], expenses: [],
+    user: null, engineers: [], laborers: [], workEntries: [], payments: [], expenses: [],
     filters: {
       payments: { status: 'all', method: 'all', q: '', from: '', to: '', trade: 'all' },
       expenses: { q: '', from: '', to: '' },
@@ -2579,7 +2764,7 @@ window.MIZAN = {
     if (!state.user) return;
     try {
       sessionStorage.setItem(DATA_KEY + state.user.id, JSON.stringify({
-        workspace: state.workspace, engineers: state.engineers, payments: state.payments, expenses: state.expenses,
+        workspace: state.workspace, engineers: state.engineers, laborers: state.laborers, workEntries: state.workEntries, payments: state.payments, expenses: state.expenses,
         adminManagers: state.adminManagers, adminCodes: state.adminCodes, adminTotals: state.adminTotals,
       }));
     } catch (e) {}
@@ -2723,8 +2908,18 @@ window.MIZAN = {
     } else if (mgr) {
       if (r === '/engineers') { active = 'engineers'; content = Manager.engineers(state); }
       else if (r === '/engineers/new') { active = 'engineers'; content = Manager.engineerForm(state, state.formError); }
-      else if (r.startsWith('/engineers/') && r.endsWith('/statement')) { active = 'engineers'; content = Manager.statement(state, r.split('/')[2]); }
-      else if (r.startsWith('/engineers/')) { active = 'engineers'; content = Manager.engineerDetail(state, r.split('/')[2]); }
+      else if (r.startsWith('/engineers/') && r.endsWith('/statement')) {
+        active = 'engineers';
+        const sid = r.split('/')[2];
+        const lab = (state.laborers || []).find((x) => String(x.id) === String(sid));
+        content = lab ? LABOR.statement(state, lab, LABOR.entriesOf(state, sid)) : Manager.statement(state, sid);
+      }
+      else if (r.startsWith('/engineers/')) {
+        active = 'engineers';
+        const pid = r.split('/')[2];
+        const lab = (state.laborers || []).find((x) => String(x.id) === String(pid));
+        content = lab ? LABOR.detail(state, pid) : Manager.engineerDetail(state, pid);
+      }
       else if (r === '/payments/new') { active = 'payments'; content = Manager.paymentForm(state, state.formError); }
       else if (r.startsWith('/payments/') && r.endsWith('/edit')) {
         active = 'payments';
@@ -2736,7 +2931,14 @@ window.MIZAN = {
       else if (r === '/analytics') { active = 'analytics'; content = Manager.analytics(state); }
       else if (r === '/expenses') { active = 'expenses'; content = Manager.expenses(state); }
       else if (r === '/notifications') { active = 'notifications'; content = window.NOTIFY.page(); }
+      else if (r.startsWith('/laborers/') && r.endsWith('/work/new')) { active = 'engineers'; content = LABOR.workForm(state, r.split('/')[2]); }
+      else if (r.startsWith('/laborers/') && r.endsWith('/edit')) { active = 'engineers'; content = (function () { const parts = r.split('/'); const entry = (state.workEntries || []).find((x) => String(x.id) === String(parts[4])); return entry ? LABOR.workForm(state, parts[2], entry) : LABOR.detail(state, parts[2]); })(); }
+      else if (r.startsWith('/laborers/')) { active = 'engineers'; content = LABOR.detail(state, r.split('/')[2]); }
       else { content = Manager.dashboard(state); }
+    } else if (state.user && state.user.role === 'laborer') {
+      active = 'home';
+      if (r === '/notifications') { active = 'notifications'; content = window.NOTIFY.page(); }
+      else { content = LABOR.home(state); }
     } else {
       active = 'home';
       if (r === '/me/payments') { active = 'payments'; content = Engineer.payments(state); }
@@ -2760,12 +2962,18 @@ window.MIZAN = {
     if (d.adminTotals) state.adminTotals = d.adminTotals;
     if (state.user && (state.user.role === 'manager' || state.user.role === 'super_admin')) {
       state.engineers = d.engineers || [];
+      state.laborers = d.laborers || [];
+      const lnames = {};
+      state.laborers.forEach((x) => { lnames[x.id] = x.name; });
+      state.workEntries = (d.work_entries || []).map((w) => Object.assign({}, w, { laborer_name: lnames[w.laborer_id] || '' }));
       const names = {};
       const avs = {};
       const trades = {};
       state.engineers.forEach((e) => { names[e.id] = e.name; avs[e.id] = e.avatar_path || ''; trades[e.id] = e.trade || ''; });
       state.payments = (d.payments || []).map((p) => Object.assign({}, p, { engineer_name: names[p.engineer_id] || '', engineer_avatar: avs[p.engineer_id] || '', engineer_trade: trades[p.engineer_id] || '' }));
       state.expenses = (d.expenses || []).map((e) => Object.assign({}, e, { engineer_name: names[e.engineer_id] || '', engineer_trade: trades[e.engineer_id] || '' }));
+    } else if (state.user && state.user.role === 'laborer') {
+      state.workEntries = d.work_entries || [];
     } else {
       state.engineers = [];
       state.payments = d.payments || [];
@@ -2799,7 +3007,8 @@ window.MIZAN = {
     if (!state.user) return;
     if (state.dataLoaded && !force) return;
     const isAdmin = state.user.role === 'super_admin';
-    const fn = (state.user.role === 'manager' || isAdmin) ? 'manager_data' : 'engineer_data';
+    const fn = (state.user.role === 'manager' || isAdmin) ? 'manager_data'
+      : (state.user.role === 'laborer' ? 'laborer_data' : 'engineer_data');
     const [{ data, error }] = await Promise.all([
       sb.rpc(fn),
       isAdmin ? loadAdmin() : Promise.resolve(null),
@@ -3039,6 +3248,88 @@ window.MIZAN = {
       state.filters.payments.trade = sel.value;
       Manager.refreshPayments(state);
     }));
+    const wf = document.querySelector('[data-form="work"]');
+    if (wf) {
+      const calc = () => {
+        const d = Number(String((wf.querySelector('[name=days]') || {}).value || '').replace(',', '.'));
+        const rt = Number(String((wf.querySelector('[name=rate]') || {}).value || '').replace(/,/g, ''));
+        const out = wf.querySelector('[data-work-total]');
+        if (out) out.textContent = (d > 0 && rt > 0) ? `الإجمالي: ${U.money(Math.round(d * rt * 100))} ج.م` : 'الإجمالي: —';
+      };
+      wf.querySelectorAll('[name=days],[name=rate]').forEach((i) => i.addEventListener('input', calc));
+      calc();
+      wf.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(wf);
+        const laborerId = wf.getAttribute('data-laborer');
+        const entryId = wf.getAttribute('data-entry') || '';
+        const d = Number(String(fd.get('days') || '').replace(',', '.'));
+        const rate = Math.round(Number(String(fd.get('rate') || '').replace(/,/g, '')) * 100);
+        if (!d || d <= 0) { state.formError = 'اكتب عدد أيام صحيح.'; render(); return; }
+        if (!rate || rate <= 0) { state.formError = 'اكتب سعر يوم صحيح.'; render(); return; }
+        const btn = wf.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        let proofPath = wf.getAttribute('data-proof-path') || null;
+        const file = fd.get('proof');
+        if (file && file.size) {
+          try {
+            const blob = await window.MEDIA.compress(file, 1400, 0.82, { square: false });
+            const name = (state.user.workspace_id || 'w') + '/' + crypto.randomUUID() + '.jpg';
+            await window.MEDIA.upload('proofs', name, blob);
+            proofPath = name;
+          } catch (err) {
+            btn.disabled = false;
+            state.formError = 'مش عارف يرفع الصورة: ' + (err && err.message ? err.message : '');
+            render();
+            return;
+          }
+        }
+        const row = {
+          laborer_id: laborerId,
+          days: d,
+          rate_cents: rate,
+          from_date: String(fd.get('from_date') || '') || null,
+          to_date: String(fd.get('to_date') || '') || null,
+          note: String(fd.get('note') || '').trim() || null,
+          proof_path: proofPath,
+        };
+        const q = entryId ? sb.from('work_entries').update(row).eq('id', entryId) : sb.from('work_entries').insert(row);
+        const { error } = await q;
+        if (error) { btn.disabled = false; state.formError = 'مش عارف يحفظ: ' + error.message; render(); return; }
+        if (window.PUSH) window.PUSH.flush();
+        invalidate();
+        go('/laborers/' + laborerId, entryId ? '' : '');
+      });
+    }
+
+    document.querySelectorAll('[data-confirm-work]').forEach((b) => b.addEventListener('click', async () => {
+      const id = b.getAttribute('data-confirm-work');
+      b.disabled = true;
+      const now = new Date().toISOString();
+      const { error } = await sb.from('work_entries').update({ status: 'confirmed', confirmed_at: now }).eq('id', id);
+      if (error) { b.disabled = false; state.formError = 'مش عارف يأكد: ' + error.message; render(); return; }
+      state.workEntries = (state.workEntries || []).map((w) => (String(w.id) === String(id) ? Object.assign({}, w, { status: 'confirmed', confirmed_at: now }) : w));
+      saveData();
+      state.flash = 'تم تأكيد استلام اليومية.';
+      if (window.PUSH) window.PUSH.flush();
+      render();
+    }));
+
+    const kindSel = document.querySelector('[data-kind-select]');
+    if (kindSel) {
+      const tradeField = document.querySelector('[data-trade-select]');
+      const hint = document.querySelector('[data-trade-hint]');
+      const syncKind = () => {
+        const isLab = kindSel.value === 'laborer';
+        if (tradeField) tradeField.required = !isLab;
+        if (hint) hint.textContent = isLab ? 'الصنعة اختيارية للعامل.' : 'الصنعة مطلوبة للمهندس والصنيعي.';
+        const reg = document.querySelector('[data-form=engineer] [name=reg_no]');
+        if (reg) reg.required = !isLab;
+      };
+      kindSel.addEventListener('change', syncKind);
+      syncKind();
+    }
+
     const tradeForm = document.querySelector('[data-form="trade"]');
     if (tradeForm) tradeForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -3360,8 +3651,9 @@ window.MIZAN = {
         username: String(fd.get('username') || '').trim().toLowerCase(),
         password: String(fd.get('password') || ''),
         trade: String(fd.get('trade') || '').trim(),
+        kind: String(fd.get('kind') || 'engineer'),
       };
-      if (!payload.trade) { state.formError = 'اختار الصنعة الأول.'; render(); return; }
+      if (payload.kind !== 'laborer' && !payload.trade) { state.formError = 'اختار الصنعة الأول.'; render(); return; }
       const btn = engForm.querySelector('button[type="submit"]');
       btn.disabled = true;
       const { data: { session } } = await sb.auth.getSession();
