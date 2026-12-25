@@ -851,6 +851,7 @@ html[data-theme="dark"] .date-field { background: var(--card); }
 .proj-bar i { display: block; height: 100%; background: var(--green); border-radius: 99px; }
 .proj-bar i.over { background: var(--amber); }
 .proj-cap { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; color: var(--muted); padding-top: 6px; flex-wrap: wrap; }
+.proj-tag { display: inline-flex; align-items: center; gap: 3px; color: var(--green); font-weight: 600; }
 
 </style>
 <script src="./supabase.js"></script>
@@ -1645,16 +1646,16 @@ window.MIZAN = {
   }
 
   function payments(list, scope) {
-    const rows = [['التاريخ', 'الوقت', 'الاسم', 'الصنعة', 'المبلغ (ج.م)', 'طريقة الدفع', 'الحالة', 'ملاحظة', 'تاريخ التأكيد']];
+    const rows = [['التاريخ', 'الوقت', 'الاسم', 'الصنعة', 'المشروع', 'المبلغ (ج.م)', 'طريقة الدفع', 'الحالة', 'ملاحظة', 'تاريخ التأكيد']];
     list.forEach((p) => {
       rows.push([
-        dateOf(p.created_at), timeOf(p.created_at), p.engineer_name || '', p.engineer_trade || '', moneyOf(p.amount_cents),
+        dateOf(p.created_at), timeOf(p.created_at), p.engineer_name || '', p.engineer_trade || '', p.project_name || '', moneyOf(p.amount_cents),
         METHODS[p.method] || p.method || '', STATUS[p.status] || p.status || '', p.note || '',
         p.confirmed_at ? dateOf(p.confirmed_at) : '',
       ]);
     });
     const total = list.reduce((s, p) => s + Number(p.amount_cents || 0), 0);
-    rows.push(['', '', '', 'الإجمالي', moneyOf(total), '', '', '', '']);
+    rows.push(['', '', '', '', 'الإجمالي', moneyOf(total), '', '', '', '']);
     download(rows, 'mizan-payments-' + (scope || 'all') + '-' + stamp(new Date()) + '.csv');
     return list.length;
   }
@@ -2007,7 +2008,7 @@ window.MIZAN = {
       <span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
       <div class="row-body">
         <div class="row-title row-title-av">${opts.showEngineer ? avatar(p.engineer_name || '؟', 'xs', p.engineer_avatar ? 'avatars/' + p.engineer_avatar : '') : ''}<span>${title}</span>${opts.showEngineer ? tradeTag(p.engineer_trade) : ''}</div>
-        <div class="row-meta"><span>${dateTime(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.note && opts.showEngineer ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}${opts.showEngineer ? `<a class="row-edit" href="#/payments/${p.id}/edit">تعديل</a>` : ''}</div>
+        <div class="row-meta"><span>${dateTime(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.project_name ? `<span class="dot"></span><span class="proj-tag">${icon('grid', 'ico-xs')} ${h(p.project_name)}</span>` : ''}${p.note && opts.showEngineer ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}${opts.showEngineer ? `<a class="row-edit" href="#/payments/${p.id}/edit">تعديل</a>` : ''}</div>
       </div>
       <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}${p.proof_path ? `<button type="button" class="proof-open" data-proof-open="proofs/${h(p.proof_path)}" aria-label="إثبات التحويل"><img class="proof-mini" data-media="proofs/${h(p.proof_path)}" alt="إثبات"></button>` : ''}</div>
     </div>`;
@@ -2425,7 +2426,7 @@ window.MIZAN = {
       ? byMethod.map((m) => `<div class="stmt-m"><span class="legend-dot" style="background:${m.color}"></span><span>${h(m.label)}</span><b>${money(m.value)} ج.م</b></div>`).join('')
       : '<p class="stmt-empty">مفيش دفعات في الشهر ده.</p>';
     const payTable = pays.length
-      ? pays.map((p) => `<div class="trow stmt-row"><span>${dateShort(p.created_at)}</span><span>${money(p.amount_cents)}</span><span>${h((METHODS[p.method] || {}).label || p.method)}</span><span>${p.status === 'confirmed' ? 'مؤكد' : 'مستني'}</span><span class="stmt-note">${h(p.note || '—')}</span></div>`).join('')
+      ? pays.map((p) => `<div class="trow stmt-row"><span>${dateShort(p.created_at)}</span><span>${money(p.amount_cents)}</span><span>${h((METHODS[p.method] || {}).label || p.method)}</span><span>${p.status === 'confirmed' ? 'مؤكد' : 'مستني'}</span><span class="stmt-note">${h((p.project_name ? p.project_name + ' — ' : '') + (p.note || '—'))}</span></div>`).join('')
       : '<div class="trow stmt-row"><span>—</span><span>—</span><span>—</span><span>—</span><span class="stmt-note">مفيش دفعات</span></div>';
     return `<div class="no-print">${pageHead({ title: 'بيان حساب', subtitle: eng.name + ' — ' + monthLabel(month), actions: `<a class="btn btn-quiet" href="#/engineers/${eng.id}">${icon('arrow', 'ico-xs')} رجوع للمهندس</a>` })}</div>
       <section class="card statement">
@@ -2910,6 +2911,12 @@ window.MIZAN = {
   function clearProfileCache() {
     try { localStorage.removeItem(PROFILE_KEY); } catch (e) {}
   }
+  function attachProjects() {
+    const map = {};
+    (state.projects || []).forEach((pr) => { map[pr.id] = pr.name; });
+    (state.payments || []).forEach((pay) => { pay.project_name = pay.project_id ? (map[pay.project_id] || '') : ''; });
+  }
+
   function saveData() {
     if (!state.user) return;
     try {
@@ -3150,6 +3157,7 @@ window.MIZAN = {
       state.expenses = d.expenses || [];
     }
     state.dataLoaded = true;
+    attachProjects();
     saveData();
   }
 
@@ -3200,7 +3208,7 @@ window.MIZAN = {
       return;
     }
     applyData(data || {});
-    if (projRes && !projRes.error) { state.projects = projRes.data || []; saveData(); }
+    if (projRes && !projRes.error) { state.projects = projRes.data || []; attachProjects(); saveData(); }
   }
 
   async function loadAdmin() {
@@ -3812,7 +3820,7 @@ window.MIZAN = {
       if (window.PUSH) window.PUSH.flush();
       invalidate();
       const pj = await sb.rpc('projects_summary');
-      if (!pj.error) state.projects = pj.data || [];
+      if (!pj.error) { state.projects = pj.data || []; attachProjects(); }
       go('/payments', editId ? 'paymentUpdated' : 'payment');
       if (overdraftNote) state.flash = overdraftNote;
     });
