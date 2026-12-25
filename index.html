@@ -2014,9 +2014,14 @@ window.MIZAN = {
     parseRoute();
     const publicRoute = !state.user;
     const signupOpen = !!M.SIGNUP_ENABLED;
-    if (publicRoute && state.route !== '/login' && !(state.route === '/signup' && signupOpen)) { state.route = '/login'; }
+    let target = null;
+    if (publicRoute && state.route !== '/login' && !(state.route === '/signup' && signupOpen)) { target = '/login'; }
     if (!publicRoute && (state.route === '/login' || state.route === '/signup')) {
-      state.route = state.user.role === 'super_admin' ? '/admin' : (state.user.role === 'manager' ? '/dashboard' : '/me');
+      target = state.user.role === 'super_admin' ? '/admin' : (state.user.role === 'manager' ? '/dashboard' : '/me');
+    }
+    if (target) {
+      state.route = target;
+      try { history.replaceState(null, '', '#' + target); } catch (e) { location.hash = '#' + target; }
     }
     if (state.user) await loadData();
     render();
