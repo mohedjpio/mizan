@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f4f7f9">
 <title>ميزان · حسابات الفريق</title>
-<meta name="theme-color" content="#0b2027">
+<meta name="theme-color" content="#0A3B2C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ميزان">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./favicon.ico" sizes="any">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./icon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="preconnect" href="https://qnisitvzwaebmcqjjqfc.supabase.co" crossorigin>
@@ -115,6 +117,12 @@ input, select, textarea { font-family: inherit; font-size: inherit; }
 }
 .brand-mark.sm { width: 32px; height: 32px; border-radius: 10px; }
 .brand-mark.lg { width: 52px; height: 52px; border-radius: 16px; }
+.brand-logo { width: 40px; height: 40px; border-radius: 12px; display: block; flex: none; }
+.brand-logo.sm { width: 28px; height: 28px; border-radius: 9px; }
+.brand-logo.lg { width: 56px; height: 56px; border-radius: 17px; }
+html[data-theme="dark"] .brand-logo { box-shadow: 0 0 0 1px rgba(255, 255, 255, .18); }
+.auth-mini-brand .brand-logo { width: 34px; height: 34px; border-radius: 11px; }
+.auth-logo .brand-logo { width: 60px; height: 60px; border-radius: 18px; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.25; }
 .brand-text strong { font-size: 18px; font-weight: 800; letter-spacing: .2px; }
 .brand-text small { font-size: 11.5px; color: #7fa8a4; }
@@ -859,7 +867,7 @@ window.MIZAN = {
     return `
     <div class="shell has-shell">
       <aside class="sidebar">
-        <a class="brand" href="${home}"><span class="brand-mark">${icon('scale', 'ico')}</span>
+        <a class="brand" href="${home}"><img class="brand-logo" src="./favicon.svg" alt="ميزان" width="40" height="40">
           <span class="brand-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></a>
         <nav class="nav">${nav.map((i) => `<a class="nav-link ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
         <div class="sidebar-foot">
@@ -868,7 +876,7 @@ window.MIZAN = {
       </aside>
       <div class="main">
         <header class="topbar">
-          <a class="topbar-brand" href="${home}"><span class="brand-mark sm">${icon('scale', 'ico-xs')}</span><strong>ميزان</strong></a>
+          <a class="topbar-brand" href="${home}"><img class="brand-logo sm" src="./favicon.svg" alt="ميزان" width="28" height="28"><strong>ميزان</strong></a>
           <span class="topbar-spacer"></span>
         </header>
         <main class="page">
@@ -1795,7 +1803,7 @@ window.MIZAN = {
   const loginView = (error, notice) => `
     <div class="auth-shell">
       <section class="auth-brand"><div class="auth-brand-inner">
-        <div class="auth-logo"><span class="brand-mark lg">${icon('scale', 'ico')}</span><span class="auth-logo-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
+        <div class="auth-logo"><img class="brand-logo lg" src="./favicon.svg" alt="ميزان" width="56" height="56"><span class="auth-logo-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
         <h2>كل جنيه مسجّل،<br>وكل دفعة متأكدة.</h2>
         <p class="auth-lead">سجّل مدفوعات المهندسين بطريقتها، والمهندس نفسه يأكد الاستلام من صفحته. الحساب واضح للطرفين.</p>
         <ul class="auth-list">
@@ -1806,7 +1814,7 @@ window.MIZAN = {
         <div class="auth-foot">ميزان · بيانات محفوظة على Supabase</div>
       </div></section>
       <section class="auth-form-wrap"><div class="auth-card">
-        <div class="auth-card-head"><div class="auth-mini-brand"><span class="brand-mark sm">${icon('scale', 'ico-xs')}</span><span class="auth-mini-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
+        <div class="auth-card-head"><div class="auth-mini-brand"><img class="brand-logo sm" src="./favicon.svg" alt="ميزان" width="28" height="28"><span class="auth-mini-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
           <h1>تسجيل الدخول</h1><p>ادخل باسم المستخدم وكلمة المرور اللي جالك من مدير المشروع.</p>${state.workspaceCode ? `<p class="auth-hint">مساحة العمل: <b dir="ltr">${h(state.workspaceCode)}</b></p>` : ''}</div>
         ${notice ? `<div class="flash flash-inline">${icon('check', 'ico')}<span>${h(notice)}</span></div>` : ''}
         ${error ? `<div class="alert">${icon('alert', 'ico')}<span>${h(error)}</span></div>` : ''}
@@ -1822,7 +1830,7 @@ window.MIZAN = {
   const signupView = (error) => `
     <div class="auth-shell">
       <section class="auth-brand"><div class="auth-brand-inner">
-        <div class="auth-logo"><span class="brand-mark lg">${icon('scale', 'ico')}</span><span class="auth-logo-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
+        <div class="auth-logo"><img class="brand-logo lg" src="./favicon.svg" alt="ميزان" width="56" height="56"><span class="auth-logo-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
         <h2>حساب مدير جديد،<br>بكود الدخول بس.</h2>
         <p class="auth-lead">التسجيل هنا للمدرين فقط. من غير كود الدخول الصحيح الحساب مش بيتعمل.</p>
         <ul class="auth-list">
@@ -1833,7 +1841,7 @@ window.MIZAN = {
         <div class="auth-foot">ميزان · بيانات محفوظة على Supabase</div>
       </div></section>
       <section class="auth-form-wrap"><div class="auth-card">
-        <div class="auth-card-head"><div class="auth-mini-brand"><span class="brand-mark sm">${icon('scale', 'ico-xs')}</span><span class="auth-mini-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
+        <div class="auth-card-head"><div class="auth-mini-brand"><img class="brand-logo sm" src="./favicon.svg" alt="ميزان" width="28" height="28"><span class="auth-mini-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></div>
           <h1>إنشاء حساب مدير</h1><p>اعمل حسابك وابدأ تضيف مهندسينك ومدفوعاتك في مساحة خاصة بيك.</p></div>
         ${error ? `<div class="alert">${icon('alert', 'ico')}<span>${h(error)}</span></div>` : ''}
         <form class="form" data-form="signup">
