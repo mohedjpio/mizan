@@ -971,6 +971,11 @@ window.MIZAN = {
     { href: '#/me/expenses', label: 'المصروفات', icon: 'bag', key: 'expenses' },
     { href: '#/settings', label: 'الإعدادات', icon: 'settings', key: 'settings' },
   ];
+  const ENGINEER_NAV_SOLO = [
+    { href: '#/me', label: 'الرئيسية', icon: 'home', key: 'home' },
+    { href: '#/me/payments', label: 'الدفعات', icon: 'receipt', key: 'payments' },
+    { href: '#/settings', label: 'الإعدادات', icon: 'settings', key: 'settings' },
+  ];
 
   const prefs = () => ({
     prefTheme: (document.documentElement.getAttribute('data-theme') || 'light'),
@@ -989,10 +994,11 @@ window.MIZAN = {
       { href: '#/me', label: 'الرئيسية', icon: 'home', key: 'home' },
       { href: '#/settings', label: 'الإعدادات', icon: 'settings', key: 'settings' },
     ];
-    const nav = isAdmin ? ADMIN_NAV.concat(MANAGER_NAV) : (isManager ? MANAGER_NAV : (isLaborer ? LABORER_NAV : ENGINEER_NAV));
+    const hasTeam = !!(opts && opts.hasTeam);
+    const nav = isAdmin ? ADMIN_NAV.concat(MANAGER_NAV) : (isManager ? MANAGER_NAV : (isLaborer ? LABORER_NAV : (hasTeam ? ENGINEER_NAV : ENGINEER_NAV_SOLO)));
     const role = isAdmin ? 'مسؤول التطبيق' : (isManager ? 'مدير المشروعات' : (isLaborer ? 'عامل' : 'مهندس'));
     const home = isManager ? '#/dashboard' : '#/me';
-    const quick = isManager ? '#/payments/new' : '#/me/expenses/new';
+    const quick = isManager ? '#/payments/new' : (hasTeam ? '#/me/expenses/new' : '');
     return `
     <div class="shell has-shell">
       <aside class="sidebar">
@@ -1019,7 +1025,7 @@ window.MIZAN = {
       </div>
     </div>
     <nav class="bottomnav${nav.length > 5 ? ' many' : ''}">${nav.map((i) => `<a class="tab ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
-    ${active === 'settings' ? '' : `<a class="fab" href="${quick}" aria-label="إضافة">${icon('plus', 'ico')}</a>`}`;
+    ${active === 'settings' || !quick ? '' : `<a class="fab" href="${quick}" aria-label="إضافة">${icon('plus', 'ico')}</a>`}`;
   }
 
   const pageHead = (o) => `<div class="page-head"><div>${o.eyebrow ? `<span class="eyebrow">${h(o.eyebrow)}</span>` : ''}<h1>${h(o.title)}</h1>${o.subtitle ? `<p class="sub">${h(o.subtitle)}</p>` : ''}</div>${o.actions ? `<div class="page-actions">${o.actions}</div>` : ''}</div>`;
@@ -1046,7 +1052,7 @@ window.MIZAN = {
     return `<div class="donut-wrap"><svg class="donut" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#eef2f6" stroke-width="${stroke}"/>${rings}</svg><div class="donut-center"><span class="donut-total">${money(centerValue)}</span><span class="donut-sub">${h(centerLabel)}</span></div></div>`;
   }
 
-  window.UI = { METHODS, icon, h, money, moneyHtml, countOf, dateShort, dateLong, dateTime, avatar, statusPill, shell, pageHead, kpi, empty, bars, donut, wordmark, MANAGER_NAV, ENGINEER_NAV, ADMIN_NAV };
+  window.UI = { METHODS, icon, h, money, moneyHtml, countOf, dateShort, dateLong, dateTime, avatar, statusPill, shell, pageHead, kpi, empty, bars, donut, wordmark, MANAGER_NAV, ENGINEER_NAV, ENGINEER_NAV_SOLO, ADMIN_NAV };
 })();
 
 ;
@@ -2118,7 +2124,7 @@ window.MIZAN = {
       const sub = isLab ? 'عامل بأجر يومي' + (e.trade ? ' · ' + h(e.trade) : '') : (e.trade ? h(e.trade) : 'من غير صنعة') + (e.reg_no ? ' · سجل ' + h(e.reg_no) : '');
       const stats = isLab
         ? `<div><span>الأيام</span><b>${Number(e.days || 0)}</b></div><div><span>اليوميات</span><b>${money(e.total)}</b></div><div><span>معلّق</span><b class="warn">${money(e.pending)}</b></div>`
-        : `<div><span>المستلم</span><b>${money(e.total)}</b></div><div><span>معلّق</span><b class="warn">${money(e.pending)}</b></div><div><span>مصروفات</span><b>${money(e.expenses)}</b></div>`;
+        : `<div><span>إجمالي اللي استلمه</span><b>${money(e.total)}</b></div><div><span>معلّق</span><b class="warn">${money(e.pending)}</b></div><div><span>مصروفات</span><b>${money(e.expenses)}</b></div>`;
       return `<a class="eng-card" href="${href}">
         <div class="eng-top">${avatar(e.name, 'lg', e.avatar_path ? 'avatars/' + e.avatar_path : '')}<div class="eng-id"><strong>${h(e.name)}${isLab ? ' <span class="trade-tag">عامل</span>' : ''}</strong><small>${sub}</small></div><span class="eng-arrow">${icon('chevron', 'ico')}</span></div>
         <div class="eng-stats">${stats}</div>
@@ -2179,7 +2185,7 @@ window.MIZAN = {
     return `${pageHead({ title: eng.name, subtitle: eng.reg_no ? `رقم السجل ${eng.reg_no}` : '', actions: `<a class="btn btn-primary" href="#/payments/new?engineer=${eng.id}">${icon('plus', 'ico-xs')} تسجيل دفعة</a><a class="btn btn-quiet" href="#/engineers/${eng.id}/statement">${icon('print', 'ico-xs')} بيان الشهر</a>` })}
       <section class="card profile-card">
         <div class="profile-main">${avatar(eng.name, 'xl', eng.avatar_path ? 'avatars/' + eng.avatar_path : '')}<div><h2>${h(eng.name)}</h2><div class="profile-meta">${eng.trade ? `<span>${icon('bag', 'ico-xs')} ${h(eng.trade)}</span>` : '<span>من غير صنعة</span>'}<span>${icon('user', 'ico-xs')} ${h(eng.username)}</span>${eng.phone ? `<span>${icon('phone', 'ico-xs')} ${h(eng.phone)}</span>` : ''}${eng.reg_no ? `<span>${icon('receipt', 'ico-xs')} سجل ${h(eng.reg_no)}</span>` : ''}</div></div></div>
-        <div class="profile-kpis"><div><span>المستلم</span><b>${moneyHtml(eng.total)}</b></div><div><span>معلّق</span><b class="warn">${moneyHtml(eng.pending)}</b></div><div><span>مصروفات</span><b>${moneyHtml(eng.expenses)}</b></div></div>
+        <div class="profile-kpis"><div><span>إجمالي اللي استلمه</span><b>${moneyHtml(eng.total)}</b></div><div><span>معلّق</span><b class="warn">${moneyHtml(eng.pending)}</b></div><div><span>مصروفات</span><b>${moneyHtml(eng.expenses)}</b></div></div>
       <form class="trade-form" data-form="trade" data-id="${eng.id}">
         <label class="date-field"><span class="date-lbl">الصنعة</span><select name="trade" required><option value="" disabled ${eng.trade ? '' : 'selected'}>اختار الصنعة</option>${tradeOptions(eng.trade)}</select></label>
         <button class="btn btn-quiet btn-sm" type="submit">${icon('check', 'ico-xs')} حفظ الصنعة</button>
@@ -2510,21 +2516,22 @@ window.MIZAN = {
 
   function home(state) {
     const t = totals(state);
+    const hasTeam = (state.engineers || []).length > 0;
     const pending = state.payments.filter((p) => p.status === 'pending').sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     const recent = state.payments.filter((p) => p.status === 'confirmed').sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 4);
     const exps = [...state.expenses].sort((a, b) => new Date(b.spent_at) - new Date(a.spent_at)).slice(0, 3);
-    return `${pageHead({ eyebrow: 'صفحتك', title: `أهلاً، ${state.user.name.split(' ')[0]}`, subtitle: 'كل دفعة مستلمة وكل مصروف بتسجله، في مكان واحد.', actions: `<a class="btn btn-primary" href="#/me/expenses/new">${icon('plus', 'ico-xs')} سجل مصروف</a>` })}
+    return `${pageHead({ eyebrow: 'صفحتك', title: `أهلاً، ${state.user.name.split(' ')[0]}`, subtitle: hasTeam ? 'كل دفعة مستلمة وكل مصروف بتسجله، في مكان واحد.' : 'كل دفعة مستلمة، ومين لسه مستني تأكيدك.', actions: hasTeam ? `<a class="btn btn-primary" href="#/me/expenses/new">${icon('plus', 'ico-xs')} سجل مصروف</a>` : '' })}
       <section class="hero-card">
         <div class="hero-main"><span class="hero-label">إجمالي اللي استلمته</span><div class="hero-value">${moneyHtml(t.total)}</div><span class="hero-sub">${countOf(t.count, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} من مدير المشروع</span></div>
-        <div class="hero-stats"><div><span>مؤكد</span><b>${money(t.confirmed)} <small>ج.م</small></b></div><div><span>مستني تأكيدك</span><b class="warn">${money(t.pending)} <small>ج.م</small></b></div><div><span>مصروفاتك</span><b>${money(t.expenses)} <small>ج.م</small></b></div></div>
+        <div class="hero-stats"><div><span>مؤكد</span><b>${money(t.confirmed)} <small>ج.م</small></b></div><div><span>مستني تأكيدك</span><b class="warn">${money(t.pending)} <small>ج.م</small></b></div>${hasTeam ? `<div><span>مصروفاتك</span><b>${money(t.expenses)} <small>ج.م</small></b></div>` : ''}</div>
       </section>
       <section class="section-block">
         <div class="section-head"><h2>مستني تأكيدك ${pending.length ? `<span class="count-pill">${pending.length}</span>` : ''}</h2><p>راجع المبلغ وأكد إنك استلمته.</p></div>
         ${pending.length ? `<div class="pay-cards">${pending.map(pendingCard).join('')}</div>` : `<div class="card">${empty({ iconName: 'check', title: 'كله متأكد', text: 'مفيش دفعات مستنية تأكيد منك دلوقتي.' })}</div>`}
       </section>
-      <div class="grid grid-2">
+      <div class="grid ${hasTeam ? 'grid-2' : ''}">
         <section class="card"><div class="card-head"><div><h2 class="card-title">آخر الدفعات المؤكدة</h2><p class="card-sub">آخر ${countOf(recent.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])}</p></div><a class="link-more" href="#/me/payments">الكل ${icon('chevron', 'ico-xs')}</a></div><div class="rows">${recent.length ? recent.map(payRow).join('') : empty({ title: 'مفيش دفعات مؤكدة لسه' })}</div></section>
-        <section class="card"><div class="card-head"><div><h2 class="card-title">مصروفاتك</h2><p class="card-sub">${countOf(t.expensesCount, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])} بإجمالي ${money(t.expenses)} ج.م</p></div><a class="link-more" href="#/me/expenses/new">${icon('plus', 'ico-xs')} جديد</a></div><div class="rows">${exps.length ? exps.map(expenseRow).join('') : `<div class="mini-empty">${icon('bag', 'ico')}<span>سجّل مصروفك وهيتحفظ بالتاريخ، ومدير المشروع هيشوفه.</span><a class="btn btn-quiet btn-sm" href="#/me/expenses/new">سجل مصروف</a></div>`}</div></section>
+        ${hasTeam ? `<section class="card"><div class="card-head"><div><h2 class="card-title">مصروفاتك</h2><p class="card-sub">${countOf(t.expensesCount, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])} بإجمالي ${money(t.expenses)} ج.م</p></div><a class="link-more" href="#/me/expenses/new">${icon('plus', 'ico-xs')} جديد</a></div><div class="rows">${exps.length ? exps.map(expenseRow).join('') : `<div class="mini-empty">${icon('bag', 'ico')}<span>سجّل مصروفك وهيتحفظ بالتاريخ، ومدير المشروع هيشوفه.</span><a class="btn btn-quiet btn-sm" href="#/me/expenses/new">سجل مصروف</a></div>`}</div></section>` : ''}
       </div>`;
   }
 
@@ -2751,7 +2758,7 @@ window.MIZAN = {
 
   /* ---------- small caches: profile (localStorage) + data snapshot (sessionStorage) ---------- */
   const PROFILE_KEY = 'mizan.profile.v2';
-  const DATA_KEY = 'mizan.data.v2.';
+  const DATA_KEY = 'mizan.data.v3.';
   const PROFILE_TTL = 15 * 60 * 1000;
 
   function readProfileCache(uid) {
@@ -2902,6 +2909,8 @@ window.MIZAN = {
       return;
     }
     const mgr = state.user.role === 'manager' || state.user.role === 'super_admin' || state.user.role === 'engineer';
+    const soloEng = state.user.role === 'engineer' && state.dataLoaded && (state.engineers || []).length === 0;
+    if (soloEng && (r.indexOf('/engineers') === 0 || r.indexOf('/me/expenses') === 0)) { location.replace('#/me'); return; }
     let active = 'dashboard';
     let content = '';
 
@@ -2954,7 +2963,8 @@ window.MIZAN = {
       else if (r === '/notifications') { active = 'notifications'; content = window.NOTIFY.page(); }
       else { content = Engineer.home(state); }
     }
-    app.innerHTML = U.shell(state.user, active, content, state.flash, { unread: window.NOTIFY ? window.NOTIFY.state.unread : 0 });
+    const hasTeam = !!(state.user && state.user.role === 'engineer' && (state.engineers || []).length > 0);
+    app.innerHTML = U.shell(state.user, active, content, state.flash, { unread: window.NOTIFY ? window.NOTIFY.state.unread : 0, hasTeam });
     if (window.I18N) window.I18N.apply(app);
     if (window.MEDIA) window.MEDIA.hydrate(app);
     bind();
