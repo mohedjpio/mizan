@@ -672,6 +672,22 @@ html[data-theme="dark"] .t4 { background: #2a1f14; color: #fb923c; }
 html[data-theme="dark"] .t5 { background: #2b1620; color: #fb7185; }
 html[data-theme="dark"] .auth-card { box-shadow: 0 24px 60px -40px rgba(0, 0, 0, .9); }
 
+img.avatar { object-fit: cover; background: var(--line); display: inline-block; }
+
+/* profile photo */
+.photo-row { display: flex; align-items: center; gap: 14px; }
+.photo-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.photo-text strong { font-size: 15px; font-weight: 700; }
+.photo-text small { font-size: 12px; color: var(--muted); }
+.photo-pick { margin-inline-start: auto; cursor: pointer; }
+.avatar.xl { width: 64px; height: 64px; border-radius: 20px; font-size: 20px; }
+.photo-card .alert { margin-top: 12px; }
+
+/* payment proof */
+.proof-thumb { width: 100%; max-height: 220px; object-fit: cover; border-radius: 14px; margin-top: 12px; border: 1px solid var(--line); display: block; }
+.proof-mini { width: 34px; height: 34px; object-fit: cover; border-radius: 9px; border: 1px solid var(--line); }
+html[data-theme="dark"] .proof-thumb, html[data-theme="dark"] .proof-mini { border-color: var(--line-2); }
+
 </style>
 <script src="./supabase.js"></script>
 </head>
@@ -763,7 +779,9 @@ window.MIZAN = {
   const initials = (n) => String(n || '').trim().split(/\s+/).slice(0, 2).map((p) => p.charAt(0)).join('') || '؟';
   const TONES = ['t1', 't2', 't3', 't4', 't5', 't6'];
   const tone = (n) => { let s = 0; for (const c of String(n || '')) s += c.codePointAt(0); return TONES[s % TONES.length]; };
-  const avatar = (n, extra) => `<span class="avatar ${tone(n)} ${extra || ''}">${h(initials(n))}</span>`;
+  const avatar = (n, extra, media) => (media
+    ? `<img class="avatar ${tone(n)} ${extra || ''}" data-media="${h(media)}" alt="${h(n)}">`
+    : `<span class="avatar ${tone(n)} ${extra || ''}">${h(initials(n))}</span>`);
   const statusPill = (s) => `<span class="pill ${s === 'confirmed' ? 'pill-ok' : 'pill-warn'}">${s === 'confirmed' ? 'مؤكد' : 'مستني تأكيد'}</span>`;
 
   const MANAGER_NAV = [
@@ -806,7 +824,7 @@ window.MIZAN = {
           <button class="btn btn-quiet btn-sm ${prefLang === 'en' ? 'is-on' : ''}" type="button" data-lang-toggle aria-label="language">${prefLang === 'en' ? 'AR' : 'EN'}</button>
         </div>
         <div class="sidebar-foot">
-          <div class="user-chip">${avatar(user.name, 'sm')}<div class="user-chip-text"><strong>${h(user.name)}</strong><small>${role}</small></div></div>
+          <div class="user-chip">${avatar(user.name, 'sm', user.avatar_path ? 'avatars/' + user.avatar_path : '')}<div class="user-chip-text"><strong>${h(user.name)}</strong><small>${role}</small></div></div>
           <a class="btn btn-quiet btn-sm" href="#/account/password">${icon('key', 'ico-xs')} كلمة المرور</a>
           <button class="btn btn-quiet btn-sm" type="button" data-logout>${icon('logout', 'ico-xs')} خروج</button>
         </div>
@@ -817,7 +835,7 @@ window.MIZAN = {
           <div class="topbar-right">
             <button class="btn btn-quiet btn-sm" type="button" data-theme-toggle aria-label="theme">${prefTheme === 'dark' ? 'نهاري' : 'ليلي'}</button>
             <button class="btn btn-quiet btn-sm" type="button" data-lang-toggle aria-label="language">${prefLang === 'en' ? 'AR' : 'EN'}</button>
-            ${avatar(user.name, 'sm')}<button class="icon-btn" type="button" data-logout aria-label="خروج">${icon('logout', 'ico')}</button></div>
+            ${avatar(user.name, 'sm', user.avatar_path ? 'avatars/' + user.avatar_path : '')}<button class="icon-btn" type="button" data-logout aria-label="خروج">${icon('logout', 'ico')}</button></div>
         </header>
         <main class="page">
           ${flashMsg ? `<div class="flash">${icon('check', 'ico')}<span>${h(flashMsg)}</span></div>` : ''}
@@ -1118,6 +1136,72 @@ window.MIZAN = {
 })();
 
 ;
+/* ميزان — media: signed URLs for private storage, client-side square compression, uploads */
+(function () {
+  const M = window.MIZAN;
+  const sb = window.supabase.createClient(M.SUPABASE_URL, M.SUPABASE_KEY);
+  const memo = {};
+  const TTL = 50 * 60 * 1000;
+
+  async function sign(bucket, path) {
+    if (!bucket || !path) return '';
+    const k = bucket + '/' + path;
+    const hit = memo[k];
+    if (hit && Date.now() - hit.at < TTL) return hit.url;
+    const { data } = await sb.storage.from(bucket).createSignedUrl(path, 3600);
+    if (!data || !data.signedUrl) return '';
+    memo[k] = { url: data.signedUrl, at: Date.now() };
+    return data.signedUrl;
+  }
+
+  async function hydrate(root) {
+    const imgs = Array.prototype.slice.call((root || document).querySelectorAll('img[data-media]:not([data-signed])'));
+    await Promise.all(imgs.map(async (img) => {
+      const raw = img.getAttribute('data-media') || '';
+      const idx = raw.indexOf('/');
+      if (idx < 1) return;
+      img.setAttribute('data-signed', '1');
+      const url = await sign(raw.slice(0, idx), raw.slice(idx + 1));
+      if (url) img.src = url;
+    }));
+  }
+
+  function forget(bucket, path) { delete memo[bucket + '/' + path]; }
+
+  async function upload(bucket, path, blob) {
+    const { error } = await sb.storage.from(bucket).upload(path, blob, {
+      upsert: true, contentType: 'image/jpeg', cacheControl: '3600',
+    });
+    if (error) throw error;
+    forget(bucket, path);
+  }
+
+  /* centre-crop to a square and downscale */
+  function compress(file, size, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('read failed'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('decode failed'));
+        img.onload = () => {
+          const s = Math.min(img.width, img.height);
+          const c = document.createElement('canvas');
+          c.width = size; c.height = size;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size);
+          c.toBlob((b) => (b ? resolve(b) : reject(new Error('encode failed'))), 'image/jpeg', quality || 0.82);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  window.MEDIA = { sign, hydrate, upload, compress, forget };
+})();
+
+;
 /* ميزان — manager screens (client-rendered, same markup as the server version) */
 (function () {
   const U = window.UI;
@@ -1133,7 +1217,7 @@ window.MIZAN = {
         <div class="row-title">${title}</div>
         <div class="row-meta"><span>${dateTime(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.note && opts.showEngineer ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}</div>
       </div>
-      <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}</div>
+      <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}${p.proof_path ? `<img class="proof-mini" data-media="proofs/${h(p.proof_path)}" alt="إثبات">` : ''}</div>
     </div>`;
   }
 
@@ -1261,7 +1345,7 @@ window.MIZAN = {
       ${wsLink ? `<section class="card"><div class="card-head"><div><h2 class="card-title">رابط دخول المهندسين</h2><p class="card-sub">ابعت الرابط ده لمهندسينك، يدخلوا منه باسم المستخدم وكلمة المرور اللي انت حددتهم.</p></div><span class="chip-soft">${icon('key', 'ico-xs')} مساحة ${h(ws.code)}</span></div>
         <div class="field"><span class="input-wrap">${icon('users', 'ico input-ico')}<input value="${h(wsLink)}" readonly onclick="this.select()"></span></div></section>` : ''}
       ${engs.length ? `<div class="eng-grid">${engs.map((e) => `<a class="eng-card" href="#/engineers/${e.id}">
-        <div class="eng-top">${avatar(e.name, 'lg')}<div class="eng-id"><strong>${h(e.name)}</strong><small>${e.reg_no ? `رقم السجل ${h(e.reg_no)}` : 'من غير رقم سجل'}</small></div><span class="eng-arrow">${icon('chevron', 'ico')}</span></div>
+        <div class="eng-top">${avatar(e.name, 'lg', e.avatar_path ? 'avatars/' + e.avatar_path : '')}<div class="eng-id"><strong>${h(e.name)}</strong><small>${e.reg_no ? `رقم السجل ${h(e.reg_no)}` : 'من غير رقم سجل'}</small></div><span class="eng-arrow">${icon('chevron', 'ico')}</span></div>
         <div class="eng-stats"><div><span>المستلم</span><b>${money(e.total)}</b></div><div><span>معلّق</span><b class="warn">${money(e.pending)}</b></div><div><span>مصروفات</span><b>${money(e.expenses)}</b></div></div>
         ${e.pending_count ? `<div class="eng-foot">${icon('clock', 'ico-xs')} ${countOf(e.pending_count, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} مستنية تأكيد</div>` : ''}
       </a>`).join('')}</div>` : `<div class="card">${empty({ iconName: 'users', title: 'مفيش مهندسين لسه', text: 'ضيف أول مهندس واديه اسم المستخدم وكلمة المرور.', action: '<a class="btn btn-primary" href="#/engineers/new">إضافة مهندس</a>' })}</div>`}`;
@@ -1379,7 +1463,7 @@ window.MIZAN = {
 
   function managerCard(m) {
     return `<div class="eng-card is-static">
-      <div class="eng-top">${avatar(m.name, 'lg')}<div class="eng-id"><strong>${h(m.name)}</strong><small dir="ltr">${h(m.username)} · ${h(m.code)}</small></div>${statusPill(m)}</div>
+      <div class="eng-top">${avatar(m.name, 'lg', m.avatar_path ? 'avatars/' + m.avatar_path : '')}<div class="eng-id"><strong>${h(m.name)}</strong><small dir="ltr">${h(m.username)} · ${h(m.code)}</small></div>${statusPill(m)}</div>
       <div class="eng-stats">
         <div><span>مهندسين</span><b>${nf(m.engineers)}</b></div>
         <div><span>مدفوع</span><b>${money(m.paid)}</b></div>
@@ -1469,6 +1553,7 @@ window.MIZAN = {
       <div class="pay-card-top"><span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
         <div class="pay-card-main"><strong>${moneyHtml(p.amount_cents)}</strong><span class="pay-card-meta">${h(m.label)} · ${dateTime(p.created_at)}</span></div>${statusPill('pending')}</div>
       ${p.note ? `<p class="pay-card-note">${h(p.note)}</p>` : ''}
+      ${p.proof_path ? `<img class="proof-thumb" data-media="proofs/${h(p.proof_path)}" alt="إثبات التحويل">` : ''}
       <button class="btn btn-primary btn-block" type="button" data-confirm="${p.id}">${icon('check', 'ico-xs')} تم التأكيد</button>
     </article>`;
   }
@@ -1543,6 +1628,7 @@ window.MIZAN = {
     filters: { status: 'all', method: 'all' }, preselect: '', flash: '', route: '/login',
     dataLoaded: false, loginNotice: '', workspaceCode: '', workspace: null,
     adminManagers: [], adminCodes: [], adminTotals: null, adminCodeJustIssued: '', passwordNotice: '',
+    photoError: '', photoBusy: false,
   };
 
   const FLASH = {
@@ -1553,7 +1639,7 @@ window.MIZAN = {
   };
 
   /* ---------- small caches: profile (localStorage) + data snapshot (sessionStorage) ---------- */
-  const PROFILE_KEY = 'mizan.profile';
+  const PROFILE_KEY = 'mizan.profile.v2';
   const DATA_KEY = 'mizan.data.';
   const PROFILE_TTL = 15 * 60 * 1000;
 
@@ -1643,7 +1729,21 @@ window.MIZAN = {
       </div></section>
     </div>`;
 
+  const photoCard = () => `<section class="card photo-card">
+      <div class="photo-row">
+        ${U.avatar(state.user.name, 'xl', state.user.avatar_path ? 'avatars/' + state.user.avatar_path : '')}
+        <div class="photo-text">
+          <strong>صورتك</strong>
+          <small>بتظهر للمهندسين اللي بتتعامل معاهم وفي قايمة المدراء.</small>
+        </div>
+        <label class="btn btn-quiet btn-sm photo-pick">تغيير الصورة<input type="file" accept="image/*" data-avatar-input hidden></label>
+      </div>
+      ${state.photoError ? `<div class="alert">${U.icon('alert', 'ico')}<div>${U.h(state.photoError)}</div></div>` : ''}
+      ${state.photoBusy ? `<div class="card-sub">جاري الرفع…</div>` : ''}
+    </section>`;
+
   const passwordView = (error, notice) => `${U.pageHead({ title: 'كلمة المرور', subtitle: 'غيّر كلمة مرورك، وهنطلعك من أي جهاز تاني.', actions: `<a class="btn btn-quiet" href="${state.user && state.user.role === 'super_admin' ? '#/admin' : (state.user && state.user.role === 'manager' ? '#/dashboard' : '#/me')}">${icon('arrow', 'ico-xs')} رجوع</a>` })}
+    ${photoCard()}
     <form class="card form-card" data-form="password">
       ${notice ? `<div class="flash flash-inline">${icon('check', 'ico')}<span>${h(notice)}</span></div>` : ''}
       ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
@@ -1661,6 +1761,7 @@ window.MIZAN = {
     if (!state.user) {
       app.innerHTML = (r === '/signup' && M.SIGNUP_ENABLED) ? signupView(state.formError) : loginView(state.loginError, state.loginNotice);
       if (window.I18N) window.I18N.apply(app);
+      if (window.MEDIA) window.MEDIA.hydrate(app);
       bind();
       return;
     }
@@ -1692,6 +1793,7 @@ window.MIZAN = {
     }
     app.innerHTML = U.shell(state.user, active, content, state.flash);
     if (window.I18N) window.I18N.apply(app);
+    if (window.MEDIA) window.MEDIA.hydrate(app);
     bind();
     window.scrollTo({ top: 0 });
   }
@@ -1722,7 +1824,7 @@ window.MIZAN = {
     const cached = readProfileCache(session.user.id);
     if (cached && Date.now() - (cached._ts || 0) < PROFILE_TTL) { state.user = cached; return; }
     const { data, error } = await sb.from('profiles')
-      .select('id,role,name,reg_no,phone,username')
+      .select('id,role,name,reg_no,phone,username,workspace_id,avatar_path')
       .eq('id', session.user.id)
       .maybeSingle();
     if (error || !data) {
@@ -1868,6 +1970,29 @@ window.MIZAN = {
       try { localStorage.setItem('mizan.lang', next); } catch (e) {}
       render();
     }));
+
+    const av = document.querySelector('[data-avatar-input]');
+    if (av) av.addEventListener('change', async () => {
+      const file = av.files && av.files[0];
+      if (!file) return;
+      state.photoError = '';
+      state.photoBusy = true;
+      render();
+      try {
+        const blob = await window.MEDIA.compress(file, 320, 0.82);
+        const path = state.user.id + '/avatar.jpg';
+        await window.MEDIA.upload('avatars', path, blob);
+        const { error } = await sb.from('profiles').update({ avatar_path: path }).eq('id', state.user.id);
+        if (error) throw error;
+        state.user = Object.assign({}, state.user, { avatar_path: path });
+        writeProfileCache(state.user);
+        window.MEDIA.forget('avatars', path);
+      } catch (err) {
+        state.photoError = 'مش عارف يرفع الصورة: ' + (err && err.message ? err.message : '');
+      }
+      state.photoBusy = false;
+      render();
+    });
 
     const pwForm = document.querySelector('[data-form="password"]');
     if (pwForm) pwForm.addEventListener('submit', async (e) => {
@@ -2017,11 +2142,12 @@ window.MIZAN = {
       const cents = Math.round(amount * 100);
       if (!cents || cents <= 0) { state.formError = 'اكتب مبلغ صحيح أكبر من صفر.'; render(); return; }
       const btn = payForm.querySelector('button[type="submit"]');
+      const method = String(fd.get('method') || 'cash');
       btn.disabled = true;
       const { error } = await sb.from('payments').insert({
         engineer_id: fd.get('engineer_id'),
         amount_cents: cents,
-        method: fd.get('method'),
+        method,
         note: String(fd.get('note') || '').trim() || null,
       });
       if (error) { btn.disabled = false; state.formError = 'مش عارف يسجل الدفعة: ' + error.message; render(); return; }
