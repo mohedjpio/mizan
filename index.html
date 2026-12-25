@@ -18,6 +18,17 @@
 <link rel="dns-prefetch" href="https://qnisitvzwaebmcqjjqfc.supabase.co">
 <link rel="preload" href="./cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./supabase.js" as="script">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('mizan.theme') || 'light';
+    var l = localStorage.getItem('mizan.lang') || 'ar';
+    document.documentElement.setAttribute('data-theme', t);
+    document.documentElement.setAttribute('lang', l);
+    document.documentElement.setAttribute('dir', l === 'en' ? 'ltr' : 'rtl');
+  } catch (e) {}
+})();
+</script>
 <style>
 /* ===== ميزان — design system ===== */
 @font-face { font-family: 'Cairo'; font-weight: 200 1000; font-style: normal; font-display: swap;
@@ -587,6 +598,80 @@ textarea { width: 100%; padding: 12px 14px; border: 1.5px solid var(--line-2); b
 .admin-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
 .eng-stats.is-two { grid-template-columns: repeat(2, 1fr); }
 
+/* ================= dark theme ================= */
+html[data-theme="dark"] {
+  --ink: #e7eef5;
+  --ink-2: #c4d0db;
+  --muted: #93a3b4;
+  --muted-2: #7b8b9c;
+  --line: #1c2833;
+  --line-2: #24323e;
+  --bg: #0a1015;
+  --card: #111a21;
+  --brand: #2dd4bf;
+  --brand-2: #14b8a6;
+  --brand-deep: #0a2b2c;
+  --brand-tint: #10302d;
+  --amber: #fbbf24;
+  --amber-tint: #2b2113;
+  --green: #34d399;
+  --green-tint: #0d2a22;
+  --rose: #fb7185;
+  --rose-tint: #2b1620;
+  --violet: #a78bfa;
+  --violet-tint: #201a33;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .5), 0 12px 30px -24px rgba(0, 0, 0, .9);
+  --shadow-2: 0 20px 46px -30px rgba(0, 0, 0, .95);
+}
+html[data-theme="dark"] body { background: var(--bg); color: var(--ink); }
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .eng-card,
+html[data-theme="dark"] .auth-card { background: var(--card); border-color: var(--line); }
+html[data-theme="dark"] .eng-card:hover { border-color: #2a3a48; }
+html[data-theme="dark"] .input-wrap input,
+html[data-theme="dark"] .input-wrap select,
+html[data-theme="dark"] textarea { background: #0f1a22; border-color: var(--line-2); color: var(--ink); }
+html[data-theme="dark"] .input-wrap input:focus,
+html[data-theme="dark"] .input-wrap select:focus,
+html[data-theme="dark"] textarea:focus { background: #12202a; }
+html[data-theme="dark"] .input-wrap input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #5e7080; }
+html[data-theme="dark"] .input-wrap .input-ico { color: #6f8296; }
+html[data-theme="dark"] .bc-track { background: #17222c; }
+html[data-theme="dark"] .row-ico { background: #17222c; color: #9fb3c6; }
+html[data-theme="dark"] .row-ico.rose { background: var(--rose-tint); color: var(--rose); }
+html[data-theme="dark"] .flash { background: #0d2a22; border-color: #1d4c3d; color: #6ee7b7; }
+html[data-theme="dark"] .alert { background: #2b1620; border-color: #4a2233; color: #fda4af; }
+html[data-theme="dark"] .pill-warn { box-shadow: inset 0 0 0 1px #4a3a15; }
+html[data-theme="dark"] .pill-ok { box-shadow: inset 0 0 0 1px #1b4a3c; }
+html[data-theme="dark"] .chip-soft { color: #5eead4; }
+html[data-theme="dark"] .auth-form-wrap { background: var(--bg); }
+html[data-theme="dark"] .demo-box { background: #0f1a22; border-color: var(--line-2); }
+html[data-theme="dark"] .btn-quiet { background: #131e27; border-color: var(--line-2); color: var(--ink-2); }
+html[data-theme="dark"] .btn-quiet:hover { background: #182531; color: #fff; }
+html[data-theme="dark"] .topbar { background: var(--card); border-color: var(--line); }
+html[data-theme="dark"] .bottomnav { background: var(--card); border-color: var(--line); }
+html[data-theme="dark"] .donut circle:first-child { stroke: #1b2732; }
+html[data-theme="dark"] .empty-ico { background: #16222c; color: #7f93a6; }
+html[data-theme="dark"] .form-sep::before,
+html[data-theme="dark"] .form-sep::after { background: var(--line); }
+
+/* theme + language toggles */
+.prefs { display: flex; gap: 8px; }
+.prefs .btn { flex: 1; }
+.prefs .btn.is-on { background: rgba(45, 212, 191, .16); color: #5eead4; border-color: rgba(45, 212, 191, .4); }
+.topbar .prefs { margin-inline-start: auto; }
+.topbar .prefs .btn { flex: none; padding: 0 10px; height: 34px; }
+
+html[data-theme="dark"] .kpi { background: var(--card); }
+html[data-theme="dark"] .icon-btn { background: #131e27; color: var(--ink-2); }
+html[data-theme="dark"] .quick { background: #131e27; color: var(--ink-2); }
+html[data-theme="dark"] .method-ico { background: #16222c; }
+html[data-theme="dark"] .amount-wrap input:focus { background: #12202a; }
+html[data-theme="dark"] .t4 { background: #2a1f14; color: #fb923c; }
+html[data-theme="dark"] .t5 { background: #2b1620; color: #fb7185; }
+html[data-theme="dark"] .auth-card { box-shadow: 0 24px 60px -40px rgba(0, 0, 0, .9); }
+
 </style>
 <script src="./supabase.js"></script>
 </head>
@@ -644,21 +729,37 @@ window.MIZAN = {
   const h = (v) => String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nf = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
   const money = (cents) => nf.format(Math.round(Number(cents) || 0) / 100);
-  const moneyHtml = (cents, cls) => `<span class="money ${cls || ''}">${money(cents)}<span class="cur">ج.م</span></span>`;
+  const isEn = () => document.documentElement.getAttribute('lang') === 'en';
+  const moneyHtml = (cents, cls) => `<span class="money ${cls || ''}">${money(cents)}<span class="cur">${isEn() ? 'EGP' : 'ج.م'}</span></span>`;
+  const EN_NOUN = { 'مهندس': ['engineer', 'engineers'], 'دفعة': ['payment', 'payments'], 'مصروف': ['expense', 'expenses'], 'مصروفات': ['expense', 'expenses'], 'حركة': ['movement', 'movements'], 'كود': ['code', 'codes'] };
   function countOf(n, forms) {
     const v = Number(n) || 0;
+    if (isEn()) {
+      const pair = EN_NOUN[forms[0]] || [forms[0], forms[0]];
+      return `${v} ${v === 1 ? pair[0] : pair[1]}`;
+    }
     if (v === 1) return `1 ${forms[0]}`;
     if (v === 2) return forms[1];
     if (v >= 3 && v <= 10) return `${v} ${forms[2]}`;
     return `${v} ${forms[3]}`;
   }
   const TZ = 'Africa/Cairo';
-  const fDate = new Intl.DateTimeFormat('ar-EG-u-nu-latn-ca-gregory', { timeZone: TZ, day: 'numeric', month: 'short' });
-  const fDateLong = new Intl.DateTimeFormat('ar-EG-u-nu-latn-ca-gregory', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' });
-  const fTime = new Intl.DateTimeFormat('ar-EG-u-nu-latn-ca-gregory', { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true });
-  const dateShort = (v) => (v ? fDate.format(new Date(v)) : '—');
-  const dateLong = (v) => (v ? fDateLong.format(new Date(v)) : '—');
-  const dateTime = (v) => (v ? `${fDate.format(new Date(v))} — ${fTime.format(new Date(v))}` : '—');
+  let _fmt = null, _fmtLang = '';
+  function fmts() {
+    const l = isEn() ? 'en' : 'ar';
+    if (_fmt && _fmtLang === l) return _fmt;
+    const loc = l === 'en' ? 'en-GB' : 'ar-EG-u-nu-latn-ca-gregory';
+    _fmt = {
+      d: new Intl.DateTimeFormat(loc, { timeZone: TZ, day: 'numeric', month: 'short' }),
+      dl: new Intl.DateTimeFormat(loc, { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long' }),
+      t: new Intl.DateTimeFormat(loc, { timeZone: TZ, hour: '2-digit', minute: '2-digit', hour12: true }),
+    };
+    _fmtLang = l;
+    return _fmt;
+  }
+  const dateShort = (v) => (v ? fmts().d.format(new Date(v)) : '—');
+  const dateLong = (v) => (v ? fmts().dl.format(new Date(v)) : '—');
+  const dateTime = (v) => (v ? `${fmts().d.format(new Date(v))} — ${fmts().t.format(new Date(v))}` : '—');
   const initials = (n) => String(n || '').trim().split(/\s+/).slice(0, 2).map((p) => p.charAt(0)).join('') || '؟';
   const TONES = ['t1', 't2', 't3', 't4', 't5', 't6'];
   const tone = (n) => { let s = 0; for (const c of String(n || '')) s += c.codePointAt(0); return TONES[s % TONES.length]; };
@@ -681,7 +782,13 @@ window.MIZAN = {
     { href: '#/me/expenses', label: 'المصروفات', icon: 'bag', key: 'expenses' },
   ];
 
+  const prefs = () => ({
+    prefTheme: (document.documentElement.getAttribute('data-theme') || 'light'),
+    prefLang: (document.documentElement.getAttribute('lang') || 'ar'),
+  });
+
   function shell(user, active, content, flashMsg) {
+    const { prefTheme, prefLang } = prefs();
     const isAdmin = user.role === 'super_admin';
     const isManager = user.role === 'manager' || isAdmin;
     const nav = isAdmin ? ADMIN_NAV.concat(MANAGER_NAV) : (isManager ? MANAGER_NAV : ENGINEER_NAV);
@@ -694,6 +801,10 @@ window.MIZAN = {
         <a class="brand" href="${home}"><span class="brand-mark">${icon('scale', 'ico')}</span>
           <span class="brand-text"><strong>ميزان</strong><small>حسابات الفريق</small></span></a>
         <nav class="nav">${nav.map((i) => `<a class="nav-link ${active === i.key ? 'is-active' : ''}" href="${i.href}">${icon(i.icon, 'ico')}<span>${h(i.label)}</span></a>`).join('')}</nav>
+        <div class="prefs">
+          <button class="btn btn-quiet btn-sm ${prefTheme === 'dark' ? 'is-on' : ''}" type="button" data-theme-toggle aria-label="theme">${prefTheme === 'dark' ? 'نهاري' : 'ليلي'}</button>
+          <button class="btn btn-quiet btn-sm ${prefLang === 'en' ? 'is-on' : ''}" type="button" data-lang-toggle aria-label="language">${prefLang === 'en' ? 'AR' : 'EN'}</button>
+        </div>
         <div class="sidebar-foot">
           <div class="user-chip">${avatar(user.name, 'sm')}<div class="user-chip-text"><strong>${h(user.name)}</strong><small>${role}</small></div></div>
           <a class="btn btn-quiet btn-sm" href="#/account/password">${icon('key', 'ico-xs')} كلمة المرور</a>
@@ -703,7 +814,10 @@ window.MIZAN = {
       <div class="main">
         <header class="topbar">
           <a class="topbar-brand" href="${home}"><span class="brand-mark sm">${icon('scale', 'ico-xs')}</span><strong>ميزان</strong></a>
-          <div class="topbar-right">${avatar(user.name, 'sm')}<button class="icon-btn" type="button" data-logout aria-label="خروج">${icon('logout', 'ico')}</button></div>
+          <div class="topbar-right">
+            <button class="btn btn-quiet btn-sm" type="button" data-theme-toggle aria-label="theme">${prefTheme === 'dark' ? 'نهاري' : 'ليلي'}</button>
+            <button class="btn btn-quiet btn-sm" type="button" data-lang-toggle aria-label="language">${prefLang === 'en' ? 'AR' : 'EN'}</button>
+            ${avatar(user.name, 'sm')}<button class="icon-btn" type="button" data-logout aria-label="خروج">${icon('logout', 'ico')}</button></div>
         </header>
         <main class="page">
           ${flashMsg ? `<div class="flash">${icon('check', 'ico')}<span>${h(flashMsg)}</span></div>` : ''}
@@ -740,6 +854,247 @@ window.MIZAN = {
   }
 
   window.UI = { METHODS, icon, h, money, moneyHtml, countOf, dateShort, dateLong, dateTime, avatar, statusPill, shell, pageHead, kpi, empty, bars, donut, MANAGER_NAV, ENGINEER_NAV, ADMIN_NAV };
+})();
+
+;
+/* ميزان — Arabic/English strings. Arabic is the source; English is looked up by the Arabic string. */
+(function () {
+  const DICT = {
+    'ميزان': 'Mizan',
+    'حسابات الفريق': 'Team accounts',
+    'لوحة التحكم': 'Dashboard',
+    'المهندسين': 'Engineers',
+    'الدفعات': 'Payments',
+    'التحليلات': 'Analytics',
+    'المصروفات': 'Expenses',
+    'المدراء': 'Managers',
+    'الرئيسية': 'Home',
+    'مسؤول التطبيق': 'Super admin',
+    'مدير المشروعات': 'Project manager',
+    'مهندس': 'Engineer',
+    'كلمة المرور': 'Password',
+    'خروج': 'Log out',
+    'ليلي': 'Dark',
+    'نهاري': 'Light',
+    'تسجيل الدخول': 'Sign in',
+    'دخول': 'Sign in',
+    'اسم المستخدم': 'Username',
+    'الاسم': 'Name',
+    'الاسم بالكامل': 'Full name',
+    'كود الدخول': 'Access code',
+    'إنشاء الحساب': 'Create account',
+    'إنشاء حساب مدير': 'Create manager account',
+    'عندك حساب؟': 'Already have an account?',
+    'مش عندك حساب؟ اطلب من مدير المشروع يضيفك.': 'No account? Ask your project manager to add you.',
+    'ادخل باسم المستخدم وكلمة المرور اللي جالك من مدير المشروع.': 'Sign in with the username and password your project manager gave you.',
+    'كل مدير ليه مساحة لوحده، ومحدش بيشوف بيانات حد تاني.': 'Every manager has a separate workspace, and nobody sees anyone else\u2019s data.',
+    'كل جنيه مسجّل،': 'Every pound recorded,',
+    'وكل دفعة متأكدة.': 'every payment confirmed.',
+    'سجّل مدفوعات المهندسين بطريقتها، والمهندس نفسه يأكد الاستلام من صفحته. الحساب واضح للطرفين.': 'Record engineer payments by method, and the engineer confirms receipt from his own page. Clear for both sides.',
+    'دفعات كاش ومحفظة وإنستاباي في مكان واحد': 'Cash, wallet and Instapay payments in one place',
+    'تأكيد الاستلام من صفحة المهندس': 'Receipt confirmed from the engineer\u2019s page',
+    'تقارير وإجماليات لكل مهندس وكل طريقة دفع': 'Reports and totals per engineer and per payment method',
+    'ميزان · بيانات محفوظة على Supabase': 'Mizan · data stored on Supabase',
+    'إنشاء حساب مدير': 'Create manager account',
+    'حساب مدير جديد،': 'A new manager account,',
+    'بكود الدخول بس.': 'with an access code only.',
+    'التسجيل هنا للمدرين فقط. من غير كود الدخول الصحيح الحساب مش بيتعمل.': 'Sign-up here is for managers only. Without the right access code no account is created.',
+    'كل مدير بيدخل بكوده الخاص': 'Each manager signs in with his own code',
+    'بيانات المهندسين بتتضاف من عند المدير': 'Engineer accounts are created by the manager',
+    'نفس الصلاحيات: كل الدفعات والتقارير': 'Same rights: every payment and report',
+    'اعمل حسابك وابدأ تضيف مهندسينك ومدفوعاتك في مساحة خاصة بيك.': 'Create your account and start adding your own engineers and payments in your own workspace.',
+    'الكود اللي وصلك من مسؤول التطبيق، بيتستخدم مرة واحدة.': 'The code you received from the super admin. It works once.',
+    'كلمة المرور': 'Password',
+    'تأكيد كلمة المرور': 'Confirm password',
+    'حفظ كلمة المرور': 'Save password',
+    'غيّر كلمة مرورك، وهنطلعك من أي جهاز تاني.': 'Change your password. Any other device will be signed out.',
+    'كلمة المرور الحالية': 'Current password',
+    'كلمة المرور الجديدة': 'New password',
+    'رجوع': 'Back',
+    'أهلاً، محمد': 'Welcome, Mohamed',
+    'أهلاً، أحمد': 'Welcome, Ahmed',
+    'دي حسابات الفريق لحد دلوقتي — المدفوع، اللي مستني تأكيد، ومصروفات المهندسين.': 'Team accounts so far: paid, awaiting confirmation, and engineer expenses.',
+    'مؤكد من المهندسين': 'Confirmed by engineers',
+    'مستني تأكيد': 'Awaiting confirmation',
+    'مصروفات الفريق': 'Team expenses',
+    'تسجيل دفعة': 'Record payment',
+    'تسجيل الدفعة': 'Record payment',
+    'آخر الدفعات': 'Latest payments',
+    'آخر 4 دفعات': 'Last 4 payments',
+    'الكل': 'All',
+    'طرق الدفع': 'Payment methods',
+    'إجمالي وتوزيع': 'Total and split',
+    'الدفعات آخر ٨ أسابيع': 'Payments, last 8 weeks',
+    'إجمالي كل أسبوع': 'Weekly total',
+    'أحدث 5 حركات': 'Latest 5 movements',
+    'حالة تأكيد المهندسين': 'Engineer confirmation status',
+    'المستلم، المعلّق، والمصروفات': 'Received, pending, and expenses',
+    'معلّق مقابل مؤكد': 'Pending vs confirmed',
+    'تفصيل المهندسين': 'Per engineer',
+    'مفيش مهندسين لسه': 'No engineers yet',
+    'ضيف أول مهندس واديه اسم المستخدم وكلمة المرور.': 'Add your first engineer with a username and password.',
+    'إضافة مهندس': 'Add engineer',
+    'إضافة المهندس': 'Add engineer',
+    'إلغاء': 'Cancel',
+    'رقم السجل': 'Registration no.',
+    'رقم الموبايل': 'Mobile number',
+    'بيانات الدخول': 'Sign-in details',
+    'حروف إنجليزي وأرقام ونقطة، من غير مسافات.': 'English letters, numbers and dots, no spaces.',
+    'ادّيها للمهندس، ويقدر يغيّرها من صفحته.': 'Give it to the engineer; he can change it from his page.',
+    'انت اللي بتحدد له اسم المستخدم وكلمة المرور، وهو بيدخل بيهم.': 'You set his username and password, and he signs in with them.',
+    'رابط دخول المهندسين': 'Engineer sign-in link',
+    'ابعت الرابط ده لمهندسينك، يدخلوا منه باسم المستخدم وكلمة المرور اللي انت حددتهم.': 'Send this link to your engineers; they sign in with the username and password you set.',
+    'الدفعات': 'Payments',
+    'كل الطرق': 'All methods',
+    'مؤكد': 'Confirmed',
+    'كله متأكد': 'All confirmed',
+    'مستني تأكيدك': 'Awaiting your confirmation',
+    'مفيش دفعات مستنية تأكيد منك دلوقتي.': 'No payments are waiting for your confirmation.',
+    'راجع المبلغ وأكد إنك استلمته.': 'Check the amount and confirm you received it.',
+    'طريقة الدفع': 'Payment method',
+    'المبلغ': 'Amount',
+    'سبب المبلغ': 'Reason',
+    'اختار المهندس': 'Choose engineer',
+    'التاريخ': 'Date',
+    'التاريخ والوقت بيتسجلوا تلقائي:': 'Date and time are recorded automatically:',
+    'المبلغ هيفضل «مستني تأكيد» لحد ما المهندس يأكد الاستلام من صفحته.': 'The amount stays "awaiting confirmation" until the engineer confirms receipt on his page.',
+    'كاش': 'Cash',
+    'محفظة': 'Wallet',
+    'إنستاباي': 'Instapay',
+    'مصروفات': 'Expenses',
+    'مصروفاتك': 'Your expenses',
+    'مصروفاتي': 'My expenses',
+    'سجل مصروف': 'Record expense',
+    'تسجيل مصروف': 'Record expense',
+    'صرفتها على إيه': 'What it was for',
+    'اكتب المبلغ وصرفته على إيه — مدير المشروع هيشوفه.': 'Enter the amount and what it was for; your manager will see it.',
+    'كل دفعة مستلمة وكل مصروف بتسجله، في مكان واحد.': 'Every payment received and every expense you record, in one place.',
+    'إجمالي اللي استلمته': 'Total received',
+    'عدد الدفعات': 'Payments count',
+    'مصروفاتي': 'My expenses',
+    'جديد': 'New',
+    'الكل': 'All',
+    'الصورة الكاملة: فين بتروح الفلوس، مين استلم إيه، وإيه اللي لسه معلّق.': 'The full picture: where the money goes, who received what, and what is still pending.',
+    'إجمالي المدفوع': 'Total paid',
+    'المستلم': 'Received',
+    'معلّق': 'Pending',
+    'أكبر دفعة': 'Largest payment',
+    'متوسط الدفعة': 'Average payment',
+    'توزيع الإجمالي': 'Total split',
+    'حركة الدفعات آخر ١٢ أسبوع': 'Payments, last 12 weeks',
+    'إجمالي': 'Total',
+    'أكواد دخول المدراء': 'Manager access codes',
+    'كود واحد لكل مدير، بيتستخدم مرة واحدة وبس.': 'One code per manager, usable once.',
+    'إصدار كود': 'Issue code',
+    'مفيش أكواد لسه': 'No codes yet',
+    'اصدر أول كود وابعته للمدير اللي اشترك.': 'Issue the first code and send it to the manager who subscribed.',
+    'جاهز': 'Ready',
+    'مستخدم': 'Used',
+    'كل الأكواد اتستخدمت': 'All codes have been used',
+    'حسابات المدراء': 'Manager accounts',
+    'اضغط تعليق عشان توقف حساب، وتفعيل عشان ترجّعه.': 'Press suspend to stop an account, activate to bring it back.',
+    'تعليق الحساب': 'Suspend account',
+    'تفعيل الحساب': 'Activate account',
+    'موقوف': 'Suspended',
+    'شغال': 'Active',
+    'مدراء': 'Managers',
+    'عند كل المدراء': 'Across all managers',
+    'في كل المساحات': 'In every workspace',
+    'مصروفات': 'Expenses',
+    'كود المساحة': 'Workspace code',
+    'مهندسين': 'Engineers',
+    'مدفوع': 'Paid',
+    'مساحة العمل': 'Workspace',
+    'كل مساحة لوحدها، وانت اللي بتفتح الباب.': 'Every workspace on its own, and you open the door.',
+    'مفيش مدراء لسه': 'No managers yet',
+    'اصدر كود وابعته لأول مدير.': 'Issue a code and send it to the first manager.',
+    'حسابات الفريق': 'Team accounts',
+    'صفحتك': 'Your page',
+    'دفعاتي': 'My payments',
+    'مصروفين بإجمالي 950 ج.م': 'Two expenses totalling 950 EGP',
+    'كل دفعة مستلمة وكل مصروف بتسجله، في مكان واحد.': 'Every payment received and every expense you record, in one place.',
+    'EN': 'EN',
+    '؟': '?',
+  };
+
+  /* fragments translated inside composed strings (numbers, names) */
+  const FRAGMENTS = [
+    [/^رقم السجل (.+)$/, 'Reg. no. $1'],
+    [/^سجل (.+)$/, 'Reg. $1'],
+    [/^مساحة (.+)$/, 'Workspace $1'],
+    [/^أهلاً، (.+)$/, 'Welcome, $1'],
+    [/^(.*) — سجل (.+)$/, '$1 — reg. $2'],
+    [/^(\d+) مهندسين في الفريق$/, '$1 engineers on the team'],
+    [/^(\d+) مهندسين$/, '$1 engineers'],
+    [/^(\d+) مهندسين إجمالي$/, '$1 engineers total'],
+    [/^(\d+) دفعات$/, '$1 payments'],
+    [/^(\d+) دفعات معروضة — إجمالي (.+) ج\.م$/, '$1 payments shown — total $2 EGP'],
+    [/^(\d+) مصروفات$/, '$1 expenses'],
+    [/^(\d+) مصروفات بإجمالي (.+) ج\.م — سجلها المهندسين بأنفسهم\.$/, '$1 expenses totalling $2 EGP — recorded by the engineers themselves.'],
+    [/^(\d+) دفعات من مدير المشروع$/, '$1 payments from the project manager'],
+    [/^إجمالي (.+) ج\.م — (\d+) دفعة مستنية تأكيدك\.$/, 'Total $1 EGP — $2 payments awaiting your confirmation.'],
+    [/^(\d+) دفعة مستنية تأكيد$/, '$1 payment awaiting confirmation'],
+    [/^دفعتين لسه$/, 'two still pending'],
+    [/^(\d+)% من إجمالي المدفوع اتأكد، والباقي (\d+)% لسه مستني\.$/, '$1% of the total paid is confirmed, $2% still pending.'],
+    [/^(\d+) كود جاهز للاستخدام$/, '$1 codes ready to use'],
+    [/^كود جديد: (.+) — ابعته للمدير، وهو بيدخل بيه مرة واحدة\.$/, 'New code: $1 — send it to the manager; it works once.'],
+    [/^مساحة العمل: (.+)$/, 'Workspace: $1'],
+    [/^(.*) ج\.م إجمالي$/, '$1 EGP total'],
+    [/^(.*) ج\.م$/, '$1 EGP'],
+  ];
+
+  const TAIL = [
+    [/ إجمالي$/, ' total'],
+    [/ في الفريق$/, ' on the team'],
+    [/ من مدير المشروع$/, ' from the project manager'],
+    [/ مستنية تأكيدك$/, ' awaiting your confirmation'],
+    [/ لسه$/, ' still'],
+  ];
+
+  const lang = () => (document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'ar');
+
+  function tr(text) {
+    const t = text.trim();
+    if (!t) return text;
+    const hit = DICT[t];
+    if (hit) return text.replace(t, hit);
+    for (const [re, rep] of FRAGMENTS) {
+      if (re.test(t)) return text.replace(t, t.replace(re, rep));
+    }
+    let out = t;
+    TAIL.forEach(([re, rep]) => { out = out.replace(re, rep); });
+    return out === t ? text : text.replace(t, out);
+  }
+
+  function apply(root) {
+    if (lang() !== 'en') {
+      document.title = 'ميزان · حسابات الفريق';
+      return;
+    }
+    document.title = 'Mizan · Team accounts';
+    const node = root || document.body;
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => (n.parentElement && /^(SCRIPT|STYLE)$/.test(n.parentElement.tagName) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach((n) => {
+      const next = tr(n.nodeValue);
+      if (next !== n.nodeValue) n.nodeValue = next;
+    });
+    (node.querySelectorAll ? node.querySelectorAll('[placeholder]') : []).forEach((el) => {
+      const v = el.getAttribute('placeholder');
+      const hit = DICT[v];
+      if (hit) el.setAttribute('placeholder', hit);
+      else {
+        for (const [re, rep] of FRAGMENTS) {
+          if (re.test(v)) { el.setAttribute('placeholder', v.replace(re, rep)); break; }
+        }
+      }
+    });
+  }
+
+  window.I18N = { DICT, apply, lang, tr };
 })();
 
 ;
@@ -1034,7 +1389,7 @@ window.MIZAN = {
         <div class="row-body"><div class="row-title" dir="ltr">${h(c.code)}</div><div class="row-meta"><span>${dateShort(c.created_at)}</span><span class="dot"></span><span>${c.used_at ? `اتستخدم${c.used_by_name ? ' — ' + h(c.used_by_name) : ''}` : 'لسه متستخدمش'}</span></div></div>
         <div class="row-end">${c.used_at ? '<span class="pill pill-ok">مستخدم</span>' : '<span class="pill pill-warn">جاهز</span>'}</div>
       </div>`).join('')}</div>` : empty({ iconName: 'key', title: 'مفيش أكواد لسه', text: 'اصدر أول كود وابعته للمدير اللي اشترك.' })}
-      <p class="card-sub">${open ? `${open} كود جاهز للاستخدام` : 'كل الأكواد اتستخدمت'}</p>
+      ${codes.length ? `<p class="card-sub">${open ? `${open} كود جاهز للاستخدام` : 'كل الأكواد اتستخدمت'}</p>` : ''}
     </section>`;
   }
 
@@ -1285,6 +1640,7 @@ window.MIZAN = {
     const r = state.route;
     if (!state.user) {
       app.innerHTML = (r === '/signup' && M.SIGNUP_ENABLED) ? signupView(state.formError) : loginView(state.loginError, state.loginNotice);
+      if (window.I18N) window.I18N.apply(app);
       bind();
       return;
     }
@@ -1315,6 +1671,7 @@ window.MIZAN = {
       else { content = Engineer.home(state); }
     }
     app.innerHTML = U.shell(state.user, active, content, state.flash);
+    if (window.I18N) window.I18N.apply(app);
     bind();
     window.scrollTo({ top: 0 });
   }
@@ -1472,6 +1829,23 @@ window.MIZAN = {
     }));
     document.querySelectorAll('[data-filter-method]').forEach((c) => c.addEventListener('click', () => {
       state.filters.method = c.getAttribute('data-filter-method');
+      render();
+    }));
+
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('mizan.theme', next); } catch (e) {}
+      render();
+    }));
+
+    document.querySelectorAll('[data-lang-toggle]').forEach((b) => b.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'ar';
+      const next = cur === 'en' ? 'ar' : 'en';
+      document.documentElement.setAttribute('lang', next);
+      document.documentElement.setAttribute('dir', next === 'en' ? 'ltr' : 'rtl');
+      try { localStorage.setItem('mizan.lang', next); } catch (e) {}
       render();
     }));
 
