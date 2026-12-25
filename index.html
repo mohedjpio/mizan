@@ -837,6 +837,9 @@ html[data-theme="dark"] .date-field { background: var(--card); }
 .date-field select { border: 0 !important; background: transparent !important; font: inherit; color: var(--ink); padding: 0 !important; height: auto !important; box-shadow: none !important; }
 .statement-meta { grid-template-columns: repeat(4, 1fr); }
 .field[hidden] { display: none !important; }
+.trade-form { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.trade-form .date-field { height: 40px; }
+.trade-form select { max-width: 220px; }
 
 </style>
 <script src="./supabase.js"></script>
@@ -1924,7 +1927,20 @@ window.MIZAN = {
   const U = window.UI;
   const { h, icon, money, moneyHtml, countOf, dateTime, dateShort, dateLong, avatar, statusPill, pageHead, kpi, empty, bars, donut, METHODS } = U;
 
-  const TRADES = ['نجار', 'سباك', 'كهربائي', 'محار', 'نقاش', 'حداد', 'ألوميتال', 'سيراميك', 'جبس بورد', 'تكييف وتبريد', 'مصاعد', 'رخام وجرانيت', 'عزل', 'ترميم', 'أمن', 'سائق', 'مبلط', 'ديكور', 'ورشة', 'صيانة', 'زجاج', 'حديد', 'مهندس'];
+  const TRADE_GROUPS = [
+    { label: 'تشطيبات', items: ['نقاش', 'محار', 'جبس بورد', 'ديكور', 'سيراميك', 'مبلط', 'باركيه', 'ورق حائط', 'رخام وجرانيت', 'عزل', 'ترميم'] },
+    { label: 'كهرباء', items: ['كهربائي', 'كهربائي توزيع', 'فني إضاءة', 'فني إنتركم', 'فني كاميرات مراقبة', 'فني شبكات'] },
+    { label: 'سباكة', items: ['سباك', 'فني صرف', 'فني غاز', 'فني مضخات'] },
+    { label: 'نجارة', items: ['نجار', 'نجار موبيليا', 'نجار مسلح', 'نجار أبواب وشبابيك'] },
+    { label: 'ألمنيوم وحديد', items: ['ألوميتال', 'حداد', 'حداد مسلح', 'زجاج'] },
+    { label: 'حفر وخرسانة', items: ['عامل حفر', 'فني خرسانة', 'سائق لودر', 'سائق حفار', 'مشرف موقع'] },
+    { label: 'تكييف ومصاعد', items: ['فني تكييف وتبريد', 'فني مصاعد', 'فني غلايات'] },
+    { label: 'تشغيل وصيانة', items: ['صيانة عامة', 'فني كهرباء صناعية', 'فني ميكانيكا', 'لحام', 'فني ورشة', 'فني طلمبات'] },
+    { label: 'خدمات', items: ['أمن', 'سائق', 'عامل نظافة', 'عمالة عامة', 'خدمة', 'أمين مخزن'] },
+    { label: 'مهني', items: ['مهندس', 'مساح', 'فني معمل', 'مراقب جودة'] },
+  ];
+  const TRADES = TRADE_GROUPS.reduce((a, g) => a.concat(g.items), []);
+  const tradeOptions = (selected) => TRADE_GROUPS.map((g) => `<optgroup label="${h(g.label)}">${g.items.map((t) => `<option value="${h(t)}" ${selected === t ? 'selected' : ''}>${h(t)}</option>`).join('')}</optgroup>`).join('');
   const tradeTag = (t) => (t ? `<span class="trade-tag">${h(t)}</span>` : '');
 
   function paymentRow(p, opts) {
@@ -2111,8 +2127,7 @@ window.MIZAN = {
         <div class="form-grid">
           <label class="field"><span class="field-label">الاسم بالكامل</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="name" placeholder="مثال: أحمد حسن" required></span></label>
           <label class="field"><span class="field-label">رقم السجل</span><span class="input-wrap">${icon('receipt', 'ico input-ico')}<input name="reg_no" placeholder="مثال: 1042" required></span></label>
-          <label class="field"><span class="field-label">الصنعة</span><span class="input-wrap">${icon('bag', 'ico input-ico')}<select name="trade" data-trade-select required><option value="">اختار الصنعة</option>${TRADES.map((t) => `<option value="${h(t)}">${h(t)}</option>`).join('')}<option value="__other">أخرى…</option></select></span></label>
-          <label class="field" data-trade-other hidden><span class="field-label">اكتب الصنعة</span><span class="input-wrap">${icon('bag', 'ico input-ico')}<input name="trade_other" placeholder="مثال: فني مسرح" maxlength="40"></span></label>
+          <label class="field"><span class="field-label">الصنعة</span><span class="input-wrap">${icon('bag', 'ico input-ico')}<select name="trade" data-trade-select required><option value="" disabled selected>اختار الصنعة</option>${tradeOptions()}</select></span></label>
           <label class="field"><span class="field-label">رقم الموبايل <small>(اختياري)</small></span><span class="input-wrap">${icon('phone', 'ico input-ico')}<input name="phone" placeholder="01xxxxxxxxx"></span></label>
           <div class="form-sep"><span>بيانات الدخول</span></div>
           <label class="field"><span class="field-label">اسم المستخدم</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="username" placeholder="ahmed.hassan" autocapitalize="none" required></span><small class="field-hint">حروف إنجليزي وأرقام ونقطة، من غير مسافات.</small></label>
@@ -2130,8 +2145,12 @@ window.MIZAN = {
     const exps = FILTERS.expenses(state.expenses.filter((e) => e.engineer_id === eng.id).sort(byNewest('spent_at')), fe);
     return `${pageHead({ title: eng.name, subtitle: eng.reg_no ? `رقم السجل ${eng.reg_no}` : '', actions: `<a class="btn btn-primary" href="#/payments/new?engineer=${eng.id}">${icon('plus', 'ico-xs')} تسجيل دفعة</a><a class="btn btn-quiet" href="#/engineers/${eng.id}/statement">${icon('print', 'ico-xs')} بيان الشهر</a>` })}
       <section class="card profile-card">
-        <div class="profile-main">${avatar(eng.name, 'xl', eng.avatar_path ? 'avatars/' + eng.avatar_path : '')}<div><h2>${h(eng.name)}</h2><div class="profile-meta">${eng.trade ? `<span>${icon('bag', 'ico-xs')} ${h(eng.trade)}</span>` : ''}<span>${icon('user', 'ico-xs')} ${h(eng.username)}</span>${eng.phone ? `<span>${icon('phone', 'ico-xs')} ${h(eng.phone)}</span>` : ''}${eng.reg_no ? `<span>${icon('receipt', 'ico-xs')} سجل ${h(eng.reg_no)}</span>` : ''}</div></div></div>
+        <div class="profile-main">${avatar(eng.name, 'xl', eng.avatar_path ? 'avatars/' + eng.avatar_path : '')}<div><h2>${h(eng.name)}</h2><div class="profile-meta">${eng.trade ? `<span>${icon('bag', 'ico-xs')} ${h(eng.trade)}</span>` : '<span>من غير صنعة</span>'}<span>${icon('user', 'ico-xs')} ${h(eng.username)}</span>${eng.phone ? `<span>${icon('phone', 'ico-xs')} ${h(eng.phone)}</span>` : ''}${eng.reg_no ? `<span>${icon('receipt', 'ico-xs')} سجل ${h(eng.reg_no)}</span>` : ''}</div></div></div>
         <div class="profile-kpis"><div><span>المستلم</span><b>${moneyHtml(eng.total)}</b></div><div><span>معلّق</span><b class="warn">${moneyHtml(eng.pending)}</b></div><div><span>مصروفات</span><b>${moneyHtml(eng.expenses)}</b></div></div>
+      <form class="trade-form" data-form="trade" data-id="${eng.id}">
+        <label class="date-field"><span class="date-lbl">الصنعة</span><select name="trade" required><option value="" disabled ${eng.trade ? '' : 'selected'}>اختار الصنعة</option>${tradeOptions(eng.trade)}</select></label>
+        <button class="btn btn-quiet btn-sm" type="submit">${icon('check', 'ico-xs')} حفظ الصنعة</button>
+      </form>
       </section>
       ${searchBar('data-feng', state.filters.eng, '')}
       <div class="grid grid-2">
@@ -3020,20 +3039,25 @@ window.MIZAN = {
       state.filters.payments.trade = sel.value;
       Manager.refreshPayments(state);
     }));
-    const tradeSel = document.querySelector('[data-trade-select]');
-    if (tradeSel) {
-      const other = document.querySelector('[data-trade-other]');
-      const sync = () => {
-        const isOther = tradeSel.value === '__other';
-        if (other) {
-          other.hidden = !isOther;
-          const inp = other.querySelector('input');
-          if (inp) { inp.required = isOther; if (isOther) inp.focus(); }
-        }
-      };
-      tradeSel.addEventListener('change', sync);
-      sync();
-    }
+    const tradeForm = document.querySelector('[data-form="trade"]');
+    if (tradeForm) tradeForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = tradeForm.getAttribute('data-id');
+      const val = String(new FormData(tradeForm).get('trade') || '');
+      if (!val) { state.formError = 'اختار الصنعة.'; render(); return; }
+      const btn = tradeForm.querySelector('button[type="submit"]');
+      btn.disabled = true;
+      const { error } = await sb.from('profiles').update({ trade: val }).eq('id', id);
+      if (error) { btn.disabled = false; state.formError = 'مش عارف يحفظ الصنعة: ' + error.message; render(); return; }
+      state.engineers = state.engineers.map((x) => (String(x.id) === String(id) ? Object.assign({}, x, { trade: val }) : x));
+      const tr = {};
+      state.engineers.forEach((x) => { tr[x.id] = x.trade || ''; });
+      state.payments = state.payments.map((x) => Object.assign({}, x, { engineer_trade: tr[x.engineer_id] || '' }));
+      state.expenses = state.expenses.map((x) => Object.assign({}, x, { engineer_trade: tr[x.engineer_id] || '' }));
+      saveData();
+      state.flash = 'اتحفظت الصنعة.';
+      render();
+    });
     document.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', () => {
       const what = b.getAttribute('data-export');
       if (what === 'payments') {
@@ -3335,7 +3359,7 @@ window.MIZAN = {
         phone: String(fd.get('phone') || '').trim(),
         username: String(fd.get('username') || '').trim().toLowerCase(),
         password: String(fd.get('password') || ''),
-        trade: String(fd.get('trade') || '') === '__other' ? String(fd.get('trade_other') || '').trim() : String(fd.get('trade') || '').trim(),
+        trade: String(fd.get('trade') || '').trim(),
       };
       if (!payload.trade) { state.formError = 'اختار الصنعة الأول.'; render(); return; }
       const btn = engForm.querySelector('button[type="submit"]');
