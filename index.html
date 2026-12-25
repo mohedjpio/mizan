@@ -2433,6 +2433,7 @@ window.MIZAN = {
           <div><span>مؤكد</span><b class="ok">${money(conf)} ج.م</b></div>
           <div><span>مستني تأكيد</span><b class="warn">${money(pend)} ج.م</b></div>
           <div><span>مصروفات</span><b class="rose">${money(expTotal)} ج.م</b></div>
+          ${(function () { const f = U.floatOf(state, eng.id); return f.kids ? `<div><span>في اليد (عهدة)</span><b class="${f.inHand < 0 ? 'warn' : 'ok'}">${money(f.inHand)} ج.م</b></div>` : ''; })()}
         </div>
         <h3 class="statement-h">الدفعات</h3>
         <div class="table statement-table">
@@ -3686,7 +3687,9 @@ window.MIZAN = {
             showAlert('المبلغ أكبر من العهدة الباقية (' + U.money(avail) + ' ج.م). قلل المبلغ أو استلم عهدة الأول.');
             return;
           }
-          overdraftNote = 'اتسجلت، بس دي أكبر من العهدة الباقية في اليد (' + U.money(avail) + ' ج.م) بـ ' + U.money(cents - avail) + ' ج.م.';
+          overdraftNote = avail < 0
+            ? 'اتسجلت، بس العهدة خلصت: صرفت أكتر منها بـ ' + U.money(-avail) + ' ج.م، والدفعة دي زوّدت.'
+            : 'اتسجلت، بس دي أكبر من العهدة الباقية في يدك (' + U.money(avail) + ' ج.م) بـ ' + U.money(cents - avail) + ' ج.م.';
           showAlert(overdraftNote);
         }
       }
