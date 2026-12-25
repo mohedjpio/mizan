@@ -833,6 +833,9 @@ html[data-theme="dark"] .date-field { background: var(--card); }
   .statement-head { border-bottom-color: #0f766e !important; }
   .page > * + * { margin-top: 10px !important; }
 }
+.trade-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.date-field select { border: 0 !important; background: transparent !important; font: inherit; color: var(--ink); padding: 0 !important; height: auto !important; box-shadow: none !important; }
+.statement-meta { grid-template-columns: repeat(4, 1fr); }
 
 </style>
 <script src="./supabase.js"></script>
@@ -1250,6 +1253,15 @@ window.MIZAN = {
     'من تاريخ': 'From date',
     'إلى تاريخ': 'To date',
     'رجوع للمهندس': 'Back to engineer',
+    'الصنعة': 'Trade',
+    'كل الصنايع': 'All trades',
+    'الفريق': 'Team',
+    'إضافة شخص': 'Add person',
+    'إضافة شخص للفريق': 'Add someone to the team',
+    'اكتب الصنعة': 'Write the trade',
+    'أخرى…': 'Other…',
+    'اختار الصنعة': 'Pick the trade',
+    'اختار الصنعة الأول.': 'Pick the trade first.',
     'مفيش دفعات لسه': 'No payments yet',
     'سجّل أول دفعة لمهندس من الفريق.': 'Record the first payment for an engineer on the team.',
     'اسم المستخدم أو كلمة المرور غلط. لو انت مهندس، افتح رابط الدخول اللي مدير المشروع بعتهولك.': 'Wrong username or password. If you are an engineer, open the sign-in link your project manager sent you.',
@@ -1498,9 +1510,10 @@ window.MIZAN = {
     return (list || []).filter((p) => {
       if (f.status && f.status !== 'all' && p.status !== f.status) return false;
       if (f.method && f.method !== 'all' && p.method !== f.method) return false;
+      if (f.trade && f.trade !== 'all' && (p.engineer_trade || '') !== f.trade) return false;
       if (!inRange(p.created_at, f.from, f.to)) return false;
       return hit(f.q, [
-        p.engineer_name, p.note, METHODS[p.method] || p.method,
+        p.engineer_name, p.engineer_trade, p.note, METHODS[p.method] || p.method,
         (p.amount_cents / 100).toFixed(2), (p.amount_cents / 100).toString(),
       ]);
     });
@@ -1516,7 +1529,7 @@ window.MIZAN = {
 
   function active(f) {
     if (!f) return false;
-    return !!(f.q || f.from || f.to || (f.status && f.status !== 'all') || (f.method && f.method !== 'all'));
+    return !!(f.q || f.from || f.to || (f.status && f.status !== 'all') || (f.method && f.method !== 'all') || (f.trade && f.trade !== 'all'));
   }
 
   function rangeText(f) {
@@ -1572,27 +1585,27 @@ window.MIZAN = {
   }
 
   function payments(list, scope) {
-    const rows = [['التاريخ', 'الوقت', 'المهندس', 'المبلغ (ج.م)', 'طريقة الدفع', 'الحالة', 'ملاحظة', 'تاريخ التأكيد']];
+    const rows = [['التاريخ', 'الوقت', 'الاسم', 'الصنعة', 'المبلغ (ج.م)', 'طريقة الدفع', 'الحالة', 'ملاحظة', 'تاريخ التأكيد']];
     list.forEach((p) => {
       rows.push([
-        dateOf(p.created_at), timeOf(p.created_at), p.engineer_name || '', moneyOf(p.amount_cents),
+        dateOf(p.created_at), timeOf(p.created_at), p.engineer_name || '', p.engineer_trade || '', moneyOf(p.amount_cents),
         METHODS[p.method] || p.method || '', STATUS[p.status] || p.status || '', p.note || '',
         p.confirmed_at ? dateOf(p.confirmed_at) : '',
       ]);
     });
     const total = list.reduce((s, p) => s + Number(p.amount_cents || 0), 0);
-    rows.push(['', '', 'الإجمالي', moneyOf(total), '', '', '', '']);
+    rows.push(['', '', '', 'الإجمالي', moneyOf(total), '', '', '', '']);
     download(rows, 'mizan-payments-' + (scope || 'all') + '-' + stamp(new Date()) + '.csv');
     return list.length;
   }
 
   function expenses(list, scope) {
-    const rows = [['التاريخ', 'المهندس', 'المبلغ (ج.م)', 'الوصف']];
+    const rows = [['التاريخ', 'الاسم', 'الصنعة', 'المبلغ (ج.م)', 'الوصف']];
     list.forEach((e) => {
-      rows.push([dateOf(e.spent_at), e.engineer_name || '', moneyOf(e.amount_cents), e.description || '']);
+      rows.push([dateOf(e.spent_at), e.engineer_name || '', e.engineer_trade || '', moneyOf(e.amount_cents), e.description || '']);
     });
     const total = list.reduce((s, e) => s + Number(e.amount_cents || 0), 0);
-    rows.push(['', 'الإجمالي', moneyOf(total), '']);
+    rows.push(['', 'الإجمالي', '', moneyOf(total), '']);
     download(rows, 'mizan-expenses-' + (scope || 'all') + '-' + stamp(new Date()) + '.csv');
     return list.length;
   }
@@ -1910,6 +1923,9 @@ window.MIZAN = {
   const U = window.UI;
   const { h, icon, money, moneyHtml, countOf, dateTime, dateShort, dateLong, avatar, statusPill, pageHead, kpi, empty, bars, donut, METHODS } = U;
 
+  const TRADES = ['نجار', 'سباك', 'كهربائي', 'محار', 'نقاش', 'حداد', 'ألوميتال', 'سيراميك', 'جبس بورد', 'تكييف وتبريد', 'مصاعد', 'رخام وجرانيت', 'عزل', 'ترميم', 'أمن', 'سائق', 'مبلط', 'ديكور', 'ورشة', 'صيانة', 'زجاج', 'حديد', 'مهندس'];
+  const tradeTag = (t) => (t ? `<span class="trade-tag">${h(t)}</span>` : '');
+
   function paymentRow(p, opts) {
     opts = opts || {};
     const m = METHODS[p.method] || METHODS.cash;
@@ -1917,7 +1933,7 @@ window.MIZAN = {
     return `<div class="row pay-row">
       <span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
       <div class="row-body">
-        <div class="row-title row-title-av">${opts.showEngineer ? avatar(p.engineer_name || '؟', 'xs', p.engineer_avatar ? 'avatars/' + p.engineer_avatar : '') : ''}<span>${title}</span></div>
+        <div class="row-title row-title-av">${opts.showEngineer ? avatar(p.engineer_name || '؟', 'xs', p.engineer_avatar ? 'avatars/' + p.engineer_avatar : '') : ''}<span>${title}</span>${opts.showEngineer ? tradeTag(p.engineer_trade) : ''}</div>
         <div class="row-meta"><span>${dateTime(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.note && opts.showEngineer ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}${opts.showEngineer ? `<a class="row-edit" href="#/payments/${p.id}/edit">تعديل</a>` : ''}</div>
       </div>
       <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}${p.proof_path ? `<button type="button" class="proof-open" data-proof-open="proofs/${h(p.proof_path)}" aria-label="إثبات التحويل"><img class="proof-mini" data-media="proofs/${h(p.proof_path)}" alt="إثبات"></button>` : ''}</div>
@@ -1930,7 +1946,7 @@ window.MIZAN = {
       <span class="row-ico rose">${icon('bag', 'ico')}</span>
       <div class="row-body">
         <div class="row-title">${h(e.description)}</div>
-        <div class="row-meta">${opts.showEngineer ? `<span>${h(e.engineer_name || '')}</span><span class="dot"></span>` : ''}<span>${dateShort(e.spent_at)}</span></div>
+        <div class="row-meta">${opts.showEngineer ? `<span>${h(e.engineer_name || '')}</span>${e.engineer_trade ? tradeTag(e.engineer_trade) : ''}<span class="dot"></span>` : ''}<span>${dateShort(e.spent_at)}</span></div>
       </div>
       <div class="row-end"><span class="row-amount rose">${moneyHtml(e.amount_cents)}</span></div>
     </div>`;
@@ -2040,27 +2056,62 @@ window.MIZAN = {
       </div>`;
   }
 
-  function engineers(state) {
-    const engs = perEngineer(state);
-    const ws = state.workspace;
-    const wsLink = ws && ws.code ? `${location.origin}${location.pathname}#/w/${ws.code}` : '';
-    return `${pageHead({ title: 'المهندسين', subtitle: `${countOf(engs.length, ['مهندس', 'مهندسين', 'مهندسين', 'مهندس'])} في الفريق`, actions: `<a class="btn btn-primary" href="#/engineers/new">${icon('plus', 'ico-xs')} إضافة مهندس</a>` })}
-      ${wsLink ? `<section class="card"><div class="card-head"><div><h2 class="card-title">رابط دخول المهندسين</h2><p class="card-sub">ابعت الرابط ده لمهندسينك، يدخلوا منه باسم المستخدم وكلمة المرور اللي انت حددتهم.</p></div><span class="chip-soft">${icon('key', 'ico-xs')} مساحة ${h(ws.code)}</span></div>
-        <div class="field"><span class="input-wrap">${icon('users', 'ico input-ico')}<input value="${h(wsLink)}" readonly onclick="this.select()"></span></div></section>` : ''}
-      ${engs.length ? `<div class="eng-grid">${engs.map((e) => `<a class="eng-card" href="#/engineers/${e.id}">
-        <div class="eng-top">${avatar(e.name, 'lg', e.avatar_path ? 'avatars/' + e.avatar_path : '')}<div class="eng-id"><strong>${h(e.name)}</strong><small>${e.reg_no ? `رقم السجل ${h(e.reg_no)}` : 'من غير رقم سجل'}</small></div><span class="eng-arrow">${icon('chevron', 'ico')}</span></div>
+  function engFiltered(state) {
+    const f = (state.filters && state.filters.team) || { q: '', trade: 'all' };
+    const q = String(f.q || '').trim().toLowerCase();
+    return perEngineer(state).filter((e) => {
+      if (f.trade && f.trade !== 'all' && (e.trade || '') !== f.trade) return false;
+      if (!q) return true;
+      return String(e.name || '').toLowerCase().includes(q) || String(e.reg_no || '').includes(q) || String(e.trade || '').toLowerCase().includes(q) || String(e.phone || '').includes(q);
+    });
+  }
+
+  function engGrid(state, list) {
+    if (!list.length) {
+      if (!perEngineer(state).length) return `<div class="card">${empty({ iconName: 'users', title: 'مفيش حد في الفريق لسه', text: 'ضيف أول واحد واديه اسم المستخدم وكلمة المرور.', action: '<a class="btn btn-primary" href="#/engineers/new">إضافة شخص</a>' })}</div>`;
+      return `<div class="card">${empty({ iconName: 'search', title: 'مفيش نتايج', text: 'جرّب تغيّر البحث أو الصنعة.' })}</div>`;
+    }
+    return `<div class="eng-grid">${list.map((e) => `<a class="eng-card" href="#/engineers/${e.id}">
+        <div class="eng-top">${avatar(e.name, 'lg', e.avatar_path ? 'avatars/' + e.avatar_path : '')}<div class="eng-id"><strong>${h(e.name)}</strong><small>${e.trade ? h(e.trade) : 'من غير صنعة'}${e.reg_no ? ' · سجل ' + h(e.reg_no) : ''}</small></div><span class="eng-arrow">${icon('chevron', 'ico')}</span></div>
         <div class="eng-stats"><div><span>المستلم</span><b>${money(e.total)}</b></div><div><span>معلّق</span><b class="warn">${money(e.pending)}</b></div><div><span>مصروفات</span><b>${money(e.expenses)}</b></div></div>
         ${e.pending_count ? `<div class="eng-foot">${icon('clock', 'ico-xs')} ${countOf(e.pending_count, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} مستنية تأكيد</div>` : ''}
-      </a>`).join('')}</div>` : `<div class="card">${empty({ iconName: 'users', title: 'مفيش مهندسين لسه', text: 'ضيف أول مهندس واديه اسم المستخدم وكلمة المرور.', action: '<a class="btn btn-primary" href="#/engineers/new">إضافة مهندس</a>' })}</div>`}`;
+      </a>`).join('')}</div>`;
+  }
+
+  function refreshEngineers(state) {
+    const box = document.getElementById('eng-grid-wrap');
+    if (box) box.innerHTML = engGrid(state, engFiltered(state));
+    const sub = document.querySelector('.page-head .sub');
+    if (sub) sub.textContent = engSub(state, engFiltered(state));
+  }
+
+  function engSub(state, list) {
+    return `${countOf(list.length, ['شخص', 'اتنين', 'أشخاص', 'شخص'])} في الفريق`;
+  }
+
+  function engineers(state) {
+    const engs = engFiltered(state);
+    const ws = state.workspace;
+    const wsLink = ws && ws.code ? `${location.origin}${location.pathname}#/w/${ws.code}` : '';
+    return `${pageHead({ title: 'الفريق', subtitle: engSub(state, engs), actions: `<a class="btn btn-primary" href="#/engineers/new">${icon('plus', 'ico-xs')} إضافة شخص</a>` })}
+      ${wsLink ? `<section class="card"><div class="card-head"><div><h2 class="card-title">رابط دخول المهندسين</h2><p class="card-sub">ابعت الرابط ده لمهندسينك، يدخلوا منه باسم المستخدم وكلمة المرور اللي انت حددتهم.</p></div><span class="chip-soft">${icon('key', 'ico-xs')} مساحة ${h(ws.code)}</span></div>
+        <div class="field"><span class="input-wrap">${icon('users', 'ico input-ico')}<input value="${h(wsLink)}" readonly onclick="this.select()"></span></div></section>` : ''}
+      <div class="search-bar">
+        <label class="input-wrap search-wrap">${icon('search', 'ico input-ico')}<input type="search" data-fteam-q value="${h((state.filters.team || {}).q || '')}" placeholder="دوّر بالاسم أو رقم السجل أو الصنعة" autocomplete="off" spellcheck="false"></label>
+        <label class="date-field"><span class="date-lbl">الصنعة</span><select data-fteam-trade>${['all'].concat(TRADES).map((t) => `<option value="${t}" ${((state.filters.team || {}).trade || 'all') === t ? 'selected' : ''}>${t === 'all' ? 'كل الصنايع' : h(t)}</option>`).join('')}</select></label>
+      </div>
+      <div id="eng-grid-wrap">${engGrid(state, engs)}</div>`;
   }
 
   function engineerForm(state, error) {
-    return `${pageHead({ title: 'إضافة مهندس', subtitle: 'انت اللي بتحدد له اسم المستخدم وكلمة المرور، وهو بيدخل بيهم.', actions: `<a class="btn btn-quiet" href="#/engineers">${icon('arrow', 'ico-xs')} رجوع</a>` })}
+    return `${pageHead({ title: 'إضافة شخص للفريق', subtitle: 'مهندس أو صنايعي — انت اللي بتحدد الصنعة واسم المستخدم وكلمة المرور.', actions: `<a class="btn btn-quiet" href="#/engineers">${icon('arrow', 'ico-xs')} رجوع</a>` })}
       <form class="card form-card" data-form="engineer">
         ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
         <div class="form-grid">
           <label class="field"><span class="field-label">الاسم بالكامل</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="name" placeholder="مثال: أحمد حسن" required></span></label>
           <label class="field"><span class="field-label">رقم السجل</span><span class="input-wrap">${icon('receipt', 'ico input-ico')}<input name="reg_no" placeholder="مثال: 1042" required></span></label>
+          <label class="field"><span class="field-label">الصنعة</span><span class="input-wrap">${icon('bag', 'ico input-ico')}<select name="trade" data-trade-select required><option value="">اختار الصنعة</option>${TRADES.map((t) => `<option value="${h(t)}">${h(t)}</option>`).join('')}<option value="__other">أخرى…</option></select></span></label>
+          <label class="field" data-trade-other hidden><span class="field-label">اكتب الصنعة</span><span class="input-wrap">${icon('bag', 'ico input-ico')}<input name="trade_other" placeholder="مثال: فني مسرح" maxlength="40"></span></label>
           <label class="field"><span class="field-label">رقم الموبايل <small>(اختياري)</small></span><span class="input-wrap">${icon('phone', 'ico input-ico')}<input name="phone" placeholder="01xxxxxxxxx"></span></label>
           <div class="form-sep"><span>بيانات الدخول</span></div>
           <label class="field"><span class="field-label">اسم المستخدم</span><span class="input-wrap">${icon('user', 'ico input-ico')}<input name="username" placeholder="ahmed.hassan" autocapitalize="none" required></span><small class="field-hint">حروف إنجليزي وأرقام ونقطة، من غير مسافات.</small></label>
@@ -2078,7 +2129,7 @@ window.MIZAN = {
     const exps = FILTERS.expenses(state.expenses.filter((e) => e.engineer_id === eng.id).sort(byNewest('spent_at')), fe);
     return `${pageHead({ title: eng.name, subtitle: eng.reg_no ? `رقم السجل ${eng.reg_no}` : '', actions: `<a class="btn btn-primary" href="#/payments/new?engineer=${eng.id}">${icon('plus', 'ico-xs')} تسجيل دفعة</a><a class="btn btn-quiet" href="#/engineers/${eng.id}/statement">${icon('print', 'ico-xs')} بيان الشهر</a>` })}
       <section class="card profile-card">
-        <div class="profile-main">${avatar(eng.name, 'xl', eng.avatar_path ? 'avatars/' + eng.avatar_path : '')}<div><h2>${h(eng.name)}</h2><div class="profile-meta"><span>${icon('user', 'ico-xs')} ${h(eng.username)}</span>${eng.phone ? `<span>${icon('phone', 'ico-xs')} ${h(eng.phone)}</span>` : ''}${eng.reg_no ? `<span>${icon('receipt', 'ico-xs')} سجل ${h(eng.reg_no)}</span>` : ''}</div></div></div>
+        <div class="profile-main">${avatar(eng.name, 'xl', eng.avatar_path ? 'avatars/' + eng.avatar_path : '')}<div><h2>${h(eng.name)}</h2><div class="profile-meta">${eng.trade ? `<span>${icon('bag', 'ico-xs')} ${h(eng.trade)}</span>` : ''}<span>${icon('user', 'ico-xs')} ${h(eng.username)}</span>${eng.phone ? `<span>${icon('phone', 'ico-xs')} ${h(eng.phone)}</span>` : ''}${eng.reg_no ? `<span>${icon('receipt', 'ico-xs')} سجل ${h(eng.reg_no)}</span>` : ''}</div></div></div>
         <div class="profile-kpis"><div><span>المستلم</span><b>${moneyHtml(eng.total)}</b></div><div><span>معلّق</span><b class="warn">${moneyHtml(eng.pending)}</b></div><div><span>مصروفات</span><b>${moneyHtml(eng.expenses)}</b></div></div>
       </section>
       ${searchBar('data-feng', state.filters.eng, '')}
@@ -2097,7 +2148,7 @@ window.MIZAN = {
     return `${pageHead({ title: isEdit ? 'تعديل دفعة' : 'تسجيل دفعة', subtitle: isEdit ? 'عدّل المبلغ أو الطريقة أو الملاحظة، أو احذف الدفعة.' : 'المبلغ هيفضل «مستني تأكيد» لحد ما المهندس يأكد الاستلام من صفحته.', actions: `<a class="btn btn-quiet" href="#/payments">${icon('arrow', 'ico-xs')} الدفعات</a>` })}
       <form class="card form-card" data-form="payment"${isEdit ? ` data-payment-id="${pay.id}" data-proof-path="${h(existingProof)}"` : ''}>
         ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
-        <label class="field"><span class="field-label">المهندس</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="engineer_id" required><option value="" disabled ${sel ? '' : 'selected'}>اختار المهندس</option>${state.engineers.map((e) => `<option value="${e.id}" ${String(e.id) === String(sel) ? 'selected' : ''}>${h(e.name)}${e.reg_no ? ` — سجل ${h(e.reg_no)}` : ''}</option>`).join('')}</select></span></label>
+        <label class="field"><span class="field-label">المهندس</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="engineer_id" required><option value="" disabled ${sel ? '' : 'selected'}>اختار المهندس</option>${state.engineers.map((e) => `<option value="${e.id}" ${String(e.id) === String(sel) ? 'selected' : ''}>${h(e.name)}${e.trade ? ' — ' + h(e.trade) : ''}${e.reg_no ? ` — سجل ${h(e.reg_no)}` : ''}</option>`).join('')}</select></span></label>
         <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" value="${h(amountVal)}" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
           <span class="quick-amounts">${[500, 1000, 2000, 5000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span></label>
         <div class="field"><span class="field-label">طريقة الدفع</span><div class="method-grid">
@@ -2113,9 +2164,11 @@ window.MIZAN = {
   const chip = (label, on, attrs) => `<button class="chip ${on ? 'is-on' : ''}" type="button" ${attrs}>${h(label)}</button>`;
   const byNewest = (k) => (a, b) => new Date(b[k]) - new Date(a[k]);
 
-  function searchBar(kind, f, withExport) {
+  function searchBar(kind, f, withExport, trades) {
+    const tradeSel = trades ? `<label class="date-field"><span class="date-lbl">الصنعة</span><select ${kind}-trade>${['all'].concat(trades).map((t) => `<option value="${h(t)}" ${(f.trade || 'all') === t ? 'selected' : ''}>${t === 'all' ? 'كل الصنايع' : h(t)}</option>`).join('')}</select></label>` : '';
     return `<div class="search-bar">
       <label class="input-wrap search-wrap">${icon('search', 'ico input-ico')}<input type="search" ${kind}-q value="${h(f.q || '')}" placeholder="دوّر بالاسم أو المبلغ أو الملاحظة" autocomplete="off" spellcheck="false"></label>
+      ${tradeSel}
       <label class="date-field"><span class="date-lbl">من</span><input type="date" ${kind}-from value="${h(f.from || '')}" aria-label="من تاريخ"></label>
       <label class="date-field"><span class="date-lbl">إلى</span><input type="date" ${kind}-to value="${h(f.to || '')}" aria-label="إلى تاريخ"></label>
       ${withExport ? `<button class="btn btn-quiet btn-sm export-btn" type="button" data-export="${withExport}">${icon('download', 'ico-xs')} تصدير CSV</button>` : ''}
@@ -2143,7 +2196,7 @@ window.MIZAN = {
         <div class="chips">${chip('الكل', f.status === 'all', 'data-fpay-status="all"')}${chip('مستني تأكيد', f.status === 'pending', 'data-fpay-status="pending"')}${chip('مؤكد', f.status === 'confirmed', 'data-fpay-status="confirmed"')}</div>
         <div class="chips">${chip('كل الطرق', f.method === 'all', 'data-fpay-method="all"')}${Object.entries(METHODS).map(([k, m]) => chip(m.label, f.method === k, `data-fpay-method="${k}"`)).join('')}</div>
       </div>
-      ${searchBar('data-fpay', f, 'payments')}
+      ${searchBar('data-fpay', f, 'payments', TRADES)}
       <section class="card"><div class="rows" id="pay-rows">${payRows(state, list)}</div></section>`;
   }
 
@@ -2257,6 +2310,7 @@ window.MIZAN = {
         </div>
         <div class="statement-meta">
           <div><span>المهندس</span><b>${h(eng.name)}</b></div>
+          <div><span>الصنعة</span><b>${h(eng.trade || '—')}</b></div>
           <div><span>رقم السجل</span><b>${h(eng.reg_no || '—')}</b></div>
           <div><span>تاريخ الطباعة</span><b>${dateShort(new Date())}</b></div>
         </div>
@@ -2281,7 +2335,7 @@ window.MIZAN = {
       </div>`;
   }
 
-  window.Manager = { dashboard, engineers, engineerForm, engineerDetail, paymentForm, payments, analytics, expenses, statement, paymentRow, expenseRow, perEngineer, stats, refreshPayments, refreshExpenses, refreshEngineer };
+  window.Manager = { dashboard, engineers, engineerForm, engineerDetail, paymentForm, payments, analytics, expenses, statement, paymentRow, expenseRow, perEngineer, stats, refreshPayments, refreshExpenses, refreshEngineer, refreshEngineers, TRADES };
 })();
 
 ;
@@ -2464,9 +2518,10 @@ window.MIZAN = {
   const state = {
     user: null, engineers: [], payments: [], expenses: [],
     filters: {
-      payments: { status: 'all', method: 'all', q: '', from: '', to: '' },
+      payments: { status: 'all', method: 'all', q: '', from: '', to: '', trade: 'all' },
       expenses: { q: '', from: '', to: '' },
       eng: { q: '', from: '', to: '' },
+      team: { q: '', trade: 'all' },
     },
     statementMonth: '', preselect: '', flash: '', route: '/login',
     dataLoaded: false, loginNotice: '', workspaceCode: '', workspace: null,
@@ -2687,9 +2742,10 @@ window.MIZAN = {
       state.engineers = d.engineers || [];
       const names = {};
       const avs = {};
-      state.engineers.forEach((e) => { names[e.id] = e.name; avs[e.id] = e.avatar_path || ''; });
-      state.payments = (d.payments || []).map((p) => Object.assign({}, p, { engineer_name: names[p.engineer_id] || '', engineer_avatar: avs[p.engineer_id] || '' }));
-      state.expenses = (d.expenses || []).map((e) => Object.assign({}, e, { engineer_name: names[e.engineer_id] || '' }));
+      const trades = {};
+      state.engineers.forEach((e) => { names[e.id] = e.name; avs[e.id] = e.avatar_path || ''; trades[e.id] = e.trade || ''; });
+      state.payments = (d.payments || []).map((p) => Object.assign({}, p, { engineer_name: names[p.engineer_id] || '', engineer_avatar: avs[p.engineer_id] || '', engineer_trade: trades[p.engineer_id] || '' }));
+      state.expenses = (d.expenses || []).map((e) => Object.assign({}, e, { engineer_name: names[e.engineer_id] || '', engineer_trade: trades[e.engineer_id] || '' }));
     } else {
       state.engineers = [];
       state.payments = d.payments || [];
@@ -2954,6 +3010,29 @@ window.MIZAN = {
     live('[data-feng-from]', state.filters.eng, 'from', () => Manager.refreshEngineer(state));
     live('[data-feng-to]', state.filters.eng, 'to', () => Manager.refreshEngineer(state));
     live('[data-fstmt-month]', state, 'statementMonth', () => render());
+    live('[data-fteam-q]', state.filters.team, 'q', () => Manager.refreshEngineers(state));
+    document.querySelectorAll('[data-fteam-trade]').forEach((sel) => sel.addEventListener('change', () => {
+      state.filters.team.trade = sel.value;
+      Manager.refreshEngineers(state);
+    }));
+    document.querySelectorAll('[data-fpay-trade]').forEach((sel) => sel.addEventListener('change', () => {
+      state.filters.payments.trade = sel.value;
+      Manager.refreshPayments(state);
+    }));
+    const tradeSel = document.querySelector('[data-trade-select]');
+    if (tradeSel) {
+      const other = document.querySelector('[data-trade-other]');
+      const sync = () => {
+        const isOther = tradeSel.value === '__other';
+        if (other) {
+          other.hidden = !isOther;
+          const inp = other.querySelector('input');
+          if (inp) { inp.required = isOther; if (isOther) inp.focus(); }
+        }
+      };
+      tradeSel.addEventListener('change', sync);
+      sync();
+    }
     document.querySelectorAll('[data-export]').forEach((b) => b.addEventListener('click', () => {
       const what = b.getAttribute('data-export');
       if (what === 'payments') {
@@ -3255,7 +3334,9 @@ window.MIZAN = {
         phone: String(fd.get('phone') || '').trim(),
         username: String(fd.get('username') || '').trim().toLowerCase(),
         password: String(fd.get('password') || ''),
+        trade: String(fd.get('trade') || '') === '__other' ? String(fd.get('trade_other') || '').trim() : String(fd.get('trade') || '').trim(),
       };
+      if (!payload.trade) { state.formError = 'اختار الصنعة الأول.'; render(); return; }
       const btn = engForm.querySelector('button[type="submit"]');
       btn.disabled = true;
       const { data: { session } } = await sb.auth.getSession();
