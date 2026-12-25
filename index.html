@@ -1228,17 +1228,44 @@ window.MIZAN = {
     return data.signedUrl;
   }
 
+  function toInitials(img) {
+    if (img.getAttribute('data-fallback') === '1') return;
+    img.setAttribute('data-fallback', '1');
+    const name = (img.getAttribute('alt') || '').trim();
+    const initials = name.split(/\s+/).slice(0, 2).map((p) => p.charAt(0)).join('') || '؟';
+    const span = document.createElement('span');
+    span.className = img.className;
+    span.textContent = initials;
+    span.setAttribute('data-avatar-fallback', '1');
+    if (img.parentNode) img.parentNode.replaceChild(span, img);
+  }
+
   async function hydrate(root) {
     const imgs = Array.prototype.slice.call((root || document).querySelectorAll('img[data-media]:not([data-signed])'));
     await Promise.all(imgs.map(async (img) => {
       const raw = img.getAttribute('data-media') || '';
       const idx = raw.indexOf('/');
-      if (idx < 1) return;
+      if (idx < 1) { toInitials(img); return; }
       img.setAttribute('data-signed', '1');
+      img.addEventListener('error', () => toInitials(img), { once: true });
       const url = await sign(raw.slice(0, idx), raw.slice(idx + 1));
       if (url) img.src = url;
+      else toInitials(img);
     }));
   }
+
+  /* signed URLs expire after an hour: re-sign periodically and when the tab comes back */
+  const REFRESH_EVERY = 40 * 60 * 1000;
+  function refreshAll() {
+    const now = Date.now();
+    Object.keys(memo).forEach((k) => { if (now - (memo[k].at || 0) > REFRESH_EVERY) delete memo[k]; });
+    const imgs = Array.prototype.slice.call(document.querySelectorAll('img[data-media][data-signed]'));
+    if (!imgs.length) return;
+    imgs.forEach((img) => img.removeAttribute('data-signed'));
+    hydrate(document);
+  }
+  setInterval(refreshAll, REFRESH_EVERY);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshAll(); });
 
   function forget(bucket, path) { delete memo[bucket + '/' + path]; }
 
@@ -1282,7 +1309,7 @@ window.MIZAN = {
     });
   }
 
-  window.MEDIA = { sign, hydrate, upload, compress, forget };
+  window.MEDIA = { sign, hydrate, upload, compress, forget, refreshAll };
 })();
 
 ;
