@@ -927,6 +927,9 @@ window.MIZAN = {
     'الدفعات آخر ٨ أسابيع': 'Payments, last 8 weeks',
     'إجمالي كل أسبوع': 'Weekly total',
     'أحدث 5 حركات': 'Latest 5 movements',
+    'أحدث ٥ حركات': 'Latest 5 movements',
+    'مستنية تأكيد': 'awaiting confirmation',
+    '(بيظهر للمهندس)': '(shown to the engineer)',
     'حالة تأكيد المهندسين': 'Engineer confirmation status',
     'المستلم، المعلّق، والمصروفات': 'Received, pending, and expenses',
     'معلّق مقابل مؤكد': 'Pending vs confirmed',
@@ -1014,11 +1017,24 @@ window.MIZAN = {
     'مصروفين بإجمالي 950 ج.م': 'Two expenses totalling 950 EGP',
     'كل دفعة مستلمة وكل مصروف بتسجله، في مكان واحد.': 'Every payment received and every expense you record, in one place.',
     'EN': 'EN',
+    'أحدث 5 حركات': 'Latest 5 movements',
+    'أحدث ٥ حركات': 'Latest 5 movements',
+    'مستنية تأكيد': 'awaiting confirmation',
+    '(بيظهر للمهندس)': '(shown to the engineer)',
+    'المهندس': 'Engineer',
+    'مستنية تأكيد': 'awaiting confirmation',
+    '٨ حروف على الأقل.': 'At least 8 characters.',
+    'استلم كاش': 'Received in cash',
+    'بيظهر للمهندس)': 'shown to the engineer)',
+    'تحويل إنستاباي': 'Instapay transfer',
+    'محفظة موبايل': 'Mobile wallet',
+    'ج.م': 'EGP',
     '؟': '?',
   };
 
   /* fragments translated inside composed strings (numbers, names) */
   const FRAGMENTS = [
+    [/^بإجمالي (.+) ج\.م — سجلها المهندسين بأنفسهم\.$/, 'totalling $1 EGP — recorded by the engineers themselves.'],
     [/^رقم السجل (.+)$/, 'Reg. no. $1'],
     [/^سجل (.+)$/, 'Reg. $1'],
     [/^مساحة (.+)$/, 'Workspace $1'],
@@ -1044,11 +1060,15 @@ window.MIZAN = {
   ];
 
   const TAIL = [
+    [/ ج\.م/, ' EGP'],
+    [/ مستنية تأكيد$/, ' awaiting confirmation'],
+    [/ بإجمالي (.+) EGP — سجلها المهندسين بأنفسهم\.$/, ' totalling $1 EGP — recorded by the engineers themselves.'],
+    [/ معروضة — إجمالي /, ' shown — total '],
     [/ إجمالي$/, ' total'],
     [/ في الفريق$/, ' on the team'],
     [/ من مدير المشروع$/, ' from the project manager'],
     [/ مستنية تأكيدك$/, ' awaiting your confirmation'],
-    [/ لسه$/, ' still'],
+    [/ لسه$/, ' pending'],
   ];
 
   const lang = () => (document.documentElement.getAttribute('lang') === 'en' ? 'en' : 'ar');
