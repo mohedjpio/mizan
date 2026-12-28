@@ -1,1 +1,3 @@
 local-dash.png
+dist/
+__pycache__/
