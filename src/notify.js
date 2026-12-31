@@ -10,13 +10,14 @@
     if (isNaN(t)) return '';
     const d = Math.max(0, Date.now() - t);
     const m = Math.floor(d / 60000);
-    if (m < 1) return 'دلوقتي';
-    if (m < 60) return 'من ' + m + ' دقيقة';
+    const en = document.documentElement.getAttribute('lang') === 'en';
+    if (m < 1) return en ? 'now' : 'دلوقتي';
+    if (m < 60) return en ? m + (m === 1 ? ' minute ago' : ' minutes ago') : 'من ' + m + ' دقيقة';
     const hrs = Math.floor(m / 60);
-    if (hrs < 24) return 'من ' + hrs + ' ساعة';
+    if (hrs < 24) return en ? hrs + (hrs === 1 ? ' hour ago' : ' hours ago') : 'من ' + hrs + ' ساعة';
     const days = Math.floor(hrs / 24);
-    if (days === 1) return 'امبارح';
-    if (days < 30) return 'من ' + days + ' يوم';
+    if (days === 1) return en ? 'yesterday' : 'امبارح';
+    if (days < 30) return en ? days + ' days ago' : 'من ' + days + ' يوم';
     const dt = new Date(iso);
     return dt.getDate() + '/' + (dt.getMonth() + 1) + '/' + dt.getFullYear();
   }

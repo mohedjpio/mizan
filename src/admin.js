@@ -344,6 +344,12 @@
     account_created: 'إنشاء حساب', role_changed: 'تغيير صلاحية', account_suspended: 'إيقاف حساب',
     account_activated: 'تنشيط حساب', permission_changed: 'تغيير إذن',
     manager_code_issued: 'إصدار كود مدير', manager_code_used: 'استخدام كود مدير',
+    person_deleted: 'حذف شخص', person_restored: 'استرجاع شخص', person_created: 'إضافة شخص', person_edited: 'تعديل شخص',
+    expense_restored: 'استرجاع مصروف', expense_created: 'إضافة مصروف',
+    payment_restored: 'استرجاع دفعة', payment_created: 'إضافة دفعة',
+    project_restored: 'استرجاع مشروع', project_created: 'إنشاء مشروع', project_edited: 'تعديل مشروع',
+    invoice_created: 'إضافة فاتورة', invoice_deleted: 'حذف فاتورة', invoice_restored: 'استرجاع فاتورة',
+    budget_restored: 'استرجاع ميزانية',
   };
   const ROLE_AR = { super_admin: 'مسؤول التطبيق', manager: 'مدير', engineer: 'مهندس', craftsman: 'فني', laborer: 'عامل' };
 

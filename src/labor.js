@@ -99,8 +99,8 @@
     return `<div class="row pay-row">
       <span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
       <div class="row-body">
-        <div class="row-title">${money(p.amount_cents)} ج.م</div>
-        <div class="row-meta"><span>${dateShort(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.note ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}</div>
+        <div class="row-title">${h(m.label)}</div>
+        <div class="row-meta"><span>${dateShort(p.created_at)}</span>${p.note ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}</div>
       </div>
       <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}${p.proof_path ? `<button type="button" class="proof-open" data-proof-open="proofs/${h(p.proof_path)}" aria-label="إثبات التحويل"><img class="proof-mini" data-media="proofs/${h(p.proof_path)}" alt="إثبات"></button>` : ''}${p.status === 'pending' ? `<button class="btn btn-primary btn-sm" type="button" data-confirm="${p.id}">${icon('check', 'ico-xs')} تم التأكيد</button>` : ''}</div>
     </div>`;

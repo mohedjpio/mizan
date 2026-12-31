@@ -54,7 +54,7 @@
   const money = (cents) => nf.format(Math.round(Number(cents) || 0) / 100);
   const isEn = () => document.documentElement.getAttribute('lang') === 'en';
   const moneyHtml = (cents, cls) => `<span class="money ${cls || ''}">${money(cents)}<span class="cur">${isEn() ? 'EGP' : 'ج.م'}</span></span>`;
-  const EN_NOUN = { 'مهندس': ['engineer', 'engineers'], 'دفعة': ['payment', 'payments'], 'مصروف': ['expense', 'expenses'], 'مصروفات': ['expense', 'expenses'], 'حركة': ['movement', 'movements'], 'كود': ['code', 'codes'], 'شخص': ['person', 'people'], 'سجل': ['record', 'records'], 'يوم': ['day', 'days'], 'عامل': ['worker', 'workers'] };
+  const EN_NOUN = { 'مهندس': ['engineer', 'engineers'], 'مهندسين': ['engineer', 'engineers'], 'دفعة': ['payment', 'payments'], 'دفعات': ['payment', 'payments'], 'مصروف': ['expense', 'expenses'], 'مصروفين': ['expense', 'expenses'], 'مصروفات': ['expense', 'expenses'], 'حركة': ['movement', 'movements'], 'حركات': ['movement', 'movements'], 'كود': ['code', 'codes'], 'شخص': ['person', 'people'], 'أشخاص': ['person', 'people'], 'سجل': ['record', 'records'], 'سجلات': ['record', 'records'], 'يوم': ['day', 'days'], 'أيام': ['day', 'days'], 'عامل': ['worker', 'workers'], 'عمال': ['worker', 'workers'], 'مشروع': ['project', 'projects'], 'مشاريع': ['project', 'projects'], 'فاتورة': ['invoice', 'invoices'], 'فواتير': ['invoice', 'invoices'] };
   function countOf(n, forms) {
     const v = Number(n) || 0;
     if (isEn()) {
@@ -225,7 +225,10 @@
 
   function bars(points, uid) {
     const max = Math.max(1, ...points.map((p) => p.value));
-    const name = 'رسم بياني بالأعمدة: ' + points.map((p) => `${p.label} ${money(p.value)} ج.م`).join('، ');
+    const T = (x) => (window.I18N ? window.I18N.tr(x) : x);
+    const unit = isEn() ? 'EGP' : 'ج.م';
+    const sep = isEn() ? ', ' : '، ';
+    const name = (isEn() ? 'Bar chart: ' : 'رسم بياني بالأعمدة: ') + points.map((p) => `${T(p.label)} ${money(p.value)} ${unit}`).join(sep);
     return `<div class="barchart" role="img" aria-label="${h(name)}">${points.map((p) => {
       const pct = p.value > 0 ? Math.max((p.value / max) * 100, 3) : 0;
       return `<div class="bc-col"><div class="bc-track">${p.value > 0 ? `<span class="bc-bar" style="height:${pct.toFixed(1)}%"><span class="bc-val">${money(p.value)}</span></span>` : ''}</div><span class="bc-lbl">${h(p.label)}</span></div>`;
@@ -241,7 +244,11 @@
       off += len;
       return seg;
     }).join('');
-    const name = 'رسم دائري: ' + segments.map((x) => `${x.label} ${money(x.value)} ج.م`).join('، ') + ` — الإجمالي ${money(centerValue)} ج.م ${centerLabel}`;
+    const T = (x) => (window.I18N ? window.I18N.tr(x) : x);
+    const unit = isEn() ? 'EGP' : 'ج.م';
+    const sep = isEn() ? ', ' : '، ';
+    const name = (isEn() ? 'Pie chart: ' : 'رسم دائري: ') + segments.map((x) => `${T(x.label)} ${money(x.value)} ${unit}`).join(sep)
+      + (isEn() ? ` — total ${money(centerValue)} ${unit} ${T(centerLabel)}` : ` — الإجمالي ${money(centerValue)} ج.م ${centerLabel}`);
     return `<div class="donut-wrap" role="img" aria-label="${h(name)}"><svg class="donut" viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="#eef2f6" stroke-width="${stroke}"/>${rings}</svg><div class="donut-center"><span class="donut-total">${money(centerValue)}</span><span class="donut-sub">${h(centerLabel)}</span></div></div>`;
   }
 

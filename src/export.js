@@ -1,7 +1,9 @@
 /* ميزان — CSV export (UTF-8 + BOM so Arabic opens correctly in Excel) */
 (function () {
-  const METHODS = { cash: 'كاش', wallet: 'محفظة', instapay: 'إنستاباي' };
-  const STATUS = { pending: 'مستني تأكيد', confirmed: 'مؤكد' };
+  // العناوين والحالات بتتبع لغة الواجهة (CSV بالإنجليزي لما اللغة إنجليزي)
+  const T = (s) => (window.I18N ? window.I18N.tr(s) : s);
+  const METHODS = () => ({ cash: T('كاش'), wallet: T('محفظة'), instapay: T('إنستاباي') });
+  const STATUS = () => ({ pending: T('مستني تأكيد'), confirmed: T('مؤكد') });
 
   function cell(v) {
     const s = v === null || v === undefined ? '' : String(v);
@@ -41,11 +43,13 @@
 
   function payments(list, scope, floatMap) {
     const fl = floatMap || {};
-    const rows = [['التاريخ', 'الوقت', 'الاسم', 'الصنعة', 'المشروع', 'المبلغ (ج.م)', 'طريقة الدفع', 'الحالة', 'ملاحظة', 'تاريخ التأكيد', 'في اليد (مؤكد)', 'مستني داخل', 'مستني خارج']];
+    const rows = [['التاريخ', 'الوقت', 'الاسم', 'الصنعة', 'المشروع', 'المبلغ (ج.م)', 'طريقة الدفع', 'الحالة', 'ملاحظة', 'تاريخ التأكيد', 'في اليد (مؤكد)', 'مستني داخل', 'مستني خارج'].map(T)];
+    const M = METHODS();
+    const S = STATUS();
     list.forEach((p) => {
       rows.push([
         dateOf(p.created_at), timeOf(p.created_at), p.engineer_name || '', p.engineer_trade || '', p.project_name || '', moneyOf(p.amount_cents),
-        METHODS[p.method] || p.method || '', STATUS[p.status] || p.status || '', p.note || '',
+        M[p.method] || p.method || '', S[p.status] || p.status || '', p.note || '',
         p.confirmed_at ? dateOf(p.confirmed_at) : '',
         fl[p.engineer_id] === undefined ? '' : moneyOf(typeof fl[p.engineer_id] === 'number' ? fl[p.engineer_id] : fl[p.engineer_id].inHand),
         fl[p.engineer_id] === undefined || typeof fl[p.engineer_id] === 'number' ? '' : moneyOf(fl[p.engineer_id].pendingIn || 0),
@@ -53,18 +57,18 @@
       ]);
     });
     const total = list.reduce((s, p) => s + Number(p.amount_cents || 0), 0);
-    rows.push(['', '', '', '', 'الإجمالي', moneyOf(total), '', '', '', '', '', '', '']);
+    rows.push(['', '', '', '', T('الإجمالي'), moneyOf(total), '', '', '', '', '', '', '']);
     download(rows, 'mizan-payments-' + (scope || 'all') + '-' + stamp(new Date()) + '.csv');
     return list.length;
   }
 
   function expenses(list, scope) {
-    const rows = [['التاريخ', 'الاسم', 'الصنعة', 'المشروع', 'المبلغ (ج.م)', 'الوصف']];
+    const rows = [['التاريخ', 'الاسم', 'الصنعة', 'المشروع', 'المبلغ (ج.م)', 'الوصف'].map(T)];
     list.forEach((e) => {
       rows.push([dateOf(e.spent_at), e.engineer_name || '', e.engineer_trade || '', e.project_name || '', moneyOf(e.amount_cents), e.description || '']);
     });
     const total = list.reduce((s, e) => s + Number(e.amount_cents || 0), 0);
-    rows.push(['', 'الإجمالي', '', '', moneyOf(total), '']);
+    rows.push(['', T('الإجمالي'), '', '', moneyOf(total), '']);
     download(rows, 'mizan-expenses-' + (scope || 'all') + '-' + stamp(new Date()) + '.csv');
     return list.length;
   }

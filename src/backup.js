@@ -146,7 +146,8 @@
     const bytes = files.reduce((s, f) => s + f.size, 0);
     const pays = (st && st.payments ? st.payments.length : 0);
     const exps = (st && st.expenses ? st.expenses.length : 0);
-    sizeEl.textContent = `${pays} دفعة، ${exps} مصروف، ${files.length} صورة إثبات — حوالي ${fmtBytes(bytes + 200 * 1024)}`;
+    const sizeLine = `${pays} دفعة، ${exps} مصروف، ${files.length} صورة إثبات — حوالي ${fmtBytes(bytes + 200 * 1024)}`;
+    sizeEl.textContent = (window.I18N && window.I18N.lang() === 'en') ? window.I18N.tr(sizeLine) : sizeLine;
   }
 
   async function run() {

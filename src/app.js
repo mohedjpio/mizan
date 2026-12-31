@@ -1745,6 +1745,9 @@
       state.dataLoaded = false;
       go('/engineers', 'engineer');
     });
+
+    // أي نص بيتحط بعد الرسم (قوايم، تلميحات، أزرار مبنية بالكود) لازم يترجم هو كمان
+    if (window.I18N) window.I18N.apply(app);
   }
 
   (async function boot() {
