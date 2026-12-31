@@ -94,17 +94,35 @@
   }
 
   /* ---------- laborer's own screens ---------- */
+  function payRow(p) {
+    const m = U.METHODS[p.method] || U.METHODS.cash;
+    return `<div class="row pay-row">
+      <span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
+      <div class="row-body">
+        <div class="row-title">${money(p.amount_cents)} ج.م</div>
+        <div class="row-meta"><span>${dateShort(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.note ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}</div>
+      </div>
+      <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}${p.proof_path ? `<button type="button" class="proof-open" data-proof-open="proofs/${h(p.proof_path)}" aria-label="إثبات التحويل"><img class="proof-mini" data-media="proofs/${h(p.proof_path)}" alt="إثبات"></button>` : ''}${p.status === 'pending' ? `<button class="btn btn-primary btn-sm" type="button" data-confirm="${p.id}">${icon('check', 'ico-xs')} تم التأكيد</button>` : ''}</div>
+    </div>`;
+  }
+
   function home(state) {
     const list = (state.workEntries || []).slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     const t = totals(list);
     const pending = list.filter((x) => x.status === 'pending');
     const confirmed = list.filter((x) => x.status === 'confirmed');
+    const pays = (state.payments || []).filter((p) => !p.deleted_at).slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const paysPending = pays.filter((p) => p.status === 'pending');
+    const paysConfirmed = pays.filter((p) => p.status === 'confirmed');
+    const paySum = (arr) => arr.reduce((s, p) => s + Number(p.amount_cents || 0), 0);
     return `${pageHead({ title: `أهلاً، ${state.user.name.split(' ')[0]}`, subtitle: 'أيامك ويومياتك — أكّد الاستلام أول ما تستلم.' })}
       <section class="hero">
         <div class="hero-row"><span class="hero-label">إجمالي اليوميات</span></div>
         <div class="amount"><b>${money(t.total)}</b><span>ج.م</span></div>
         <div class="hero-split"><span><i class="k teal"></i> مؤكد <b>${money(t.confirmed)}</b></span><span class="sep"></span><span><i class="k orange"></i> مستني <b>${money(t.pending)}</b></span></div>
       </section>
+      ${pays.length ? `<section class="card"><div class="card-head"><div><h2 class="card-title">دفعات اتبعتتلك</h2><p class="card-sub">${countOf(pays.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} — مؤكد ${money(paySum(paysConfirmed))} ج.م، ومستني تأكيدك ${money(paySum(paysPending))} ج.م.</p></div></div>
+        <div class="rows">${pays.map((p) => payRow(p)).join('')}</div></section>` : ''}
       ${pending.length ? `<section class="card"><div class="card-head"><div><h2 class="card-title">مستني تأكيد</h2><p class="card-sub">${countOf(pending.length, ['سجل', 'سجلين', 'سجلات', 'سجل'])} — راجع الأيام وأكّد الاستلام.</p></div></div>
         <div class="pay-cards">${pending.map((w) => `<article class="pay-card">
           <div class="pay-card-top"><span class="row-ico" style="--m:#0f766e;--mt:#e6f6f2">${icon('calendar', 'ico')}</span>

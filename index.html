@@ -922,6 +922,92 @@ html[data-theme="dark"] .by-tag { color: #fbbf24; background: rgba(251, 191, 36,
 .kpi-link:hover .kpi { border-color: var(--brand); box-shadow: 0 14px 30px -24px rgba(15,118,110,.7); }
 .kpi-link .kpi { transition: border-color .15s, box-shadow .15s; }
 
+/* ===== تفاصيل المشروع ===== */
+.project-card.is-openable { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.project-card.is-openable:hover { border-color: var(--brand); box-shadow: 0 14px 30px -24px rgba(15,118,110,.7); }
+.project-card.is-openable:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+.card-link { color: inherit; text-decoration: none; }
+.card-link:hover { text-decoration: underline; }
+.detail-status { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 14px; }
+.proj-chip.is-over { color: var(--amber); background: var(--amber-tint); }
+html[data-theme="dark"] .proj-chip.is-over { color: #fcd34d; background: rgba(251,191,36,.16); }
+.tag-soft { font-size: 10.5px; font-weight: 800; color: var(--muted); background: #eef3f7; padding: 1px 7px; border-radius: 999px; }
+html[data-theme="dark"] .tag-soft { background: rgba(148,163,184,.18); color: #cbd5e1; }
+.wb-line { color: var(--ink-2); font-weight: 700; }
+.row-amount.ok { color: var(--green); }
+.row-amount.warn { color: var(--amber); }
+
+/* ===== بادجيت الصنايعي ===== */
+.wb-form { margin-top: 16px; border-top: 1px dashed var(--line-2); padding-top: 14px; }
+.wb-form-inline { border: 1px dashed var(--line-2); border-radius: var(--radius-sm); padding: 14px; background: #fbfcfd; }
+html[data-theme="dark"] .wb-form-inline { background: rgba(148,163,184,.07); }
+.wb-form-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--ink); margin-bottom: 10px; }
+.wb-form-head small { font-weight: 600; font-size: 11.5px; color: var(--muted); }
+.wb-form-row { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) auto; gap: 12px; align-items: end; }
+.wb-form-actions { display: flex; align-items: center; padding-bottom: 2px; }
+.wb-list { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.wb-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: 13px; background: #f8fbfc; }
+html[data-theme="dark"] .wb-row { background: rgba(148,163,184,.08); }
+.wb-name { font-weight: 800; font-size: 13.5px; }
+.wb-nums { font-size: 12.5px; color: var(--ink-2); display: flex; gap: 6px; flex-wrap: wrap; }
+.wb-acts { margin-inline-start: auto; display: flex; gap: 6px; }
+.wb-warn { margin: 4px 0 12px; border-radius: 14px; border: 1px solid var(--line-2); background: #f6f9fa; padding: 12px 14px; font-size: 13px; line-height: 1.7; color: var(--ink-2); }
+html[data-theme="dark"] .wb-warn { background: rgba(148,163,184,.1); }
+.wb-warn.is-over { border-color: #fbe3b8; background: var(--amber-tint); color: #7c4a03; }
+html[data-theme="dark"] .wb-warn.is-over { background: rgba(251,191,36,.14); border-color: rgba(251,191,36,.4); color: #fcd34d; }
+.wb-inner > b { color: inherit; }
+.wb-nums { margin-top: 4px; font-variant-numeric: tabular-nums; }
+.wb-ask { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(180,83,9,.35); font-size: 12.5px; font-weight: 700; }
+.wb-ask-btns { display: flex; gap: 8px; }
+
+/* ===== تبويبات المصروفات/الفواتير ===== */
+.tabs-row { margin: 0 0 14px; }
+.tabs-row .chip { text-decoration: none; }
+
+/* ===== الفواتير ===== */
+.inv-row .inv-thumb { display: block; }
+.inv-row .proof-thumb { width: 42px; height: 42px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line-2); }
+.inv-reason { max-width: 46ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inv-has-photo { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 800; color: var(--green); background: var(--green-tint); padding: 2px 8px; border-radius: 999px; }
+.inv-preview { margin: 4px 0 12px; display: flex; align-items: center; gap: 10px; }
+.inv-preview img { width: 120px; height: 120px; object-fit: cover; border-radius: 14px; border: 1px solid var(--line-2); }
+.inv-preview span { font-size: 12px; color: var(--muted); }
+
+@media (max-width: 720px) {
+  .wb-form-row { grid-template-columns: 1fr; }
+  .wb-form-actions .btn { width: 100%; }
+  .inv-reason { max-width: 22ch; }
+}
+
+/* شبكة 4 أرقام في صفحة تفاصيل المشروع */
+.kpi-grid.kpi-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 940px) { .kpi-grid.kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* البطاقة الكبيرة (إجمالي المدفوع / إجمالي اليوميات) — كانت من غير ستايل */
+.hero {
+  position: relative; overflow: hidden; border-radius: 24px; padding: 22px 24px; color: #fff;
+  background: radial-gradient(110% 130% at 100% 0%, #12968c 0%, #0d4d4a 45%, #0b2b2c 100%);
+  box-shadow: 0 22px 44px -30px rgba(6, 50, 48, .9);
+  margin-bottom: 16px;
+}
+.hero::after { content: ''; position: absolute; inset-inline-start: -60px; top: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(45, 212, 191, .16); filter: blur(6px); }
+.hero-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.hero .amount { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 6px; margin-top: 6px; }
+.hero .amount b { font-size: clamp(30px, 4.4vw, 42px); font-weight: 800; letter-spacing: -1px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.hero .amount span { font-size: 14px; color: #9fd4ce; font-weight: 700; }
+.hero-split { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; color: #cdeee9; font-weight: 600; }
+.hero-split .k { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-inline-end: 6px; }
+.hero-split .k.teal { background: #2dd4bf; }
+.hero-split .k.orange { background: #fbbf24; }
+.hero-split .sep { width: 1px; height: 14px; background: rgba(255, 255, 255, .25); }
+.hero-split b { color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; }
+.hero .bar { position: relative; z-index: 1; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, .18); display: flex; overflow: hidden; margin-top: 14px; }
+.hero .bar i { display: block; height: 100%; }
+.hero .bar i.base { background: #2dd4bf; }
+.hero .bar i.ot { background: #fbbf24; }
+.hero .bar-cap { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; color: #9fd4ce; margin-top: 6px; }
+.hero .chip-btn { position: relative; z-index: 1; font-size: 12px; font-weight: 800; color: #0b2b2c; background: #e6fffb; border-radius: 999px; padding: 5px 12px; text-decoration: none; }
+
 </style>
 <script src="./supabase.js"></script>
 </head>
@@ -2499,20 +2585,23 @@ window.MIZAN = {
     const floatObj = (!isEdit && state.user && state.user.role === 'engineer') ? U.floatOf(state, state.user.id) : null;
     const floatAvail = floatObj ? floatObj.inHand : null;
     const projects = state.projects || [];
-    const projSel = pay && pay.project_id ? String(pay.project_id) : '';
+    const projSel = pay && pay.project_id ? String(pay.project_id) : String(state.preselectProject || '');
     const projRequired = projects.length > 0;
-    return `${pageHead({ title: isEdit ? 'تعديل دفعة' : 'تسجيل دفعة', subtitle: isEdit ? (pay.status === 'confirmed' ? 'الدفعة مؤكدة — أي تعديل في المبلغ بيرجّعها للتأكيد من جديد.' : 'عدّل المبلغ أو الطريقة أو الملاحظة، أو احذف الدفعة.') : 'المبلغ هيفضل «مستني تأكيد» لحد ما المهندس يأكد الاستلام من صفحته.', actions: `<a class="btn btn-quiet" href="#/payments">${icon('arrow', 'ico-xs')} الدفعات</a>` })}
+    const people = (state.engineers || []).map((e) => Object.assign({}, e, { kind: 'engineer' }))
+      .concat((state.laborers || []).map((l) => Object.assign({}, l, { kind: 'laborer' })));
+    return `${pageHead({ title: isEdit ? 'تعديل دفعة' : 'تسجيل دفعة', subtitle: isEdit ? (pay.status === 'confirmed' ? 'الدفعة مؤكدة — أي تعديل في المبلغ بيرجّعها للتأكيد من جديد.' : 'عدّل المبلغ أو الطريقة أو الملاحظة، أو احذف الدفعة.') : 'المبلغ هيفضل «مستني تأكيد» لحد ما المستلم يأكد الاستلام من صفحته.', actions: `<a class="btn btn-quiet" href="#/payments">${icon('arrow', 'ico-xs')} الدفعات</a>` })}
       <form class="card form-card" data-form="payment"${isEdit ? ` data-payment-id="${pay.id}" data-proof-path="${h(existingProof)}"` : ''}${floatAvail === null ? '' : ` data-float-avail="${floatAvail}"`}>
         ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
         ${pay && pay.status === 'confirmed' ? `<div class="flash flash-inline is-warn">${icon('alert', 'ico')}<span>الدفعة دي مؤكدة من المستلم. أي تعديل في المبلغ أو الطريقة أو التاريخ بيرجّعها «مستني تأكيد»، والمستلم لازم يأكد الأرقام الجديدة بنفسه.</span></div>` : ''}
         ${pay && pay.status === 'pending' && pay.confirmed_amount_cents != null ? `<div class="flash flash-inline is-warn">${icon('alert', 'ico')}<span>المبلغ المؤكد قبل التعديل: <b>${money(pay.confirmed_amount_cents)} ج.م</b> — المطلوب تأكيده دلوقتي: <b>${money(pay.amount_cents)} ج.م</b>.</span></div>` : ''}
         <label class="field"><span class="field-label">المشروع</span><span class="input-wrap">${icon('grid', 'ico input-ico')}<select name="project_id" data-proj-select${projRequired ? ' required' : ''}>${projects.length ? `<option value="" ${projSel ? '' : 'selected'} ${projRequired ? 'disabled' : ''}>${projRequired ? 'اختار المشروع' : 'من غير مشروع'}</option>${projects.map((p) => `<option value="${p.id}" data-left="${Number(p.budget_cents) - Number(p.spent_cents)}" data-pending="${Number(p.pending_spent_cents || 0)}" ${String(p.id) === projSel ? 'selected' : ''}>${h(p.name)}${Number(p.budget_cents) > 0 && !(state.user && state.user.role === 'engineer') ? ` — متاح ${money(Number(p.budget_cents) - Number(p.spent_cents))} ج.م` : ''}</option>`).join('')}` : '<option value="">مفيش مشاريع — الدفعة هتتسجل من غير مشروع</option>'}</select></span></label>
-        <label class="field"><span class="field-label">المهندس</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="engineer_id" data-eng-select required><option value="" disabled ${sel ? '' : 'selected'}>اختار المهندس</option>${state.engineers.map((e) => `<option value="${e.id}" ${String(e.id) === String(sel) ? 'selected' : ''}>${h(e.name)}${e.trade ? ' — ' + h(e.trade) : ''}${e.reg_no ? ` — سجل ${h(e.reg_no)}` : ''}</option>`).join('')}</select></span></label>
+        <label class="field"><span class="field-label">المستلم</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="engineer_id" data-eng-select required><option value="" disabled ${sel ? '' : 'selected'}>اختار المستلم</option>${people.map((e) => `<option value="${e.id}" data-kind="${e.kind}" ${String(e.id) === String(sel) ? 'selected' : ''}>${h(e.name)}${e.trade ? ' — ' + h(e.trade) : ''}${e.kind === 'laborer' ? ' — عامل' : (e.reg_no ? ` — سجل ${h(e.reg_no)}` : '')}</option>`).join('')}</select></span></label>
         <p class="field-hint" data-proj-hint hidden></p>
         <p class="field-hint" data-eng-hint>اختار المشروع الأول — قايمة الأشخاص بتتقصر على فريق المشروع، وتقدر تختار أي حد من «باقي الفريق».</p>
         <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" value="${h(amountVal)}" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
           <span class="quick-amounts">${[500, 1000, 5000, 10000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span>
           ${floatAvail !== null ? `<small class="field-hint">العهدة الباقية في إيدك: ${money(floatAvail)} ج.م</small>` : ''}</label>
+        <div class="wb-warn" data-wb-warn hidden></div>
         <div class="field"><span class="field-label">طريقة الدفع</span><div class="method-grid">
           ${Object.entries(METHODS).map(([k, m], i) => `<label class="method-opt"><input type="radio" name="method" value="${k}" ${(isEdit ? methodNow === k : i === 0) ? 'checked' : ''}><span class="method-inner" style="--m:${m.color};--mt:${m.tint}"><span class="method-ico">${icon(m.icon, 'ico')}</span><span class="method-text"><b>${h(m.label)}</b><small>${k === 'cash' ? 'استلم كاش' : k === 'wallet' ? 'محفظة موبايل' : 'تحويل إنستاباي'}</small></span></span></label>`).join('')}
         </div></div>
@@ -2623,12 +2712,60 @@ window.MIZAN = {
     return isEn() ? `${countOf(list.length, ['مصروف', 'مصروف', 'مصروفات', 'مصروف'])} totalling ${money(total)} EGP` : `${countOf(list.length, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])} بإجمالي ${money(total)} ج.م`;
   }
 
+  const expTabs = (state, active) => {
+    const invs = state.invoices || [];
+    return `<div class="chips tabs-row">
+      <a class="chip ${active === 'expenses' ? 'is-on' : ''}" href="#/expenses">${icon('bag', 'ico-xs')} المصروفات</a>
+      <a class="chip ${active === 'invoices' ? 'is-on' : ''}" href="#/expenses/invoices">${icon('receipt', 'ico-xs')} الفواتير${invs.length ? ` (${invs.length})` : ''}</a>
+    </div>`;
+  };
+
   function expenses(state) {
     const f = state.filters.expenses;
     const list = FILTERS.expenses([...state.expenses].filter((e) => !e.deleted_at).sort(byNewest('spent_at')), f);
     return `${pageHead({ title: 'مصروفات الفريق', subtitle: expSub(list), actions: `<a class="btn btn-primary" href="#/expenses/new">${icon('plus', 'ico-xs')} تسجيل مصروف</a>` })}
+      ${expTabs(state, 'expenses')}
       ${searchBar('data-fexp', f, 'expenses')}
       <section class="card"><div class="rows" id="exp-rows">${expRows(state, list)}</div></section>`;
+  }
+
+  /* ---------- الفواتير ---------- */
+  function invoiceRow(inv, state) {
+    const proj = projectName(state, inv.project_id);
+    return `<div class="row inv-row">
+      <button type="button" class="proof-open inv-thumb" data-proof-open="invoices/${h(inv.photo_path)}" aria-label="صورة الفاتورة"><img class="proof-thumb" data-media="invoices/${h(inv.photo_path)}" alt="صورة الفاتورة"></button>
+      <div class="row-body">
+        <div class="row-title">${h(inv.item)}</div>
+        <div class="row-meta"><span class="inv-reason">${h(inv.reason)}</span><span class="dot"></span><span>${dateShort(inv.invoice_date)}</span>${proj ? `<span class="dot"></span><span class="proj-tag">${icon('grid', 'ico-xs')} ${h(proj)}</span>` : ''}<span class="dot"></span><span class="inv-has-photo">${icon('check', 'ico-xs')} بصورة</span></div>
+      </div>
+      <div class="row-end"><span class="row-amount rose">${moneyHtml(inv.amount_cents)}</span></div>
+    </div>`;
+  }
+
+  function invoices(state) {
+    const list = (state.invoices || []).slice().sort(byNewest('invoice_date'));
+    const total = list.reduce((s, i) => s + Number(i.amount_cents || 0), 0);
+    return `${pageHead({ title: 'الفواتير', subtitle: list.length ? `${countOf(list.length, ['فاتورة', 'فاتورتين', 'فواتير', 'فاتورة'])} بإجمالي ${money(total)} ج.م — كل فاتورة بصورتها.` : 'كل فاتورة بصورتها، والبند بيتكتب بإيدك.', actions: `<a class="btn btn-primary" href="#/expenses/invoices/new">${icon('plus', 'ico-xs')} إضافة فاتورة</a>` })}
+      ${expTabs(state, 'invoices')}
+      <section class="card"><div class="rows">${list.length ? list.map((i) => invoiceRow(i, state)).join('') : empty({ iconName: 'receipt', title: 'مفيش فواتير لسه', text: 'ضيف أول فاتورة: البند، سبب الفاتورة، المبلغ، وصورة الفاتورة (إلزامية).', action: '<a class="btn btn-primary btn-sm" href="#/expenses/invoices/new">إضافة فاتورة</a>' })}</div></section>`;
+  }
+
+  function invoiceForm(state, error) {
+    const today = new Date().toISOString().slice(0, 10);
+    const projects = state.projects || [];
+    return `${pageHead({ title: 'إضافة فاتورة', subtitle: 'اكتب البند بإيدك، اكتب سبب الفاتورة، وارفع صورتها — الصورة إلزامية.', actions: `<a class="btn btn-quiet" href="#/expenses/invoices">${icon('arrow', 'ico-xs')} الفواتير</a>` })}
+      <form class="card form-card" data-form="invoice">
+        ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
+        <label class="field"><span class="field-label">البند</span><span class="input-wrap">${icon('receipt', 'ico input-ico')}<input name="item" placeholder="مثال: أسمنت — ٢٠ شيكارة" required autocomplete="off" maxlength="140"></span><small class="field-hint">نص حر — اكتب اللي في الفاتورة زي ما هو.</small></label>
+        <label class="field"><span class="field-label">سبب الفاتورة</span><textarea name="reason" rows="3" placeholder="مثال: توريد مواد لموقع سموحة — دفعة أولى" required maxlength="400"></textarea></label>
+        <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
+          <span class="quick-amounts">${[500, 1000, 5000, 10000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span></label>
+        <label class="field"><span class="field-label">تاريخ الفاتورة</span><span class="input-wrap">${icon('calendar', 'ico input-ico')}<input type="date" name="invoice_date" value="${today}" max="${today}" required></span></label>
+        ${projects.length ? `<label class="field"><span class="field-label">المشروع <small>(اختياري)</small></span><span class="input-wrap">${icon('grid', 'ico input-ico')}<select name="project_id"><option value="">من غير مشروع</option>${projects.map((p) => `<option value="${h(p.id)}">${h(p.name)}</option>`).join('')}</select></span></label>` : ''}
+        <label class="field"><span class="field-label">صورة الفاتورة <small>(إلزامية)</small></span><span class="input-wrap">${icon('receipt', 'ico input-ico')}<input type="file" name="photo" accept="image/*" data-invoice-input required></span><small class="field-hint">مفيش فاتورة بتتحفظ من غير صورة. الصورة بتتخزن في مساحة خاصة وبتظهر للمدير بس.</small></label>
+        <div class="inv-preview" data-inv-preview hidden></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} حفظ الفاتورة</button><a class="btn btn-quiet" href="#/expenses/invoices">إلغاء</a></div>
+      </form>`;
   }
 
   // المدير بيسجل مصروف لأي حد في الفريق (مش بس لنفسه)
@@ -2748,7 +2885,7 @@ window.MIZAN = {
       </div>`;
   }
 
-  window.Manager = { refused, dashboard, paymentDetail, engineers, engineerForm, engineerDetail, paymentForm, payments, analytics, expenses, expenseForm, statement, paymentRow, expenseRow, perEngineer, stats, refreshPayments, refreshExpenses, refreshEngineer, refreshEngineers, TRADES };
+  window.Manager = { refused, dashboard, paymentDetail, engineers, engineerForm, engineerDetail, paymentForm, payments, analytics, expenses, expenseForm, invoices, invoiceForm, invoiceRow, statement, paymentRow, expenseRow, perEngineer, stats, refreshPayments, refreshExpenses, refreshEngineer, refreshEngineers, TRADES };
 })();
 
 ;
@@ -3848,17 +3985,35 @@ window.MIZAN = {
   }
 
   /* ---------- laborer's own screens ---------- */
+  function payRow(p) {
+    const m = U.METHODS[p.method] || U.METHODS.cash;
+    return `<div class="row pay-row">
+      <span class="row-ico" style="--m:${m.color};--mt:${m.tint}">${icon(m.icon, 'ico')}</span>
+      <div class="row-body">
+        <div class="row-title">${money(p.amount_cents)} ج.م</div>
+        <div class="row-meta"><span>${dateShort(p.created_at)}</span><span class="dot"></span><span>${h(m.label)}</span>${p.note ? `<span class="dot"></span><span class="row-note">${h(p.note)}</span>` : ''}</div>
+      </div>
+      <div class="row-end"><span class="row-amount">${moneyHtml(p.amount_cents)}</span>${statusPill(p.status)}${p.proof_path ? `<button type="button" class="proof-open" data-proof-open="proofs/${h(p.proof_path)}" aria-label="إثبات التحويل"><img class="proof-mini" data-media="proofs/${h(p.proof_path)}" alt="إثبات"></button>` : ''}${p.status === 'pending' ? `<button class="btn btn-primary btn-sm" type="button" data-confirm="${p.id}">${icon('check', 'ico-xs')} تم التأكيد</button>` : ''}</div>
+    </div>`;
+  }
+
   function home(state) {
     const list = (state.workEntries || []).slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     const t = totals(list);
     const pending = list.filter((x) => x.status === 'pending');
     const confirmed = list.filter((x) => x.status === 'confirmed');
+    const pays = (state.payments || []).filter((p) => !p.deleted_at).slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const paysPending = pays.filter((p) => p.status === 'pending');
+    const paysConfirmed = pays.filter((p) => p.status === 'confirmed');
+    const paySum = (arr) => arr.reduce((s, p) => s + Number(p.amount_cents || 0), 0);
     return `${pageHead({ title: `أهلاً، ${state.user.name.split(' ')[0]}`, subtitle: 'أيامك ويومياتك — أكّد الاستلام أول ما تستلم.' })}
       <section class="hero">
         <div class="hero-row"><span class="hero-label">إجمالي اليوميات</span></div>
         <div class="amount"><b>${money(t.total)}</b><span>ج.م</span></div>
         <div class="hero-split"><span><i class="k teal"></i> مؤكد <b>${money(t.confirmed)}</b></span><span class="sep"></span><span><i class="k orange"></i> مستني <b>${money(t.pending)}</b></span></div>
       </section>
+      ${pays.length ? `<section class="card"><div class="card-head"><div><h2 class="card-title">دفعات اتبعتتلك</h2><p class="card-sub">${countOf(pays.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} — مؤكد ${money(paySum(paysConfirmed))} ج.م، ومستني تأكيدك ${money(paySum(paysPending))} ج.م.</p></div></div>
+        <div class="rows">${pays.map((p) => payRow(p)).join('')}</div></section>` : ''}
       ${pending.length ? `<section class="card"><div class="card-head"><div><h2 class="card-title">مستني تأكيد</h2><p class="card-sub">${countOf(pending.length, ['سجل', 'سجلين', 'سجلات', 'سجل'])} — راجع الأيام وأكّد الاستلام.</p></div></div>
         <div class="pay-cards">${pending.map((w) => `<article class="pay-card">
           <div class="pay-card-top"><span class="row-ico" style="--m:#0f766e;--mt:#e6f6f2">${icon('calendar', 'ico')}</span>
@@ -3910,12 +4065,14 @@ window.MIZAN = {
 })();
 
 ;
-/* ميزان — المشاريع والميزانيات */
+/* ميزان — المشاريع والميزانيات + بادجيت الصنايعي (سرّي) + صفحة تفاصيل المشروع */
 (function () {
   const U = window.UI;
-  const { h, icon, money, moneyHtml, countOf, pageHead, empty, kpi } = U;
+  const { h, icon, money, moneyHtml, countOf, pageHead, empty, kpi, avatar, statusPill, dateShort } = U;
 
   const num = (v) => Number(v || 0);
+  const canSeeBudgets = (state) => !!(state && state.user && (state.user.role === 'manager' || state.user.role === 'super_admin'));
+  const byNewest = (k) => (a, b) => new Date(b[k]) - new Date(a[k]);
 
   function totals(state) {
     const ps = state.projects || [];
@@ -3926,6 +4083,24 @@ window.MIZAN = {
     return { count: ps.length, budget, spent, floatPaid, pending, left: budget - spent };
   }
 
+  /* ---------- people + بادجيت ---------- */
+  const peopleOf = (state) => [].concat(state.engineers || [], state.laborers || []);
+  const memberIds = (state, pid) => (state.projectMembers || [])
+    .filter((m) => String(m.project_id) === String(pid)).map((m) => String(m.profile_id));
+  const budgetOf = (state, pid, personId) => (state.workerBudgets || [])
+    .find((b) => String(b.project_id) === String(pid) && String(b.profile_id) === String(personId)) || null;
+  function paidTo(state, pid, personId) {
+    return (state.payments || [])
+      .filter((p) => !p.deleted_at && String(p.project_id) === String(pid) && String(p.engineer_id) === String(personId))
+      .reduce((s, p) => s + num(p.amount_cents), 0);
+  }
+  function projectWorkers(state, pid) {
+    const ids = memberIds(state, pid);
+    const ppl = peopleOf(state);
+    return ids.map((id) => ppl.find((q) => String(q.id) === id)).filter((x) => x && x.role === 'laborer');
+  }
+
+  /* ---------- card ---------- */
   function card(p, state) {
     state = state || {};
     const budget = num(p.budget_cents);
@@ -3935,8 +4110,9 @@ window.MIZAN = {
     const leftIfConfirmed = budget - spent - pending;
     const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
     const over = left < 0;
-    return `<article class="card project-card">
-      <div class="card-head"><div><h2 class="card-title">${h(p.name)}</h2><p class="card-sub">${budget > 0 ? `ميزانية ${money(budget)} ج.م` : 'من غير ميزانية'}</p></div><div class="page-actions">${p.archived ? '<span class="pill pill-warn">مؤرشف</span>' : ''}${state.user && state.user.role === 'manager' ? `<button class="btn btn-quiet btn-sm btn-danger" type="button" data-soft-del="project:${h(p.id)}:${h(p.name)}">${icon('bag', 'ico-xs')} حذف</button>` : ''}</div></div>
+    const workers = canSeeBudgets(state) ? projectWorkers(state, p.id) : [];
+    return `<article class="card project-card is-openable" data-open-project="${h(p.id)}">
+      <div class="card-head"><div><h2 class="card-title"><a class="card-link" href="#/projects/${h(p.id)}">${h(p.name)}</a></h2><p class="card-sub">${budget > 0 ? `ميزانية ${money(budget)} ج.م` : 'من غير ميزانية'}</p></div><div class="page-actions">${p.archived ? '<span class="pill pill-warn">مؤرشف</span>' : ''}${state.user && state.user.role === 'manager' ? `<button class="btn btn-quiet btn-sm btn-danger" type="button" data-soft-del="project:${h(p.id)}:${h(p.name)}">${icon('bag', 'ico-xs')} حذف</button>` : ''}<a class="btn btn-quiet btn-sm" href="#/projects/${h(p.id)}">${icon('chevron', 'ico-xs')} التفاصيل</a></div></div>
       <div class="profile-kpis">
         <div><span>الميزانية</span><b>${moneyHtml(budget)}</b></div>
         <div><span>اتصرف</span><b>${moneyHtml(spent)}</b></div>
@@ -3945,12 +4121,20 @@ window.MIZAN = {
       ${budget > 0 ? `<div class="proj-bar"><i class="${over ? 'over' : ''}" style="width:${pct}%"></i></div><div class="proj-cap"><span>${pct}% من الميزانية</span>${num(p.engineer_paid_cents) > 0 ? `<span>${money(num(p.engineer_paid_cents))} ج.م اتصرفوا من عهد المهندسين (مش من الميزانية)</span>` : ''}</div>` : ''}
       ${pending > 0 ? `<div class="float-note${leftIfConfirmed < 0 ? ' warn' : ''}">${icon('clock', 'ico-xs')} مستني تأكيد: <b>${money(pending)} ج.م</b> — لسه مش متخصومة من الميزانية.${leftIfConfirmed < 0 ? ` لو اتأكدت هتعدّي الميزانية بـ ${money(Math.abs(leftIfConfirmed))} ج.م.` : ` لو اتأكدت هيبقى الباقي ${money(leftIfConfirmed)} ج.م.`}</div>` : ''}
       ${over ? `<div class="float-note warn">${icon('alert', 'ico-xs')} المشروع عدّى ميزانيته بـ ${money(Math.abs(left))} ج.م (المؤكد بس).</div>` : ''}
+      ${workers.length ? `<div class="eng-projs"><span class="proj-cap">${icon('users', 'ico-xs')} صنايعية ببادجيت:</span>${workers.map((w) => {
+        const b = budgetOf(state, p.id, w.id);
+        if (!b) return '';
+        const paid = paidTo(state, p.id, w.id);
+        const wLeft = num(b.budget_cents) - paid;
+        return `<span class="proj-chip${wLeft < 0 ? ' is-over' : ''}">${h(w.name)} · ${money(num(b.budget_cents))}${wLeft < 0 ? ` (عدّى ${money(-wLeft)})` : ''}</span>`;
+      }).join('')}</div>` : ''}
       ${(function () {
-        const ids = (state.projectMembers || []).filter((m) => String(m.project_id) === String(p.id)).map((m) => String(m.profile_id));
-        if (!ids.length) return '<div class="float-note">محدش على المشروع ده لسه — ضيفه من صفحة الشخص.</div>';
-        const ppl = [].concat(state.engineers || [], state.laborers || []);
-        const rows = ids.map((id) => { const x = ppl.find((q) => String(q.id) === id); return x ? { name: x.name, id: id } : null; }).filter(Boolean);
+        const ids = memberIds(state, p.id);
+        if (!ids.length) return '<div class="float-note">محدش على المشروع ده لسه — ضيفه من صفحة المشروع.</div>';
+        const ppl = peopleOf(state);
+        const rows = ids.map((id) => { const x = ppl.find((q) => String(q.id) === id); return x ? { name: x.name, id: id, role: x.role } : null; }).filter(Boolean);
         return `<div class="eng-projs"><span class="proj-cap">${icon('users', 'ico-xs')} ${rows.length} على المشروع:</span>${rows.map((r) => {
+          if (r.role === 'laborer' && canSeeBudgets(state)) return `<span class="proj-chip">${h(r.name)}</span>`;
           const f = window.UI.floatOf(state, r.id, p.id);
           return `<span class="proj-chip">${h(r.name)}${f.kids || f.received || f.spent ? ` · ${money(f.inHand)} ج.م` : ''}</span>`;
         }).join('')}</div>`;
@@ -3961,7 +4145,7 @@ window.MIZAN = {
   function list(state) {
     const t = totals(state);
     const ps = state.projects || [];
-    return `${pageHead({ title: 'المشاريع', subtitle: 'كل مشروع بميزانيته، واللي اتصرف منه والباقي.', actions: `<a class="btn btn-primary" href="#/projects/new">${icon('plus', 'ico-xs')} مشروع جديد</a>` })}
+    return `${pageHead({ title: 'المشاريع', subtitle: 'كل مشروع بميزانيته، واللي اتصرف منه والباقي. دوس على أي مشروع تفتح تفاصيله.', actions: `<a class="btn btn-primary" href="#/projects/new">${icon('plus', 'ico-xs')} مشروع جديد</a>` })}
       <div class="kpi-grid">
         ${kpi({ label: 'إجمالي الميزانيات', value: moneyHtml(t.budget), sub: countOf(t.count, ['مشروع', 'مشروعين', 'مشاريع', 'مشروع']), iconName: 'grid', tone: 'k1' })}
         ${kpi({ label: 'اتصرف من الميزانيات', value: moneyHtml(t.spent), sub: t.pending > 0 ? `مستني تأكيد: ${money(t.pending)} ج.م` : 'المؤكد بس — دفعات المدير للمهندسين', iconName: 'receipt', tone: 'k2' })}
@@ -3976,18 +4160,123 @@ window.MIZAN = {
       ${ps.length ? `<div class="grid grid-2">${ps.map((x) => card(x, state)).join('')}</div>` : `<div class="card">${empty({ iconName: 'grid', title: 'مفيش مشاريع لسه', text: 'أضف أول مشروع بميزانيته، وبعدها الدفعات هتتخصم منه.', action: `<a class="btn btn-primary" href="#/projects/new">${icon('plus', 'ico-xs')} مشروع جديد</a>` })}</div>`}`;
   }
 
+  /* ---------- تفاصيل المشروع ---------- */
+  function detail(state, id) {
+    const p = (state.projects || []).find((x) => String(x.id) === String(id));
+    if (!p) {
+      return `<div class="card">${empty({ iconName: 'grid', title: 'المشروع مش موجود', text: 'ممكن يكون اتحذف، أو مش في مساحتك.', action: '<a class="btn btn-primary" href="#/projects">رجوع للمشاريع</a>' })}</div>`;
+    }
+    const manager = canSeeBudgets(state);
+    const budget = num(p.budget_cents);
+    const spent = num(p.spent_cents);
+    const pending = num(p.pending_spent_cents);
+    const left = budget - spent;
+    const pct = budget > 0 ? Math.min(100, Math.round((spent / budget) * 100)) : 0;
+    const over = left < 0;
+    const pays = (state.payments || []).filter((x) => !x.deleted_at && String(x.project_id) === String(id)).sort(byNewest('created_at'));
+    const exps = (state.expenses || []).filter((x) => !x.deleted_at && String(x.project_id) === String(id)).sort(byNewest('spent_at'));
+    const invs = (state.invoices || []).filter((x) => String(x.project_id) === String(id)).sort(byNewest('invoice_date'));
+    const ppl = peopleOf(state);
+    const members = memberIds(state, id).map((mid) => ppl.find((q) => String(q.id) === mid)).filter(Boolean);
+    const workers = manager ? members.filter((x) => x.role === 'laborer') : [];
+    const freeLaborers = (state.laborers || []).filter((l) => memberIds(state, id).indexOf(String(l.id)) < 0);
+
+    const statusPills = [
+      p.archived ? '<span class="pill pill-warn">مؤرشف</span>' : '<span class="pill pill-ok">شغّال</span>',
+      over ? '<span class="pill pill-warn">عدّى الميزانية</span>' : '',
+    ].join(' ');
+
+    return `${pageHead({
+      title: p.name,
+      subtitle: `مشروع من ${dateShort(p.created_at)} · ${countOf(members.length, ['شخص', 'شخصين', 'أشخاص', 'شخص'])} على المشروع`,
+      actions: `<a class="btn btn-quiet" href="#/projects">${icon('arrow', 'ico-xs')} كل المشاريع</a><a class="btn btn-primary" href="#/payments/new?project=${h(p.id)}">${icon('plus', 'ico-xs')} تسجيل دفعة</a>`,
+    })}
+      <div class="detail-status">${statusPills}</div>
+      <div class="kpi-grid kpi-4">
+        ${kpi({ label: 'الميزانية', value: moneyHtml(budget), sub: budget > 0 ? 'المبلغ المخصص للمشروع' : 'من غير ميزانية', iconName: 'grid', tone: 'k1' })}
+        ${kpi({ label: 'اتصرف (مؤكد)', value: moneyHtml(spent), sub: countOf(pays.filter((x) => x.status === 'confirmed').length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة']), iconName: 'receipt', tone: 'k2' })}
+        ${kpi({ label: 'مستني تأكيد', value: moneyHtml(pending), sub: 'مش متخصومة من الميزانية لسه', iconName: 'clock', tone: 'k2' })}
+        ${kpi({ label: 'الباقي', value: moneyHtml(left), sub: over ? `عدّى بـ ${money(Math.abs(left))} ج.م` : 'متاح للصرف', iconName: 'check', tone: over ? 'k4' : 'k3' })}
+      </div>
+      ${budget > 0 ? `<section class="card"><div class="proj-bar"><i class="${over ? 'over' : ''}" style="width:${pct}%"></i></div><div class="proj-cap"><span>${pct}% من الميزانية اتصرف</span><span>${money(spent)} من ${money(budget)} ج.م</span></div>${over ? `<div class="float-note warn">${icon('alert', 'ico-xs')} المشروع عدّى ميزانيته بـ ${money(Math.abs(left))} ج.م.</div>` : ''}</section>` : ''}
+
+      <section class="card">
+        <div class="card-head"><div><h2 class="card-title">الفريق على المشروع</h2><p class="card-sub">${members.length ? `${countOf(members.length, ['شخص', 'شخصين', 'أشخاص', 'شخص'])} — مهندسين وصنايعية.` : 'محدش على المشروع ده لسه.'}</p></div><a class="link-more" href="#/engineers">الفريق كله ${icon('chevron', 'ico-xs')}</a></div>
+        <div class="rows">
+          ${members.length ? members.map((m) => {
+            const isWorker = m.role === 'laborer';
+            const b = manager && isWorker ? budgetOf(state, id, m.id) : null;
+            const paid = manager && isWorker ? paidTo(state, id, m.id) : 0;
+            const wLeft = b ? num(b.budget_cents) - paid : 0;
+            const f = isWorker ? null : window.UI.floatOf(state, m.id, id);
+            return `<a class="row" href="#/${isWorker ? 'laborers' : 'engineers'}/${h(m.id)}">
+              <span class="row-ico">${avatar(m.name, 'sm', m.avatar_path ? 'avatars/' + m.avatar_path : '')}</span>
+              <div class="row-body"><div class="row-title">${h(m.name)}${isWorker ? ' <small class="tag-soft">عامل</small>' : ''}</div>
+                <div class="row-meta">${m.trade ? `<span>${h(m.trade)}</span>` : `<span>${isWorker ? 'عامل بأجر يومي' : 'مهندس'}</span>`}${f ? `<span class="dot"></span><span>عهدة ${money(f.inHand)} ج.م</span>` : ''}${b ? `<span class="dot"></span><span class="wb-line">بادجيت ${money(num(b.budget_cents))} ج.م · اتبعتله ${money(paid)} ج.م</span>` : ''}</div>
+              </div>
+              <div class="row-end">${b ? `<span class="row-amount ${wLeft < 0 ? 'warn' : 'ok'}">${money(wLeft)} ج.م</span>` : (f ? `<span class="row-amount">${money(f.inHand)} ج.م</span>` : '')}</div>
+            </a>`;
+          }).join('') : empty({ iconName: 'users', title: 'مفيش حد على المشروع', text: manager ? 'ضيف صنايعي ببادجيت من تحت، أو اربط مهندس بالمشروع من صفحته.' : 'المدير هيربط الفريق بالمشروع.' })}
+        </div>
+        ${manager ? `<form class="wb-form" data-form="worker-budget" data-project="${h(p.id)}">
+          <div class="wb-form-head">${icon('users', 'ico-xs')} <b>بادجيت صنايعي على المشروع</b> <small>سري — بيظهر لك انت والمدير بس، الصنايعي مش بيشوفه.</small></div>
+          <div class="wb-form-row">
+            <label class="field"><span class="field-label">الصنايعي</span><span class="input-wrap"><select name="profile_id" required><option value="" disabled selected>اختار الصنايعي</option>${(state.laborers || []).map((l) => `<option value="${h(l.id)}">${h(l.name)}${l.trade ? ' — ' + h(l.trade) : ''}${memberIds(state, id).indexOf(String(l.id)) >= 0 ? ' (على المشروع)' : ''}</option>`).join('')}</select></span></label>
+            <label class="field"><span class="field-label">البادجيت (ج.م)</span><span class="amount-wrap"><input name="budget" inputmode="decimal" placeholder="0" required autocomplete="off"><span class="amount-cur">ج.م</span></span></label>
+            <div class="wb-form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} حفظ البادجيت</button></div>
+          </div>
+          ${freeLaborers.length === 0 && !(state.laborers || []).length ? `<p class="field-hint">مفيش صنايعية في الفريق لسه — ضيفهم من صفحة الفريق الأول.</p>` : `<p class="field-hint">لو الصنايعي مش على المشروع، هيتضاف عليه أوتوماتيك. البادجيت ده للمدير بس ومش بيتبعت للصنايعي في أي استعلام.</p>`}
+        </form>` : ''}
+        ${manager && workers.length ? `<div class="wb-list">${workers.map((w) => {
+          const b = budgetOf(state, id, w.id);
+          if (!b) return '';
+          const paid = paidTo(state, id, w.id);
+          const wLeft = num(b.budget_cents) - paid;
+          return `<div class="wb-row">
+            <span class="wb-name">${h(w.name)}</span>
+            <span class="wb-nums">بادجيت <b>${money(num(b.budget_cents))}</b> ج.م · اتبعتله <b>${money(paid)}</b> ج.م · الباقي <b class="${wLeft < 0 ? 'warn' : 'ok'}">${money(wLeft)}</b> ج.م</span>
+            <span class="wb-acts"><button class="btn btn-quiet btn-sm" type="button" data-wb-edit="${h(w.id)}" data-wb-amount="${num(b.budget_cents)}">تعديل</button><button class="btn btn-quiet btn-sm btn-danger" type="button" data-wb-remove="${h(w.id)}">شيل</button></span>
+          </div>`;
+        }).join('')}</div>` : ''}
+      </section>
+
+      <div class="grid grid-2">
+        <section class="card"><div class="card-head"><div><h2 class="card-title">الدفعات</h2><p class="card-sub">${pays.length ? `${countOf(pays.length, ['دفعة', 'دفعتين', 'دفعات', 'دفعة'])} على المشروع ده.` : 'مفيش دفعات على المشروع ده لسه.'}</p></div><a class="link-more" href="#/payments">كل الدفعات ${icon('chevron', 'ico-xs')}</a></div>
+          <div class="rows">${pays.length ? pays.map((pay) => window.Manager.paymentRow(pay, { showEngineer: true, state })).join('') : empty({ iconName: 'receipt', title: 'مفيش دفعات', text: 'سجّل دفعة وحدد المشروع ده عشان تتحسب على ميزانيته.', action: `<a class="btn btn-primary btn-sm" href="#/payments/new?project=${h(p.id)}">تسجيل دفعة</a>` })}</div>
+        </section>
+        <section class="card"><div class="card-head"><div><h2 class="card-title">المصروفات</h2><p class="card-sub">${exps.length ? `${countOf(exps.length, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])} على المشروع ده.` : 'مفيش مصروفات على المشروع ده لسه.'}</p></div><a class="link-more" href="#/expenses">كل المصروفات ${icon('chevron', 'ico-xs')}</a></div>
+          <div class="rows">${exps.length ? exps.map((e) => window.Manager.expenseRow(e, { showEngineer: true, state })).join('') : empty({ iconName: 'bag', title: 'مفيش مصروفات', text: 'المصروفات اللي بتتسجل على المشروع ده هتظهر هنا.' })}</div>
+        </section>
+      </div>
+
+      <section class="card"><div class="card-head"><div><h2 class="card-title">الفواتير</h2><p class="card-sub">${invs.length ? `${countOf(invs.length, ['فاتورة', 'فاتورتين', 'فواتير', 'فاتورة'])} على المشروع ده.` : 'مفيش فواتير مربوطة بالمشروع ده.'}</p></div><a class="link-more" href="#/expenses/invoices">كل الفواتير ${icon('chevron', 'ico-xs')}</a></div>
+        <div class="rows">${invs.length ? invs.map((inv) => window.Manager.invoiceRow(inv, state)).join('') : empty({ iconName: 'receipt', title: 'مفيش فواتير', text: 'ضيف فاتورة بصورتها من صفحة الفواتير.' })}</div>
+      </section>`;
+  }
+
+  /* ---------- مشروع جديد (+ صنايعي ببادجيت، اختياري) ---------- */
   function form(state, error) {
-    return `${pageHead({ title: 'مشروع جديد', subtitle: 'اسم المشروع والميزانية اللي مخصصها له.', actions: `<a class="btn btn-quiet" href="#/projects">${icon('arrow', 'ico-xs')} المشاريع</a>` })}
+    const laborers = state.laborers || [];
+    return `${pageHead({ title: 'مشروع جديد', subtitle: 'اسم المشروع والميزانية اللي مخصصها له، ولو عايز: صنايعي ببادجيت سري.', actions: `<a class="btn btn-quiet" href="#/projects">${icon('arrow', 'ico-xs')} المشاريع</a>` })}
       <form class="card form-card" data-form="project">
         ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
         <label class="field"><span class="field-label">اسم المشروع</span><span class="input-wrap">${icon('grid', 'ico input-ico')}<input name="name" placeholder="مثال: برج سموحة — المرحلة الأولى" required autocomplete="off"></span></label>
         <label class="field"><span class="field-label">الميزانية</span><span class="amount-wrap"><input name="budget" inputmode="decimal" placeholder="0" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
           <span class="quick-amounts">${[10000, 50000, 100000, 500000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span></label>
+        <div class="wb-form wb-form-inline">
+          <div class="wb-form-head">${icon('lock', 'ico-xs')} <b>صنايعي ببادجيت</b> <small>(اختياري) — البادجيت سري، بيظهر للمالك والمدير بس.</small></div>
+          ${laborers.length ? `<div class="wb-form-row">
+            <label class="field"><span class="field-label">الصنايعي</span><span class="input-wrap"><select name="worker_id"><option value="">من غير صنايعي</option>${laborers.map((l) => `<option value="${h(l.id)}">${h(l.name)}${l.trade ? ' — ' + h(l.trade) : ''}</option>`).join('')}</select></span></label>
+            <label class="field"><span class="field-label">البادجيت (ج.م)</span><span class="amount-wrap"><input name="worker_budget" inputmode="decimal" placeholder="0" autocomplete="off"><span class="amount-cur">ج.م</span></span></label>
+          </div>
+          <p class="field-hint">الصنايعي هيتضاف لفريق المشروع، والبادجيت بيظهر لك بس — مش بيتبعتله في أي استعلام، ومش بيظهر في واجهته.</p>`
+            : `<p class="field-hint">مفيش صنايعية في الفريق لسه. ضيفهم من صفحة الفريق، وبعدها تقدر تحدد لهم بادجيت على المشروع.</p>`}
+        </div>
         <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} إضافة المشروع</button><a class="btn btn-quiet" href="#/projects">إلغاء</a></div>
       </form>`;
   }
 
-  window.Projects = { list, form, totals };
+  window.Projects = { list, form, detail, totals, budgetOf, paidTo, memberIds, projectWorkers };
 })();
 
 ;
@@ -4016,7 +4305,8 @@ window.MIZAN = {
     adminOverview: null, adminCharts: null, chartsLoaded: false,
     archive: null, archiveLoaded: false, deletedPeople: [],
     secEvents: [], secKind: 'all', secSev: 'all', secLoadedAt: 0,
-    projectMembers: [],
+    projectMembers: [], workerBudgets: [], invoices: [],
+    preselectProject: '',
     photoError: '', photoBusy: false,
   };
 
@@ -4028,6 +4318,8 @@ window.MIZAN = {
     paymentUpdated: 'اتحفظت تعديلات الدفعة.',
     paymentDeleted: 'اتحذفت الدفعة.',
     project: 'اتضاف المشروع بميزانيته.',
+    workerBudget: 'اتحفظ بادجيت الصنايعي على المشروع (سري — بيظهر للمدير بس).',
+    invoice: 'اتحفظت الفاتورة بصورتها.',
   };
 
   /* ---------- small caches: profile (localStorage) + data snapshot (sessionStorage) ---------- */
@@ -4059,7 +4351,7 @@ window.MIZAN = {
       sessionStorage.setItem(DATA_KEY + state.user.id, JSON.stringify({
         workspace: state.workspace, engineers: state.engineers, laborers: state.laborers, workEntries: state.workEntries, payments: state.payments, expenses: state.expenses,
         adminManagers: state.adminManagers, adminCodes: state.adminCodes, adminTotals: state.adminTotals,
-        projects: state.projects,
+        projects: state.projects, workerBudgets: state.workerBudgets, invoices: state.invoices,
       }));
     } catch (e) {}
   }
@@ -4261,6 +4553,7 @@ window.MIZAN = {
       }
       else if (r === '/projects') { active = 'projects'; content = Projects.list(state); }
       else if (r === '/projects/new') { active = 'projects'; content = Projects.form(state, state.formError); }
+      else if (r.startsWith('/projects/')) { active = 'projects'; content = Projects.detail(state, r.split('/')[2]); }
       else if (r === '/payments/new') { active = 'payments'; content = Manager.paymentForm(state, state.formError); }
       else if (r.startsWith('/payments/') && r.endsWith('/edit')) {
         active = 'payments';
@@ -4276,6 +4569,8 @@ window.MIZAN = {
       else if (r === '/analytics') { active = 'analytics'; content = Manager.analytics(state); }
       else if (r === '/expenses') { active = 'expenses'; content = Manager.expenses(state); }
       else if (r === '/expenses/new') { active = 'expenses'; content = Manager.expenseForm(state, state.formError); }
+      else if (r === '/expenses/invoices') { active = 'expenses'; content = Manager.invoices(state); }
+      else if (r === '/expenses/invoices/new') { active = 'expenses'; content = Manager.invoiceForm(state, state.formError); }
       else if (r === '/notifications') { active = 'notifications'; content = window.NOTIFY.page(); }
       else if (r.startsWith('/laborers/') && r.endsWith('/work/new')) { active = 'engineers'; content = LABOR.workForm(state, r.split('/')[2]); }
       else if (r.startsWith('/laborers/') && r.endsWith('/edit')) { active = 'engineers'; content = (function () { const parts = r.split('/'); const entry = (state.workEntries || []).find((x) => String(x.id) === String(parts[4])); if (!entry) return LABOR.detail(state, parts[2]); const mineToEdit = !entry.created_by || String(entry.created_by) === String(state.user.id) || state.user.role === 'super_admin'; return mineToEdit ? LABOR.workForm(state, parts[2], entry) : Manager.refused('work'); })(); }
@@ -4315,6 +4610,8 @@ window.MIZAN = {
     if (d.adminTotals) state.adminTotals = d.adminTotals;
     if (Array.isArray(d.projects)) state.projects = d.projects;
     if (Array.isArray(d.projectMembers)) state.projectMembers = d.projectMembers;
+    if (Array.isArray(d.workerBudgets)) state.workerBudgets = d.workerBudgets;
+    if (Array.isArray(d.invoices)) state.invoices = d.invoices;
     if (state.user && state.user.role === 'engineer') {
       const allPeople = d.people || d.engineers || [];
       state.engineers = allPeople.filter((p) => !p.deleted_at);
@@ -4341,11 +4638,12 @@ window.MIZAN = {
       const names = {};
       const avs = {};
       const trades = {};
-      allEng.forEach((e) => { names[e.id] = e.name; avs[e.id] = e.avatar_path || ''; trades[e.id] = e.trade || ''; });
+      allEng.concat(allLab).forEach((e) => { names[e.id] = e.name; avs[e.id] = e.avatar_path || ''; trades[e.id] = e.trade || ''; });
       state.payments = (d.payments || []).map((p) => Object.assign({}, p, { engineer_name: names[p.engineer_id] || '', engineer_avatar: avs[p.engineer_id] || '', engineer_trade: trades[p.engineer_id] || '' }));
       state.expenses = (d.expenses || []).map((e) => Object.assign({}, e, { engineer_name: names[e.engineer_id] || '', engineer_trade: trades[e.engineer_id] || '' }));
     } else if (state.user && state.user.role === 'laborer') {
       state.workEntries = d.work_entries || d.workEntries || [];
+      state.payments = d.payments || [];
     } else {
       state.engineers = [];
       state.payments = d.payments || [];
@@ -4403,6 +4701,8 @@ window.MIZAN = {
       canProjects ? sb.from('project_members').select('project_id,profile_id') : Promise.resolve(null),
       sb.from('payments').select('id,created_by,project_id'),
       (state.user.role === 'manager' || isAdmin) ? sb.from('expenses').select('id,created_by,project_id') : Promise.resolve(null),
+      (state.user.role === 'manager' || isAdmin) ? sb.from('project_worker_budgets').select('project_id,profile_id,budget_cents') : Promise.resolve(null),
+      (state.user.role === 'manager' || isAdmin) ? sb.from('invoices').select('id,project_id,item,reason,amount_cents,invoice_date,photo_path,created_at') : Promise.resolve(null),
     ]);
     const data = _r[0].data;
     const error = _r[0].error;
@@ -4430,6 +4730,11 @@ window.MIZAN = {
     };
     state.payments = stamp(_r[4], state.payments || [], 'payments');
     state.expenses = stamp(_r[5], state.expenses || [], 'expenses');
+    const wbRes = _r[6];
+    if (wbRes && !wbRes.error && wbRes.data) state.workerBudgets = wbRes.data;
+    const invRes = _r[7];
+    if (invRes && !invRes.error && invRes.data) state.invoices = invRes.data;
+    saveData();
   }
 
   async function loadAdminOverview() {
@@ -4580,6 +4885,7 @@ window.MIZAN = {
     }
     state.route = path || (state.user ? (state.user.role === 'super_admin' ? '/admin' : (state.user.role === 'manager' ? '/dashboard' : '/me')) : '/login');
     state.preselect = qs && qs.includes('engineer=') ? qs.split('engineer=')[1].split('&')[0] : '';
+    state.preselectProject = qs && qs.includes('project=') ? qs.split('project=')[1].split('&')[0] : '';
   }
 
   async function route() {
@@ -4632,6 +4938,46 @@ window.MIZAN = {
   }, true);
 
   window.APP_STATE = state;
+
+  /* ---------- بادجيت الصنايعي في المشروع ----------
+     الرقم ده محمي في قاعدة البيانات: الـRLS بيرجّعه للمدير/المالك بس.
+     الصنايعي نفسه مبيوصلهوش أي استعلام، فمفيش حاجة هنا بتتنده لغير المدير. */
+  function wbInfo(projectId, personId, extraCents) {
+    if (!projectId || !personId) return null;
+    if (!(state.user && (state.user.role === 'manager' || state.user.role === 'super_admin'))) return null;
+    const b = (state.workerBudgets || []).find((x) => String(x.project_id) === String(projectId) && String(x.profile_id) === String(personId));
+    if (!b) return null;
+    const paid = (state.payments || [])
+      .filter((p) => !p.deleted_at && String(p.project_id) === String(projectId) && String(p.engineer_id) === String(personId))
+      .reduce((sum, p) => sum + Number(p.amount_cents || 0), 0);
+    const budget = Number(b.budget_cents || 0);
+    const total = paid + (extraCents || 0);
+    const person = (state.laborers || []).find((l) => String(l.id) === String(personId)) || {};
+    return { budget, paid, total, over: total - budget, who: person.name || 'الصنايعي' };
+  }
+
+  function wbBoxHtml(info, askConfirm) {
+    const over = info.over > 0;
+    const head = over
+      ? icon('alert', 'ico-xs') + ' <b>تحذير:</b> الدفعة دي لـ' + U.h(info.who) + ' هتعدّي البادجيت المحدد له على المشروع ده.'
+      : icon('lock', 'ico-xs') + ' بادجيت ' + U.h(info.who) + ' على المشروع ده: <b>' + U.money(info.budget) + ' ج.م</b>';
+    const nums = over
+      ? 'البادجيت <b>' + U.money(info.budget) + ' ج.م</b> · اتبعتله قبل كده <b>' + U.money(info.paid) + ' ج.م</b> · لو بعت <b>' + U.money(info.total - info.paid) + ' ج.م</b> الإجمالي هيبقى <b>' + U.money(info.total) + ' ج.م</b> — يعني هيعدّي البادجيت بـ <b>' + U.money(info.over) + ' ج.م</b>.'
+      : 'اتبعتله قبل كده <b>' + U.money(info.paid) + ' ج.م</b> · لو بعت <b>' + U.money(info.total - info.paid) + ' ج.م</b> الإجمالي هيبقى <b>' + U.money(info.total) + ' ج.م</b> · الباقي من البادجيت <b>' + U.money(info.budget - info.total) + ' ج.م</b>.';
+    const ask = askConfirm
+      ? '<div class="wb-ask"><span>ده تحذير مش منع — تقدر تكمّل لو ده مقصود.</span><span class="wb-ask-btns"><button class="btn btn-primary btn-sm" type="button" data-wb-go>' + icon('check', 'ico-xs') + ' أيوه، كمّل الإرسال</button><button class="btn btn-quiet btn-sm" type="button" data-wb-back>رجوع</button></span></div>'
+      : '';
+    return '<div class="wb-inner">' + head + '<div class="wb-nums">' + nums + '</div>' + ask + '</div>';
+  }
+
+  function paintWb(form, info, askConfirm) {
+    const box = form && form.querySelector('[data-wb-warn]');
+    if (!box) return;
+    if (!info) { box.hidden = true; box.innerHTML = ''; box.className = 'wb-warn'; return; }
+    box.hidden = false;
+    box.className = 'wb-warn' + (info.over > 0 ? ' is-over' : '');
+    box.innerHTML = wbBoxHtml(info, askConfirm);
+  }
 
   function bind() {
     if (window.BACKUP) window.BACKUP.bind();
@@ -5050,20 +5396,144 @@ window.MIZAN = {
       b.classList.toggle('is-on');
     }));
 
+    document.querySelectorAll('[data-open-project]').forEach((cardEl) => {
+      const open = (e) => {
+        if (e.target && e.target.closest('button, a, input, select, textarea')) return;
+        const id = cardEl.getAttribute('data-open-project');
+        if (id) location.hash = '#/projects/' + id;
+      };
+      cardEl.addEventListener('click', open);
+      cardEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open({ target: cardEl }); } });
+    });
+
+    document.querySelectorAll('[data-form="worker-budget"]').forEach((f) => {
+      const projectId = f.getAttribute('data-project') || '';
+      const sel = f.querySelector('select[name="profile_id"]');
+      const amountEl = f.querySelector('input[name="budget"]');
+      document.querySelectorAll('[data-wb-edit]').forEach((b) => b.addEventListener('click', () => {
+        const pid = b.getAttribute('data-wb-edit');
+        const amt = Number(b.getAttribute('data-wb-amount') || 0);
+        if (sel) sel.value = pid;
+        if (amountEl) { amountEl.value = U.money(amt); amountEl.focus(); }
+        f.scrollIntoView({ block: 'center' });
+      }));
+      document.querySelectorAll('[data-wb-remove]').forEach((b) => b.addEventListener('click', async () => {
+        const pid = b.getAttribute('data-wb-remove');
+        if (!window.confirm('هتشيل بادجيت الصنايعي من المشروع؟ (الصنايعي هيفضل على المشروع)')) return;
+        b.disabled = true;
+        const { error } = await sb.from('project_worker_budgets').delete().eq('project_id', projectId).eq('profile_id', pid);
+        if (error) { b.disabled = false; setFlash('مش عارف يشيل البادجيت: ' + error.message, true); render(); return; }
+        const wb = await sb.from('project_worker_budgets').select('project_id,profile_id,budget_cents');
+        if (!wb.error) state.workerBudgets = wb.data || [];
+        setFlash('اتشال البادجيت.');
+        render();
+      }));
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(f);
+        const profileId = String(fd.get('profile_id') || '');
+        const cents = Math.round(Number(String(fd.get('budget') || '').replace(/,/g, '')) * 100);
+        if (!profileId) { setFlash('اختار الصنايعي الأول.', true); render(); return; }
+        if (!(cents >= 0)) { setFlash('اكتب بادجيت صحيح.', true); render(); return; }
+        const btn = f.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        const isMember = (state.projectMembers || []).some((m) => String(m.project_id) === String(projectId) && String(m.profile_id) === profileId);
+        if (!isMember) {
+          const { error } = await sb.from('project_members').insert({ project_id: projectId, profile_id: profileId });
+          if (error) { btn.disabled = false; setFlash('مش عارف يضيف الصنايعي على المشروع: ' + error.message, true); render(); return; }
+          state.projectMembers = (state.projectMembers || []).concat([{ project_id: projectId, profile_id: profileId }]);
+        }
+        const existing = (state.workerBudgets || []).some((x) => String(x.project_id) === String(projectId) && String(x.profile_id) === profileId);
+        const q = existing
+          ? sb.from('project_worker_budgets').update({ budget_cents: cents, updated_at: new Date().toISOString() }).eq('project_id', projectId).eq('profile_id', profileId)
+          : sb.from('project_worker_budgets').insert({ workspace_id: state.user.workspace_id, project_id: projectId, profile_id: profileId, budget_cents: cents });
+        const { error } = await q;
+        if (error) { btn.disabled = false; setFlash('مش عارف يحفظ البادجيت: ' + error.message, true); render(); return; }
+        const wb = await sb.from('project_worker_budgets').select('project_id,profile_id,budget_cents');
+        if (!wb.error) state.workerBudgets = wb.data || [];
+        saveData();
+        setFlash(FLASH.workerBudget);
+        render();
+      });
+    });
+
+    const invForm = document.querySelector('[data-form="invoice"]');
+    if (invForm) {
+      const invInput = invForm.querySelector('[data-invoice-input]');
+      const prev = invForm.querySelector('[data-inv-preview]');
+      if (invInput && prev) invInput.addEventListener('change', () => {
+        const f = invInput.files && invInput.files[0];
+        if (!f) { prev.hidden = true; prev.innerHTML = ''; return; }
+        const url = URL.createObjectURL(f);
+        prev.hidden = false;
+        prev.innerHTML = '<img alt="معاينة الفاتورة" src="' + url + '"><span>' + U.h(f.name) + '</span>';
+      });
+      invForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const showAlert = (msg) => {
+          let el = invForm.querySelector('.alert');
+          if (!el) { el = document.createElement('div'); el.className = 'alert'; el.innerHTML = U.icon('alert', 'ico') + '<div></div>'; invForm.insertBefore(el, invForm.firstChild); }
+          const slot = el.querySelector('div');
+          if (slot) slot.textContent = msg;
+          el.scrollIntoView({ block: 'nearest' });
+        };
+        const fd = new FormData(invForm);
+        const item = String(fd.get('item') || '').trim();
+        const reason = String(fd.get('reason') || '').trim();
+        const cents = Math.round(Number(String(fd.get('amount') || '').replace(/,/g, '')) * 100);
+        const date = String(fd.get('invoice_date') || '');
+        const photo = fd.get('photo');
+        if (item.length < 2) { showAlert('اكتب البند — نص حر زي ما هو في الفاتورة.'); return; }
+        if (reason.length < 2) { showAlert('اكتب سبب الفاتورة.'); return; }
+        if (!cents || cents <= 0) { showAlert('اكتب مبلغ صحيح أكبر من صفر.'); return; }
+        if (!photo || !photo.size) { showAlert('صورة الفاتورة إلزامية — مفيش فاتورة بتتحفظ من غير صورة.'); return; }
+        const btn = invForm.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        let photoPath = '';
+        try {
+          const blob = await window.MEDIA.compress(photo, 1600, 0.85, { square: false });
+          const name = (state.user.workspace_id || 'w') + '/' + crypto.randomUUID() + '.jpg';
+          await window.MEDIA.upload('invoices', name, blob);
+          photoPath = name;
+        } catch (err) {
+          btn.disabled = false;
+          showAlert('مش عارف يرفع صورة الفاتورة: ' + (err && err.message ? err.message : ''));
+          return;
+        }
+        const { error } = await sb.from('invoices').insert({
+          workspace_id: state.user.workspace_id,
+          project_id: String(fd.get('project_id') || '') || null,
+          item, reason, amount_cents: cents, invoice_date: date, photo_path: photoPath,
+        });
+        if (error) { btn.disabled = false; showAlert('مش عارف يحفظ الفاتورة: ' + error.message); return; }
+        invalidate();
+        go('/expenses/invoices', 'invoice');
+      });
+    }
+
     (function bindProjectFirst() {
       const form = document.querySelector('[data-form="payment"]');
       if (!form) return;
       const projSel = form.querySelector('[data-proj-select]');
       const engSel = form.querySelector('[data-eng-select]');
       const hint = form.querySelector('[data-eng-hint]');
+      const amountEl = form.querySelector('input[name="amount"]');
+      const isEdit = !!form.getAttribute('data-payment-id');
       if (!projSel || !engSel) return;
+      const allPeople = () => (state.engineers || []).map((e) => Object.assign({}, e, { kind: 'engineer' }))
+        .concat((state.laborers || []).map((l) => Object.assign({}, l, { kind: 'laborer' })));
+      const centsOf = () => Math.round(Number(String((amountEl && amountEl.value) || '').replace(/,/g, '')) * 100) || 0;
+      const paint = () => {
+        if (isEdit) return;
+        paintWb(form, wbInfo(projSel.value, engSel.value, centsOf()), false);
+      };
       const rebuild = () => {
         const pid = projSel.value;
         const members = pid ? (state.projectMembers || []).filter((m) => String(m.project_id) === String(pid)).map((m) => String(m.profile_id)) : null;
-        const all = state.engineers || [];
+        const all = allPeople();
         const cur = engSel.value;
-        const opt = (e) => `<option value="${e.id}" ${String(e.id) === String(cur) ? 'selected' : ''}>${U.h(e.name)}${e.trade ? ' — ' + U.h(e.trade) : ''}${e.reg_no ? ' — سجل ' + U.h(e.reg_no) : ''}</option>`;
-        let html = `<option value="" disabled ${cur ? '' : 'selected'}>اختار المهندس</option>`;
+        const opt = (e) => `<option value="${e.id}" data-kind="${e.kind}" ${String(e.id) === String(cur) ? 'selected' : ''}>${U.h(e.name)}${e.trade ? ' — ' + U.h(e.trade) : ''}${e.kind === 'laborer' ? ' — عامل' : (e.reg_no ? ' — سجل ' + U.h(e.reg_no) : '')}</option>`;
+        let html = `<option value="" disabled ${cur ? '' : 'selected'}>اختار المستلم</option>`;
         if (members && members.length) {
           const mine = all.filter((e) => members.indexOf(String(e.id)) >= 0);
           const rest = all.filter((e) => members.indexOf(String(e.id)) < 0);
@@ -5093,6 +5563,10 @@ window.MIZAN = {
       showProjHint();
       projSel.addEventListener('change', rebuild);
       rebuild();
+      projSel.addEventListener('change', paint);
+      engSel.addEventListener('change', paint);
+      if (amountEl) amountEl.addEventListener('input', paint);
+      paint();
     })();
     document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
       const val = b.getAttribute('data-copy') || '';
@@ -5282,6 +5756,7 @@ window.MIZAN = {
       render();
     });
 
+    let payWbForced = false;
     const payForm = document.querySelector('[data-form="payment"]');
     if (payForm) payForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -5325,6 +5800,18 @@ window.MIZAN = {
             return;
           }
         }
+      }
+      // بادجيت الصنايعي في المشروع: تحذير واضح قبل الإرسال، مش منع
+      const wb = !editId ? wbInfo(String(fd.get('project_id') || ''), String(fd.get('engineer_id') || ''), cents) : null;
+      if (wb && wb.over > 0 && !payWbForced) {
+        paintWb(payForm, wb, true);
+        const goBtn = payForm.querySelector('[data-wb-go]');
+        const backBtn = payForm.querySelector('[data-wb-back]');
+        if (goBtn) goBtn.addEventListener('click', () => { payWbForced = true; payForm.requestSubmit(); }, { once: true });
+        if (backBtn) backBtn.addEventListener('click', () => paintWb(payForm, wb, false), { once: true });
+        const wbBox = payForm.querySelector('[data-wb-warn]');
+        if (wbBox) wbBox.scrollIntoView({ block: 'nearest' });
+        return;
       }
       const availRaw = payForm.getAttribute('data-float-avail');
       if (!editId && availRaw !== null && availRaw !== '') {
@@ -5373,6 +5860,7 @@ window.MIZAN = {
       const q = editId ? sb.from('payments').update(row).eq('id', editId) : sb.from('payments').insert(row);
       const { error } = await q;
       if (error) { btn.disabled = false; showAlert((editId ? 'مش عارف يحفظ التعديل: ' : 'مش عارف يسجل الدفعة: ') + error.message); return; }
+      payWbForced = false;
       if (oldProof && oldProof !== proofPath) { try { await sb.storage.from('proofs').remove([oldProof]); } catch (e) {} }
       if (window.PUSH) window.PUSH.flush();
       invalidate();
@@ -5453,14 +5941,30 @@ window.MIZAN = {
       };
       if (name.length < 2) { showAlert('اكتب اسم المشروع.'); return; }
       if (!cents || cents < 0) { showAlert('اكتب ميزانية صحيحة.'); return; }
+      const workerId = String(fd.get('worker_id') || '');
+      const workerBudgetRaw = String(fd.get('worker_budget') || '').trim();
+      const workerCents = workerBudgetRaw ? Math.round(Number(workerBudgetRaw.replace(/,/g, '')) * 100) : 0;
+      if (workerId && !(workerCents > 0)) { showAlert('حدد بادجيت الصنايعي (أكبر من صفر) أو سيب الصنايعي من غير اختيار.'); return; }
       const btn = projForm.querySelector('button[type="submit"]');
       btn.disabled = true;
-      const { error } = await sb.from('projects').insert({ workspace_id: state.user.workspace_id, name, budget_cents: cents });
+      const ins = await sb.from('projects').insert({ workspace_id: state.user.workspace_id, name, budget_cents: cents }).select('id').single();
+      const error = ins.error;
       if (error) { btn.disabled = false; showAlert('مش عارف يضيف المشروع: ' + error.message); return; }
+      const newId = ins.data && ins.data.id;
+      if (workerId && newId) {
+        const pm = await sb.from('project_members').insert({ project_id: newId, profile_id: workerId });
+        if (pm.error) { btn.disabled = false; showAlert('اتضاف المشروع، بس مش عارف يضيف الصنايعي على فريقه: ' + pm.error.message); return; }
+        const wbIns = await sb.from('project_worker_budgets').insert({ workspace_id: state.user.workspace_id, project_id: newId, profile_id: workerId, budget_cents: workerCents });
+        if (wbIns.error) { btn.disabled = false; showAlert('اتضاف المشروع، بس مش عارف يحفظ بادجيت الصنايعي: ' + wbIns.error.message); return; }
+      }
       const pj = await sb.rpc('projects_summary');
       if (!pj.error) state.projects = pj.data || [];
+      const wbAll = await sb.from('project_worker_budgets').select('project_id,profile_id,budget_cents');
+      if (!wbAll.error) state.workerBudgets = wbAll.data || [];
+      const memAll = await sb.from('project_members').select('project_id,profile_id');
+      if (!memAll.error && memAll.data) state.projectMembers = memAll.data;
       invalidate();
-      go('/projects', 'project');
+      go('/projects', workerId ? 'workerBudget' : 'project');
     });
 
     const engForm = document.querySelector('[data-form="engineer"]');

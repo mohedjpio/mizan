@@ -1,3 +1,4 @@
 local-dash.png
 dist/
 __pycache__/
+.wrangler/

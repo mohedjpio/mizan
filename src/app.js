@@ -23,7 +23,8 @@
     adminOverview: null, adminCharts: null, chartsLoaded: false,
     archive: null, archiveLoaded: false, deletedPeople: [],
     secEvents: [], secKind: 'all', secSev: 'all', secLoadedAt: 0,
-    projectMembers: [],
+    projectMembers: [], workerBudgets: [], invoices: [],
+    preselectProject: '',
     photoError: '', photoBusy: false,
   };
 
@@ -35,6 +36,8 @@
     paymentUpdated: 'اتحفظت تعديلات الدفعة.',
     paymentDeleted: 'اتحذفت الدفعة.',
     project: 'اتضاف المشروع بميزانيته.',
+    workerBudget: 'اتحفظ بادجيت الصنايعي على المشروع (سري — بيظهر للمدير بس).',
+    invoice: 'اتحفظت الفاتورة بصورتها.',
   };
 
   /* ---------- small caches: profile (localStorage) + data snapshot (sessionStorage) ---------- */
@@ -66,7 +69,7 @@
       sessionStorage.setItem(DATA_KEY + state.user.id, JSON.stringify({
         workspace: state.workspace, engineers: state.engineers, laborers: state.laborers, workEntries: state.workEntries, payments: state.payments, expenses: state.expenses,
         adminManagers: state.adminManagers, adminCodes: state.adminCodes, adminTotals: state.adminTotals,
-        projects: state.projects,
+        projects: state.projects, workerBudgets: state.workerBudgets, invoices: state.invoices,
       }));
     } catch (e) {}
   }
@@ -268,6 +271,7 @@
       }
       else if (r === '/projects') { active = 'projects'; content = Projects.list(state); }
       else if (r === '/projects/new') { active = 'projects'; content = Projects.form(state, state.formError); }
+      else if (r.startsWith('/projects/')) { active = 'projects'; content = Projects.detail(state, r.split('/')[2]); }
       else if (r === '/payments/new') { active = 'payments'; content = Manager.paymentForm(state, state.formError); }
       else if (r.startsWith('/payments/') && r.endsWith('/edit')) {
         active = 'payments';
@@ -283,6 +287,8 @@
       else if (r === '/analytics') { active = 'analytics'; content = Manager.analytics(state); }
       else if (r === '/expenses') { active = 'expenses'; content = Manager.expenses(state); }
       else if (r === '/expenses/new') { active = 'expenses'; content = Manager.expenseForm(state, state.formError); }
+      else if (r === '/expenses/invoices') { active = 'expenses'; content = Manager.invoices(state); }
+      else if (r === '/expenses/invoices/new') { active = 'expenses'; content = Manager.invoiceForm(state, state.formError); }
       else if (r === '/notifications') { active = 'notifications'; content = window.NOTIFY.page(); }
       else if (r.startsWith('/laborers/') && r.endsWith('/work/new')) { active = 'engineers'; content = LABOR.workForm(state, r.split('/')[2]); }
       else if (r.startsWith('/laborers/') && r.endsWith('/edit')) { active = 'engineers'; content = (function () { const parts = r.split('/'); const entry = (state.workEntries || []).find((x) => String(x.id) === String(parts[4])); if (!entry) return LABOR.detail(state, parts[2]); const mineToEdit = !entry.created_by || String(entry.created_by) === String(state.user.id) || state.user.role === 'super_admin'; return mineToEdit ? LABOR.workForm(state, parts[2], entry) : Manager.refused('work'); })(); }
@@ -322,6 +328,8 @@
     if (d.adminTotals) state.adminTotals = d.adminTotals;
     if (Array.isArray(d.projects)) state.projects = d.projects;
     if (Array.isArray(d.projectMembers)) state.projectMembers = d.projectMembers;
+    if (Array.isArray(d.workerBudgets)) state.workerBudgets = d.workerBudgets;
+    if (Array.isArray(d.invoices)) state.invoices = d.invoices;
     if (state.user && state.user.role === 'engineer') {
       const allPeople = d.people || d.engineers || [];
       state.engineers = allPeople.filter((p) => !p.deleted_at);
@@ -348,11 +356,12 @@
       const names = {};
       const avs = {};
       const trades = {};
-      allEng.forEach((e) => { names[e.id] = e.name; avs[e.id] = e.avatar_path || ''; trades[e.id] = e.trade || ''; });
+      allEng.concat(allLab).forEach((e) => { names[e.id] = e.name; avs[e.id] = e.avatar_path || ''; trades[e.id] = e.trade || ''; });
       state.payments = (d.payments || []).map((p) => Object.assign({}, p, { engineer_name: names[p.engineer_id] || '', engineer_avatar: avs[p.engineer_id] || '', engineer_trade: trades[p.engineer_id] || '' }));
       state.expenses = (d.expenses || []).map((e) => Object.assign({}, e, { engineer_name: names[e.engineer_id] || '', engineer_trade: trades[e.engineer_id] || '' }));
     } else if (state.user && state.user.role === 'laborer') {
       state.workEntries = d.work_entries || d.workEntries || [];
+      state.payments = d.payments || [];
     } else {
       state.engineers = [];
       state.payments = d.payments || [];
@@ -410,6 +419,8 @@
       canProjects ? sb.from('project_members').select('project_id,profile_id') : Promise.resolve(null),
       sb.from('payments').select('id,created_by,project_id'),
       (state.user.role === 'manager' || isAdmin) ? sb.from('expenses').select('id,created_by,project_id') : Promise.resolve(null),
+      (state.user.role === 'manager' || isAdmin) ? sb.from('project_worker_budgets').select('project_id,profile_id,budget_cents') : Promise.resolve(null),
+      (state.user.role === 'manager' || isAdmin) ? sb.from('invoices').select('id,project_id,item,reason,amount_cents,invoice_date,photo_path,created_at') : Promise.resolve(null),
     ]);
     const data = _r[0].data;
     const error = _r[0].error;
@@ -437,6 +448,11 @@
     };
     state.payments = stamp(_r[4], state.payments || [], 'payments');
     state.expenses = stamp(_r[5], state.expenses || [], 'expenses');
+    const wbRes = _r[6];
+    if (wbRes && !wbRes.error && wbRes.data) state.workerBudgets = wbRes.data;
+    const invRes = _r[7];
+    if (invRes && !invRes.error && invRes.data) state.invoices = invRes.data;
+    saveData();
   }
 
   async function loadAdminOverview() {
@@ -587,6 +603,7 @@
     }
     state.route = path || (state.user ? (state.user.role === 'super_admin' ? '/admin' : (state.user.role === 'manager' ? '/dashboard' : '/me')) : '/login');
     state.preselect = qs && qs.includes('engineer=') ? qs.split('engineer=')[1].split('&')[0] : '';
+    state.preselectProject = qs && qs.includes('project=') ? qs.split('project=')[1].split('&')[0] : '';
   }
 
   async function route() {
@@ -639,6 +656,46 @@
   }, true);
 
   window.APP_STATE = state;
+
+  /* ---------- بادجيت الصنايعي في المشروع ----------
+     الرقم ده محمي في قاعدة البيانات: الـRLS بيرجّعه للمدير/المالك بس.
+     الصنايعي نفسه مبيوصلهوش أي استعلام، فمفيش حاجة هنا بتتنده لغير المدير. */
+  function wbInfo(projectId, personId, extraCents) {
+    if (!projectId || !personId) return null;
+    if (!(state.user && (state.user.role === 'manager' || state.user.role === 'super_admin'))) return null;
+    const b = (state.workerBudgets || []).find((x) => String(x.project_id) === String(projectId) && String(x.profile_id) === String(personId));
+    if (!b) return null;
+    const paid = (state.payments || [])
+      .filter((p) => !p.deleted_at && String(p.project_id) === String(projectId) && String(p.engineer_id) === String(personId))
+      .reduce((sum, p) => sum + Number(p.amount_cents || 0), 0);
+    const budget = Number(b.budget_cents || 0);
+    const total = paid + (extraCents || 0);
+    const person = (state.laborers || []).find((l) => String(l.id) === String(personId)) || {};
+    return { budget, paid, total, over: total - budget, who: person.name || 'الصنايعي' };
+  }
+
+  function wbBoxHtml(info, askConfirm) {
+    const over = info.over > 0;
+    const head = over
+      ? icon('alert', 'ico-xs') + ' <b>تحذير:</b> الدفعة دي لـ' + U.h(info.who) + ' هتعدّي البادجيت المحدد له على المشروع ده.'
+      : icon('lock', 'ico-xs') + ' بادجيت ' + U.h(info.who) + ' على المشروع ده: <b>' + U.money(info.budget) + ' ج.م</b>';
+    const nums = over
+      ? 'البادجيت <b>' + U.money(info.budget) + ' ج.م</b> · اتبعتله قبل كده <b>' + U.money(info.paid) + ' ج.م</b> · لو بعت <b>' + U.money(info.total - info.paid) + ' ج.م</b> الإجمالي هيبقى <b>' + U.money(info.total) + ' ج.م</b> — يعني هيعدّي البادجيت بـ <b>' + U.money(info.over) + ' ج.م</b>.'
+      : 'اتبعتله قبل كده <b>' + U.money(info.paid) + ' ج.م</b> · لو بعت <b>' + U.money(info.total - info.paid) + ' ج.م</b> الإجمالي هيبقى <b>' + U.money(info.total) + ' ج.م</b> · الباقي من البادجيت <b>' + U.money(info.budget - info.total) + ' ج.م</b>.';
+    const ask = askConfirm
+      ? '<div class="wb-ask"><span>ده تحذير مش منع — تقدر تكمّل لو ده مقصود.</span><span class="wb-ask-btns"><button class="btn btn-primary btn-sm" type="button" data-wb-go>' + icon('check', 'ico-xs') + ' أيوه، كمّل الإرسال</button><button class="btn btn-quiet btn-sm" type="button" data-wb-back>رجوع</button></span></div>'
+      : '';
+    return '<div class="wb-inner">' + head + '<div class="wb-nums">' + nums + '</div>' + ask + '</div>';
+  }
+
+  function paintWb(form, info, askConfirm) {
+    const box = form && form.querySelector('[data-wb-warn]');
+    if (!box) return;
+    if (!info) { box.hidden = true; box.innerHTML = ''; box.className = 'wb-warn'; return; }
+    box.hidden = false;
+    box.className = 'wb-warn' + (info.over > 0 ? ' is-over' : '');
+    box.innerHTML = wbBoxHtml(info, askConfirm);
+  }
 
   function bind() {
     if (window.BACKUP) window.BACKUP.bind();
@@ -1057,20 +1114,144 @@
       b.classList.toggle('is-on');
     }));
 
+    document.querySelectorAll('[data-open-project]').forEach((cardEl) => {
+      const open = (e) => {
+        if (e.target && e.target.closest('button, a, input, select, textarea')) return;
+        const id = cardEl.getAttribute('data-open-project');
+        if (id) location.hash = '#/projects/' + id;
+      };
+      cardEl.addEventListener('click', open);
+      cardEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open({ target: cardEl }); } });
+    });
+
+    document.querySelectorAll('[data-form="worker-budget"]').forEach((f) => {
+      const projectId = f.getAttribute('data-project') || '';
+      const sel = f.querySelector('select[name="profile_id"]');
+      const amountEl = f.querySelector('input[name="budget"]');
+      document.querySelectorAll('[data-wb-edit]').forEach((b) => b.addEventListener('click', () => {
+        const pid = b.getAttribute('data-wb-edit');
+        const amt = Number(b.getAttribute('data-wb-amount') || 0);
+        if (sel) sel.value = pid;
+        if (amountEl) { amountEl.value = U.money(amt); amountEl.focus(); }
+        f.scrollIntoView({ block: 'center' });
+      }));
+      document.querySelectorAll('[data-wb-remove]').forEach((b) => b.addEventListener('click', async () => {
+        const pid = b.getAttribute('data-wb-remove');
+        if (!window.confirm('هتشيل بادجيت الصنايعي من المشروع؟ (الصنايعي هيفضل على المشروع)')) return;
+        b.disabled = true;
+        const { error } = await sb.from('project_worker_budgets').delete().eq('project_id', projectId).eq('profile_id', pid);
+        if (error) { b.disabled = false; setFlash('مش عارف يشيل البادجيت: ' + error.message, true); render(); return; }
+        const wb = await sb.from('project_worker_budgets').select('project_id,profile_id,budget_cents');
+        if (!wb.error) state.workerBudgets = wb.data || [];
+        setFlash('اتشال البادجيت.');
+        render();
+      }));
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new FormData(f);
+        const profileId = String(fd.get('profile_id') || '');
+        const cents = Math.round(Number(String(fd.get('budget') || '').replace(/,/g, '')) * 100);
+        if (!profileId) { setFlash('اختار الصنايعي الأول.', true); render(); return; }
+        if (!(cents >= 0)) { setFlash('اكتب بادجيت صحيح.', true); render(); return; }
+        const btn = f.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        const isMember = (state.projectMembers || []).some((m) => String(m.project_id) === String(projectId) && String(m.profile_id) === profileId);
+        if (!isMember) {
+          const { error } = await sb.from('project_members').insert({ project_id: projectId, profile_id: profileId });
+          if (error) { btn.disabled = false; setFlash('مش عارف يضيف الصنايعي على المشروع: ' + error.message, true); render(); return; }
+          state.projectMembers = (state.projectMembers || []).concat([{ project_id: projectId, profile_id: profileId }]);
+        }
+        const existing = (state.workerBudgets || []).some((x) => String(x.project_id) === String(projectId) && String(x.profile_id) === profileId);
+        const q = existing
+          ? sb.from('project_worker_budgets').update({ budget_cents: cents, updated_at: new Date().toISOString() }).eq('project_id', projectId).eq('profile_id', profileId)
+          : sb.from('project_worker_budgets').insert({ workspace_id: state.user.workspace_id, project_id: projectId, profile_id: profileId, budget_cents: cents });
+        const { error } = await q;
+        if (error) { btn.disabled = false; setFlash('مش عارف يحفظ البادجيت: ' + error.message, true); render(); return; }
+        const wb = await sb.from('project_worker_budgets').select('project_id,profile_id,budget_cents');
+        if (!wb.error) state.workerBudgets = wb.data || [];
+        saveData();
+        setFlash(FLASH.workerBudget);
+        render();
+      });
+    });
+
+    const invForm = document.querySelector('[data-form="invoice"]');
+    if (invForm) {
+      const invInput = invForm.querySelector('[data-invoice-input]');
+      const prev = invForm.querySelector('[data-inv-preview]');
+      if (invInput && prev) invInput.addEventListener('change', () => {
+        const f = invInput.files && invInput.files[0];
+        if (!f) { prev.hidden = true; prev.innerHTML = ''; return; }
+        const url = URL.createObjectURL(f);
+        prev.hidden = false;
+        prev.innerHTML = '<img alt="معاينة الفاتورة" src="' + url + '"><span>' + U.h(f.name) + '</span>';
+      });
+      invForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const showAlert = (msg) => {
+          let el = invForm.querySelector('.alert');
+          if (!el) { el = document.createElement('div'); el.className = 'alert'; el.innerHTML = U.icon('alert', 'ico') + '<div></div>'; invForm.insertBefore(el, invForm.firstChild); }
+          const slot = el.querySelector('div');
+          if (slot) slot.textContent = msg;
+          el.scrollIntoView({ block: 'nearest' });
+        };
+        const fd = new FormData(invForm);
+        const item = String(fd.get('item') || '').trim();
+        const reason = String(fd.get('reason') || '').trim();
+        const cents = Math.round(Number(String(fd.get('amount') || '').replace(/,/g, '')) * 100);
+        const date = String(fd.get('invoice_date') || '');
+        const photo = fd.get('photo');
+        if (item.length < 2) { showAlert('اكتب البند — نص حر زي ما هو في الفاتورة.'); return; }
+        if (reason.length < 2) { showAlert('اكتب سبب الفاتورة.'); return; }
+        if (!cents || cents <= 0) { showAlert('اكتب مبلغ صحيح أكبر من صفر.'); return; }
+        if (!photo || !photo.size) { showAlert('صورة الفاتورة إلزامية — مفيش فاتورة بتتحفظ من غير صورة.'); return; }
+        const btn = invForm.querySelector('button[type="submit"]');
+        btn.disabled = true;
+        let photoPath = '';
+        try {
+          const blob = await window.MEDIA.compress(photo, 1600, 0.85, { square: false });
+          const name = (state.user.workspace_id || 'w') + '/' + crypto.randomUUID() + '.jpg';
+          await window.MEDIA.upload('invoices', name, blob);
+          photoPath = name;
+        } catch (err) {
+          btn.disabled = false;
+          showAlert('مش عارف يرفع صورة الفاتورة: ' + (err && err.message ? err.message : ''));
+          return;
+        }
+        const { error } = await sb.from('invoices').insert({
+          workspace_id: state.user.workspace_id,
+          project_id: String(fd.get('project_id') || '') || null,
+          item, reason, amount_cents: cents, invoice_date: date, photo_path: photoPath,
+        });
+        if (error) { btn.disabled = false; showAlert('مش عارف يحفظ الفاتورة: ' + error.message); return; }
+        invalidate();
+        go('/expenses/invoices', 'invoice');
+      });
+    }
+
     (function bindProjectFirst() {
       const form = document.querySelector('[data-form="payment"]');
       if (!form) return;
       const projSel = form.querySelector('[data-proj-select]');
       const engSel = form.querySelector('[data-eng-select]');
       const hint = form.querySelector('[data-eng-hint]');
+      const amountEl = form.querySelector('input[name="amount"]');
+      const isEdit = !!form.getAttribute('data-payment-id');
       if (!projSel || !engSel) return;
+      const allPeople = () => (state.engineers || []).map((e) => Object.assign({}, e, { kind: 'engineer' }))
+        .concat((state.laborers || []).map((l) => Object.assign({}, l, { kind: 'laborer' })));
+      const centsOf = () => Math.round(Number(String((amountEl && amountEl.value) || '').replace(/,/g, '')) * 100) || 0;
+      const paint = () => {
+        if (isEdit) return;
+        paintWb(form, wbInfo(projSel.value, engSel.value, centsOf()), false);
+      };
       const rebuild = () => {
         const pid = projSel.value;
         const members = pid ? (state.projectMembers || []).filter((m) => String(m.project_id) === String(pid)).map((m) => String(m.profile_id)) : null;
-        const all = state.engineers || [];
+        const all = allPeople();
         const cur = engSel.value;
-        const opt = (e) => `<option value="${e.id}" ${String(e.id) === String(cur) ? 'selected' : ''}>${U.h(e.name)}${e.trade ? ' — ' + U.h(e.trade) : ''}${e.reg_no ? ' — سجل ' + U.h(e.reg_no) : ''}</option>`;
-        let html = `<option value="" disabled ${cur ? '' : 'selected'}>اختار المهندس</option>`;
+        const opt = (e) => `<option value="${e.id}" data-kind="${e.kind}" ${String(e.id) === String(cur) ? 'selected' : ''}>${U.h(e.name)}${e.trade ? ' — ' + U.h(e.trade) : ''}${e.kind === 'laborer' ? ' — عامل' : (e.reg_no ? ' — سجل ' + U.h(e.reg_no) : '')}</option>`;
+        let html = `<option value="" disabled ${cur ? '' : 'selected'}>اختار المستلم</option>`;
         if (members && members.length) {
           const mine = all.filter((e) => members.indexOf(String(e.id)) >= 0);
           const rest = all.filter((e) => members.indexOf(String(e.id)) < 0);
@@ -1100,6 +1281,10 @@
       showProjHint();
       projSel.addEventListener('change', rebuild);
       rebuild();
+      projSel.addEventListener('change', paint);
+      engSel.addEventListener('change', paint);
+      if (amountEl) amountEl.addEventListener('input', paint);
+      paint();
     })();
     document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
       const val = b.getAttribute('data-copy') || '';
@@ -1289,6 +1474,7 @@
       render();
     });
 
+    let payWbForced = false;
     const payForm = document.querySelector('[data-form="payment"]');
     if (payForm) payForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1332,6 +1518,18 @@
             return;
           }
         }
+      }
+      // بادجيت الصنايعي في المشروع: تحذير واضح قبل الإرسال، مش منع
+      const wb = !editId ? wbInfo(String(fd.get('project_id') || ''), String(fd.get('engineer_id') || ''), cents) : null;
+      if (wb && wb.over > 0 && !payWbForced) {
+        paintWb(payForm, wb, true);
+        const goBtn = payForm.querySelector('[data-wb-go]');
+        const backBtn = payForm.querySelector('[data-wb-back]');
+        if (goBtn) goBtn.addEventListener('click', () => { payWbForced = true; payForm.requestSubmit(); }, { once: true });
+        if (backBtn) backBtn.addEventListener('click', () => paintWb(payForm, wb, false), { once: true });
+        const wbBox = payForm.querySelector('[data-wb-warn]');
+        if (wbBox) wbBox.scrollIntoView({ block: 'nearest' });
+        return;
       }
       const availRaw = payForm.getAttribute('data-float-avail');
       if (!editId && availRaw !== null && availRaw !== '') {
@@ -1380,6 +1578,7 @@
       const q = editId ? sb.from('payments').update(row).eq('id', editId) : sb.from('payments').insert(row);
       const { error } = await q;
       if (error) { btn.disabled = false; showAlert((editId ? 'مش عارف يحفظ التعديل: ' : 'مش عارف يسجل الدفعة: ') + error.message); return; }
+      payWbForced = false;
       if (oldProof && oldProof !== proofPath) { try { await sb.storage.from('proofs').remove([oldProof]); } catch (e) {} }
       if (window.PUSH) window.PUSH.flush();
       invalidate();
@@ -1460,14 +1659,30 @@
       };
       if (name.length < 2) { showAlert('اكتب اسم المشروع.'); return; }
       if (!cents || cents < 0) { showAlert('اكتب ميزانية صحيحة.'); return; }
+      const workerId = String(fd.get('worker_id') || '');
+      const workerBudgetRaw = String(fd.get('worker_budget') || '').trim();
+      const workerCents = workerBudgetRaw ? Math.round(Number(workerBudgetRaw.replace(/,/g, '')) * 100) : 0;
+      if (workerId && !(workerCents > 0)) { showAlert('حدد بادجيت الصنايعي (أكبر من صفر) أو سيب الصنايعي من غير اختيار.'); return; }
       const btn = projForm.querySelector('button[type="submit"]');
       btn.disabled = true;
-      const { error } = await sb.from('projects').insert({ workspace_id: state.user.workspace_id, name, budget_cents: cents });
+      const ins = await sb.from('projects').insert({ workspace_id: state.user.workspace_id, name, budget_cents: cents }).select('id').single();
+      const error = ins.error;
       if (error) { btn.disabled = false; showAlert('مش عارف يضيف المشروع: ' + error.message); return; }
+      const newId = ins.data && ins.data.id;
+      if (workerId && newId) {
+        const pm = await sb.from('project_members').insert({ project_id: newId, profile_id: workerId });
+        if (pm.error) { btn.disabled = false; showAlert('اتضاف المشروع، بس مش عارف يضيف الصنايعي على فريقه: ' + pm.error.message); return; }
+        const wbIns = await sb.from('project_worker_budgets').insert({ workspace_id: state.user.workspace_id, project_id: newId, profile_id: workerId, budget_cents: workerCents });
+        if (wbIns.error) { btn.disabled = false; showAlert('اتضاف المشروع، بس مش عارف يحفظ بادجيت الصنايعي: ' + wbIns.error.message); return; }
+      }
       const pj = await sb.rpc('projects_summary');
       if (!pj.error) state.projects = pj.data || [];
+      const wbAll = await sb.from('project_worker_budgets').select('project_id,profile_id,budget_cents');
+      if (!wbAll.error) state.workerBudgets = wbAll.data || [];
+      const memAll = await sb.from('project_members').select('project_id,profile_id');
+      if (!memAll.error && memAll.data) state.projectMembers = memAll.data;
       invalidate();
-      go('/projects', 'project');
+      go('/projects', workerId ? 'workerBudget' : 'project');
     });
 
     const engForm = document.querySelector('[data-form="engineer"]');

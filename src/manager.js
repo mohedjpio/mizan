@@ -350,20 +350,23 @@
     const floatObj = (!isEdit && state.user && state.user.role === 'engineer') ? U.floatOf(state, state.user.id) : null;
     const floatAvail = floatObj ? floatObj.inHand : null;
     const projects = state.projects || [];
-    const projSel = pay && pay.project_id ? String(pay.project_id) : '';
+    const projSel = pay && pay.project_id ? String(pay.project_id) : String(state.preselectProject || '');
     const projRequired = projects.length > 0;
-    return `${pageHead({ title: isEdit ? 'تعديل دفعة' : 'تسجيل دفعة', subtitle: isEdit ? (pay.status === 'confirmed' ? 'الدفعة مؤكدة — أي تعديل في المبلغ بيرجّعها للتأكيد من جديد.' : 'عدّل المبلغ أو الطريقة أو الملاحظة، أو احذف الدفعة.') : 'المبلغ هيفضل «مستني تأكيد» لحد ما المهندس يأكد الاستلام من صفحته.', actions: `<a class="btn btn-quiet" href="#/payments">${icon('arrow', 'ico-xs')} الدفعات</a>` })}
+    const people = (state.engineers || []).map((e) => Object.assign({}, e, { kind: 'engineer' }))
+      .concat((state.laborers || []).map((l) => Object.assign({}, l, { kind: 'laborer' })));
+    return `${pageHead({ title: isEdit ? 'تعديل دفعة' : 'تسجيل دفعة', subtitle: isEdit ? (pay.status === 'confirmed' ? 'الدفعة مؤكدة — أي تعديل في المبلغ بيرجّعها للتأكيد من جديد.' : 'عدّل المبلغ أو الطريقة أو الملاحظة، أو احذف الدفعة.') : 'المبلغ هيفضل «مستني تأكيد» لحد ما المستلم يأكد الاستلام من صفحته.', actions: `<a class="btn btn-quiet" href="#/payments">${icon('arrow', 'ico-xs')} الدفعات</a>` })}
       <form class="card form-card" data-form="payment"${isEdit ? ` data-payment-id="${pay.id}" data-proof-path="${h(existingProof)}"` : ''}${floatAvail === null ? '' : ` data-float-avail="${floatAvail}"`}>
         ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
         ${pay && pay.status === 'confirmed' ? `<div class="flash flash-inline is-warn">${icon('alert', 'ico')}<span>الدفعة دي مؤكدة من المستلم. أي تعديل في المبلغ أو الطريقة أو التاريخ بيرجّعها «مستني تأكيد»، والمستلم لازم يأكد الأرقام الجديدة بنفسه.</span></div>` : ''}
         ${pay && pay.status === 'pending' && pay.confirmed_amount_cents != null ? `<div class="flash flash-inline is-warn">${icon('alert', 'ico')}<span>المبلغ المؤكد قبل التعديل: <b>${money(pay.confirmed_amount_cents)} ج.م</b> — المطلوب تأكيده دلوقتي: <b>${money(pay.amount_cents)} ج.م</b>.</span></div>` : ''}
         <label class="field"><span class="field-label">المشروع</span><span class="input-wrap">${icon('grid', 'ico input-ico')}<select name="project_id" data-proj-select${projRequired ? ' required' : ''}>${projects.length ? `<option value="" ${projSel ? '' : 'selected'} ${projRequired ? 'disabled' : ''}>${projRequired ? 'اختار المشروع' : 'من غير مشروع'}</option>${projects.map((p) => `<option value="${p.id}" data-left="${Number(p.budget_cents) - Number(p.spent_cents)}" data-pending="${Number(p.pending_spent_cents || 0)}" ${String(p.id) === projSel ? 'selected' : ''}>${h(p.name)}${Number(p.budget_cents) > 0 && !(state.user && state.user.role === 'engineer') ? ` — متاح ${money(Number(p.budget_cents) - Number(p.spent_cents))} ج.م` : ''}</option>`).join('')}` : '<option value="">مفيش مشاريع — الدفعة هتتسجل من غير مشروع</option>'}</select></span></label>
-        <label class="field"><span class="field-label">المهندس</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="engineer_id" data-eng-select required><option value="" disabled ${sel ? '' : 'selected'}>اختار المهندس</option>${state.engineers.map((e) => `<option value="${e.id}" ${String(e.id) === String(sel) ? 'selected' : ''}>${h(e.name)}${e.trade ? ' — ' + h(e.trade) : ''}${e.reg_no ? ` — سجل ${h(e.reg_no)}` : ''}</option>`).join('')}</select></span></label>
+        <label class="field"><span class="field-label">المستلم</span><span class="input-wrap">${icon('users', 'ico input-ico')}<select name="engineer_id" data-eng-select required><option value="" disabled ${sel ? '' : 'selected'}>اختار المستلم</option>${people.map((e) => `<option value="${e.id}" data-kind="${e.kind}" ${String(e.id) === String(sel) ? 'selected' : ''}>${h(e.name)}${e.trade ? ' — ' + h(e.trade) : ''}${e.kind === 'laborer' ? ' — عامل' : (e.reg_no ? ` — سجل ${h(e.reg_no)}` : '')}</option>`).join('')}</select></span></label>
         <p class="field-hint" data-proj-hint hidden></p>
         <p class="field-hint" data-eng-hint>اختار المشروع الأول — قايمة الأشخاص بتتقصر على فريق المشروع، وتقدر تختار أي حد من «باقي الفريق».</p>
         <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" value="${h(amountVal)}" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
           <span class="quick-amounts">${[500, 1000, 5000, 10000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span>
           ${floatAvail !== null ? `<small class="field-hint">العهدة الباقية في إيدك: ${money(floatAvail)} ج.م</small>` : ''}</label>
+        <div class="wb-warn" data-wb-warn hidden></div>
         <div class="field"><span class="field-label">طريقة الدفع</span><div class="method-grid">
           ${Object.entries(METHODS).map(([k, m], i) => `<label class="method-opt"><input type="radio" name="method" value="${k}" ${(isEdit ? methodNow === k : i === 0) ? 'checked' : ''}><span class="method-inner" style="--m:${m.color};--mt:${m.tint}"><span class="method-ico">${icon(m.icon, 'ico')}</span><span class="method-text"><b>${h(m.label)}</b><small>${k === 'cash' ? 'استلم كاش' : k === 'wallet' ? 'محفظة موبايل' : 'تحويل إنستاباي'}</small></span></span></label>`).join('')}
         </div></div>
@@ -474,12 +477,60 @@
     return isEn() ? `${countOf(list.length, ['مصروف', 'مصروف', 'مصروفات', 'مصروف'])} totalling ${money(total)} EGP` : `${countOf(list.length, ['مصروف', 'مصروفين', 'مصروفات', 'مصروف'])} بإجمالي ${money(total)} ج.م`;
   }
 
+  const expTabs = (state, active) => {
+    const invs = state.invoices || [];
+    return `<div class="chips tabs-row">
+      <a class="chip ${active === 'expenses' ? 'is-on' : ''}" href="#/expenses">${icon('bag', 'ico-xs')} المصروفات</a>
+      <a class="chip ${active === 'invoices' ? 'is-on' : ''}" href="#/expenses/invoices">${icon('receipt', 'ico-xs')} الفواتير${invs.length ? ` (${invs.length})` : ''}</a>
+    </div>`;
+  };
+
   function expenses(state) {
     const f = state.filters.expenses;
     const list = FILTERS.expenses([...state.expenses].filter((e) => !e.deleted_at).sort(byNewest('spent_at')), f);
     return `${pageHead({ title: 'مصروفات الفريق', subtitle: expSub(list), actions: `<a class="btn btn-primary" href="#/expenses/new">${icon('plus', 'ico-xs')} تسجيل مصروف</a>` })}
+      ${expTabs(state, 'expenses')}
       ${searchBar('data-fexp', f, 'expenses')}
       <section class="card"><div class="rows" id="exp-rows">${expRows(state, list)}</div></section>`;
+  }
+
+  /* ---------- الفواتير ---------- */
+  function invoiceRow(inv, state) {
+    const proj = projectName(state, inv.project_id);
+    return `<div class="row inv-row">
+      <button type="button" class="proof-open inv-thumb" data-proof-open="invoices/${h(inv.photo_path)}" aria-label="صورة الفاتورة"><img class="proof-thumb" data-media="invoices/${h(inv.photo_path)}" alt="صورة الفاتورة"></button>
+      <div class="row-body">
+        <div class="row-title">${h(inv.item)}</div>
+        <div class="row-meta"><span class="inv-reason">${h(inv.reason)}</span><span class="dot"></span><span>${dateShort(inv.invoice_date)}</span>${proj ? `<span class="dot"></span><span class="proj-tag">${icon('grid', 'ico-xs')} ${h(proj)}</span>` : ''}<span class="dot"></span><span class="inv-has-photo">${icon('check', 'ico-xs')} بصورة</span></div>
+      </div>
+      <div class="row-end"><span class="row-amount rose">${moneyHtml(inv.amount_cents)}</span></div>
+    </div>`;
+  }
+
+  function invoices(state) {
+    const list = (state.invoices || []).slice().sort(byNewest('invoice_date'));
+    const total = list.reduce((s, i) => s + Number(i.amount_cents || 0), 0);
+    return `${pageHead({ title: 'الفواتير', subtitle: list.length ? `${countOf(list.length, ['فاتورة', 'فاتورتين', 'فواتير', 'فاتورة'])} بإجمالي ${money(total)} ج.م — كل فاتورة بصورتها.` : 'كل فاتورة بصورتها، والبند بيتكتب بإيدك.', actions: `<a class="btn btn-primary" href="#/expenses/invoices/new">${icon('plus', 'ico-xs')} إضافة فاتورة</a>` })}
+      ${expTabs(state, 'invoices')}
+      <section class="card"><div class="rows">${list.length ? list.map((i) => invoiceRow(i, state)).join('') : empty({ iconName: 'receipt', title: 'مفيش فواتير لسه', text: 'ضيف أول فاتورة: البند، سبب الفاتورة، المبلغ، وصورة الفاتورة (إلزامية).', action: '<a class="btn btn-primary btn-sm" href="#/expenses/invoices/new">إضافة فاتورة</a>' })}</div></section>`;
+  }
+
+  function invoiceForm(state, error) {
+    const today = new Date().toISOString().slice(0, 10);
+    const projects = state.projects || [];
+    return `${pageHead({ title: 'إضافة فاتورة', subtitle: 'اكتب البند بإيدك، اكتب سبب الفاتورة، وارفع صورتها — الصورة إلزامية.', actions: `<a class="btn btn-quiet" href="#/expenses/invoices">${icon('arrow', 'ico-xs')} الفواتير</a>` })}
+      <form class="card form-card" data-form="invoice">
+        ${error ? `<div class="alert">${icon('alert', 'ico')}<div>${h(error)}</div></div>` : ''}
+        <label class="field"><span class="field-label">البند</span><span class="input-wrap">${icon('receipt', 'ico input-ico')}<input name="item" placeholder="مثال: أسمنت — ٢٠ شيكارة" required autocomplete="off" maxlength="140"></span><small class="field-hint">نص حر — اكتب اللي في الفاتورة زي ما هو.</small></label>
+        <label class="field"><span class="field-label">سبب الفاتورة</span><textarea name="reason" rows="3" placeholder="مثال: توريد مواد لموقع سموحة — دفعة أولى" required maxlength="400"></textarea></label>
+        <label class="field"><span class="field-label">المبلغ</span><span class="amount-wrap"><input name="amount" inputmode="decimal" placeholder="0" required autocomplete="off"><span class="amount-cur">ج.م</span></span>
+          <span class="quick-amounts">${[500, 1000, 5000, 10000].map((v) => `<button class="quick" type="button" data-amount="${v}">${money(v * 100)}</button>`).join('')}</span></label>
+        <label class="field"><span class="field-label">تاريخ الفاتورة</span><span class="input-wrap">${icon('calendar', 'ico input-ico')}<input type="date" name="invoice_date" value="${today}" max="${today}" required></span></label>
+        ${projects.length ? `<label class="field"><span class="field-label">المشروع <small>(اختياري)</small></span><span class="input-wrap">${icon('grid', 'ico input-ico')}<select name="project_id"><option value="">من غير مشروع</option>${projects.map((p) => `<option value="${h(p.id)}">${h(p.name)}</option>`).join('')}</select></span></label>` : ''}
+        <label class="field"><span class="field-label">صورة الفاتورة <small>(إلزامية)</small></span><span class="input-wrap">${icon('receipt', 'ico input-ico')}<input type="file" name="photo" accept="image/*" data-invoice-input required></span><small class="field-hint">مفيش فاتورة بتتحفظ من غير صورة. الصورة بتتخزن في مساحة خاصة وبتظهر للمدير بس.</small></label>
+        <div class="inv-preview" data-inv-preview hidden></div>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">${icon('check', 'ico-xs')} حفظ الفاتورة</button><a class="btn btn-quiet" href="#/expenses/invoices">إلغاء</a></div>
+      </form>`;
   }
 
   // المدير بيسجل مصروف لأي حد في الفريق (مش بس لنفسه)
@@ -599,5 +650,5 @@
       </div>`;
   }
 
-  window.Manager = { refused, dashboard, paymentDetail, engineers, engineerForm, engineerDetail, paymentForm, payments, analytics, expenses, expenseForm, statement, paymentRow, expenseRow, perEngineer, stats, refreshPayments, refreshExpenses, refreshEngineer, refreshEngineers, TRADES };
+  window.Manager = { refused, dashboard, paymentDetail, engineers, engineerForm, engineerDetail, paymentForm, payments, analytics, expenses, expenseForm, invoices, invoiceForm, invoiceRow, statement, paymentRow, expenseRow, perEngineer, stats, refreshPayments, refreshExpenses, refreshEngineer, refreshEngineers, TRADES };
 })();
